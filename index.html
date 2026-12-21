@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("nistploit-theme")||"neon"}catch(e){document.documentElement.dataset.theme="neon"}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nistploit · learn NIST CSF 2.0 from zero</title>
+<meta name="description" content="A free, interactive way to learn the NIST Cybersecurity Framework 2.0: fundamentals first, then the Core, Profiles and Tiers, with flashcards, quizzes, notes and a Profile builder.">
+<meta name="theme-color" content="#07060f">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a href="#app" class="fine" style="position:absolute;left:-999px">Skip to content</a>
+<header class="mast">
+  <div class="wrap bar">
+    <a class="brand" href="#/" aria-label="nistploit home">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5 26 7.3v7.4c0 6.4-4.2 11.5-10 13.6-5.8-2.1-10-7.2-10-13.6V7.3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="color:var(--hot)"/><circle cx="16" cy="15" r="3.2" fill="none" stroke="var(--alt)" stroke-width="2"/><path d="M16 8.5v3.3M16 18.2v3.3M9.5 15h3.3M19.2 15h3.3" stroke="var(--hot)" stroke-width="2" stroke-linecap="round"/></svg>
+      <b>nist<span>ploit</span></b>
+    </a>
+    <nav class="site" id="nav" aria-label="Main">
+      <a href="#/learn">Learn</a>
+      <a href="#/core">Core</a>
+      <a href="#/profile">Profile builder</a>
+      <a href="#/tiers">Tier check</a>
+      <a href="#/cards">Flashcards</a>
+      <a href="#/quiz">Quiz</a>
+      <a href="#/glossary">Glossary</a>
+      <a href="#/notes">Notes</a>
+      <a href="#/news">News</a>
+      <a href="#/docs">Docs</a>
+    </nav>
+    <div class="tools">
+      <button class="icon" id="theme" type="button" title="Change colour theme">theme</button>
+      <button class="icon" id="menu" type="button" aria-controls="nav" aria-expanded="false">menu</button>
+    </div>
+  </div>
+</header>
+<main id="app" class="wrap" tabindex="-1"><noscript><p>nistploit needs JavaScript for its interactive tools. The learning content is also in the <a href="https://github.com/hackwithdc/nistploit/tree/main/content">content folder on GitHub</a>.</p></noscript></main>
+<div id="tip" role="tooltip"></div>
+<footer class="site">
+  <div class="wrap">
+    <span>nistploit · free and open source · progress is saved only in this browser · <a href="#/notes">back up progress</a></span>
+    <span>Not affiliated with NIST. Official text quoted from <a href="https://doi.org/10.6028/NIST.CSWP.29" target="_blank" rel="noopener">NIST CSWP 29</a>. · <a href="https://github.com/hackwithdc/nistploit" target="_blank" rel="noopener">GitHub</a> · sister project <a href="https://hackwithdc.github.io/newsploit/" target="_blank" rel="noopener">newsploit</a></span>
+  </div>
+</footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

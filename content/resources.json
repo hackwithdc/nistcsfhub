@@ -1,0 +1,15 @@
+[
+  {"group": "The framework", "title": "The NIST Cybersecurity Framework (CSF) 2.0 — NIST CSWP 29 (PDF)", "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf", "note": "The official document this site teaches. Published February 26, 2024."},
+  {"group": "The framework", "title": "DOI for CSWP 29", "url": "https://doi.org/10.6028/NIST.CSWP.29", "note": "Permanent link to cite the CSF 2.0."},
+  {"group": "The framework", "title": "NIST Cybersecurity Framework website", "url": "https://www.nist.gov/cyberframework", "note": "Home of the CSF and its supplementary resources."},
+  {"group": "Tools", "title": "CSF 2.0 Reference Tool (CSF filters)", "url": "https://csrc.nist.gov/projects/cybersecurity-framework/filters#/csf/filters", "note": "Browse and export the Core, Implementation Examples and Informative References."},
+  {"group": "Tools", "title": "CSF 2.0 Informative References", "url": "https://www.nist.gov/cyberframework/informative-references", "note": "Mappings from CSF outcomes to other standards and controls."},
+  {"group": "Quick-Start Guides", "title": "SP 1299 — CSF 2.0 Resource & Overview Guide", "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1299.pdf", "note": "A map of the CSF 2.0 resources."},
+  {"group": "Quick-Start Guides", "title": "SP 1300 — Small Business Quick-Start Guide", "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1300.pdf", "note": "CSF 2.0 for small businesses."},
+  {"group": "Quick-Start Guides", "title": "SP 1301 — Quick-Start Guide for Creating and Using Organizational Profiles", "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1301.pdf", "note": "Pairs with module 15 and the Profile Builder."},
+  {"group": "Quick-Start Guides", "title": "SP 1347 — Informative References Quick-Start Guide", "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1347.pdf", "note": "How to find and use Informative References."},
+  {"group": "Quick-Start Guides", "title": "CSF 2.0 for small business (NIST Small Business Cybersecurity Corner)", "url": "https://www.nist.gov/itl/smallbusinesscyber/nist-cybersecurity-framework-0", "note": ""},
+  {"group": "News sources", "title": "NIST CSF updates archive", "url": "https://nist.gov/cyberframework/updates-archive", "note": "Every official CSF update."},
+  {"group": "News sources", "title": "NIST CSRC news", "url": "https://csrc.nist.gov/News", "note": "Computer Security Resource Center announcements."},
+  {"group": "News sources", "title": "newsploit — daily cyber security news, explained", "url": "https://hackwithdc.github.io/newsploit/", "note": "Sister project: every story with the GRC lesson behind it."}
+]

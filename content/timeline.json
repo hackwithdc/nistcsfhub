@@ -1,0 +1,6 @@
+[
+  {"date": "2014", "title": "CSF 1.0", "text": "First released as the Framework for Improving Critical Infrastructure Cybersecurity, with five Functions."},
+  {"date": "2018", "title": "CSF 1.1", "text": "Update to version 1.1, still five Functions and the critical-infrastructure title."},
+  {"date": "2024-02-26", "title": "CSF 2.0", "text": "NIST CSWP 29. New GOVERN Function, scope widened to all organizations, online Implementation Examples and Informative References."},
+  {"date": "2024 onward", "title": "Quick-Start Guides", "text": "A growing series of short guides (small business, profiles, ERM, supply chain, informative references and more)."}
+]

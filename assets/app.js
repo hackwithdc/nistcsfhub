@@ -1,0 +1,482 @@
+/* nistploit app: hash router, progress, notes, flashcards, quizzes, Core explorer, Profile builder, Tier check.
+   Everything is stored in this browser's localStorage. No accounts, no tracking. */
+(() => {
+  "use strict";
+  const D = window.NP_DATA;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const app = $("#app");
+  const FN = Object.fromEntries(D.core.map(f => [f.id, f]));
+  const CAT = {}, SUB = {};
+  D.core.forEach(f => f.categories.forEach(c => { CAT[c.id] = { ...c, fn: f.id }; c.subcategories.forEach(s => SUB[s.id] = { ...s, cat: c.id, fn: f.id }); }));
+  const SUBS = Object.values(SUB);
+  const LEVELS = [
+    ["foundations", "Level 1 · Foundations", "The prerequisites. Start here if GRC is new to you."],
+    ["essentials", "Level 2 · CSF essentials", "The CSF's own vocabulary, and a guided read of the document."],
+    ["core", "Level 3 · The CSF Core", "One Function at a time: all 22 Categories and 106 Subcategories."],
+    ["applying", "Level 4 · Applying the CSF", "Profiles, Tiers, the online resources, and a capstone project."],
+  ];
+
+  /* ---------------- state ---------------- */
+  const KEY = "nistploit-v1";
+  const blank = () => ({ done: {}, checks: {}, notes: {}, cards: {}, core: {}, profiles: { "ABC Technologies capstone": { meta: {}, rows: {} } }, active: "ABC Technologies capstone", quiz: {}, days: [], last: null });
+  let S;
+  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = blank(); }
+  let saveT;
+  const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); };
+  const today = () => new Date().toISOString().slice(0, 10);
+  const touch = () => { const d = today(); if (!S.days.includes(d)) { S.days.push(d); S.days = S.days.slice(-400); save(); } };
+  const streak = () => { let n = 0; const set = new Set(S.days); const d = new Date(); for (;;) { const k = d.toISOString().slice(0, 10); if (set.has(k)) { n++; d.setDate(d.getDate() - 1); } else break; } return n; };
+
+  /* ---------------- helpers ---------------- */
+  const mod = id => D.modules.find(m => m.id === id);
+  const modProgress = m => { const n = m.lessons.length; const d = m.lessons.filter((_, i) => S.done[`${m.id}:${i}`]).length; return { n, d, pct: n ? Math.round(d / n * 100) : 0 }; };
+  const allLessons = () => D.modules.reduce((a, m) => a + m.lessons.length, 0);
+  const doneLessons = () => Object.keys(S.done).filter(k => S.done[k]).length;
+  const known = () => SUBS.filter(s => S.core[s.id] === "known").length;
+  const gloss = {}; D.glossary.forEach(g => { gloss[g.term.toLowerCase()] = g; (g.aka || []).forEach(a => gloss[a.toLowerCase()] = g); });
+  const srcLabel = g => g.source === "nist" ? "NIST CSF 2.0 · Appendix C" : g.source === "nist-core" ? "NIST CSF 2.0 · Appendix A" : "nistploit plain-language definition";
+  const download = (name, text, type = "text/plain") => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const bar = pct => `<div class="bar-p" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;
+  const fnTag = id => `<span class="fn fn-${id}"><span class="tag-fn">${id}</span></span>`;
+
+  /* ---------------- theme + menu ---------------- */
+  const THEMES = ["neon", "matrix", "amber", "ice", "paper"];
+  $("#theme").addEventListener("click", () => {
+    const cur = document.documentElement.dataset.theme; const nx = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+    document.documentElement.dataset.theme = nx; try { localStorage.setItem("nistploit-theme", nx); } catch (e) {}
+    $("#theme").textContent = nx;
+  });
+  $("#theme").textContent = document.documentElement.dataset.theme;
+  $("#menu").addEventListener("click", () => { const o = $("#nav").classList.toggle("open"); $("#menu").setAttribute("aria-expanded", o); });
+
+  /* ---------------- glossary tooltip ---------------- */
+  const tip = $("#tip");
+  const showTip = (el) => {
+    const g = gloss[(el.dataset.term || "").toLowerCase()]; if (!g) return;
+    tip.innerHTML = `<b>${esc(g.term)}</b>${esc(g.def)}<span class="src">${srcLabel(g)}</span>`;
+    tip.style.display = "block";
+    const r = el.getBoundingClientRect(); const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = Math.min(Math.max(8, r.left), innerWidth - w - 8); let y = r.bottom + 8; if (y + h > innerHeight - 8) y = r.top - h - 8;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  };
+  document.addEventListener("mouseover", e => { const a = e.target.closest("a.gl"); if (a) showTip(a); });
+  document.addEventListener("mouseout", e => { if (e.target.closest("a.gl")) tip.style.display = "none"; });
+  document.addEventListener("click", e => { const a = e.target.closest("a.gl"); if (a) { e.preventDefault(); showTip(a); } else if (!e.target.closest("#tip")) tip.style.display = "none"; });
+
+  /* ---------------- inline checks ---------------- */
+  function renderCheck(el, q, key, onAnswer) {
+    const prev = key ? S.checks[key] : undefined;
+    el.innerHTML = `<p class="q">${esc(q.q)}</p><div class="opts">${q.options.map((o, i) => `<button type="button" class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div><div class="why" hidden></div>`;
+    const reveal = (pick) => {
+      $$(".opt", el).forEach(b => { b.disabled = true; const i = +b.dataset.i; if (i === q.answer) b.classList.add("right"); else if (i === pick) b.classList.add("wrong"); });
+      const w = $(".why", el); w.hidden = false;
+      w.innerHTML = `<b style="color:var(${pick === q.answer ? "--ok" : "--bad"})">${pick === q.answer ? "Correct." : "Not quite."}</b> ${esc(q.why || "")}`;
+    };
+    if (prev && prev.pick !== undefined) reveal(prev.pick);
+    $$(".opt", el).forEach(b => b.addEventListener("click", () => {
+      const pick = +b.dataset.i; reveal(pick);
+      if (key) { S.checks[key] = { pick, ok: pick === q.answer }; save(); }
+      touch(); onAnswer && onAnswer(pick === q.answer);
+    }));
+  }
+
+  /* ---------------- views ---------------- */
+  function wheel() {
+    const order = ["ID", "PR", "DE", "RS", "RC"]; const cx = 200, cy = 200, R = 190, r = 82;
+    const pt = (a, rad) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+    let s = `<svg class="wheel" viewBox="0 0 400 400" role="img" aria-label="CSF 2.0 Functions wheel. GOVERN in the centre, surrounded by Identify, Protect, Detect, Respond, Recover. Select a Function to explore it.">`;
+    order.forEach((id, i) => {
+      const a0 = -Math.PI / 2 + i * 2 * Math.PI / 5 + 0.02, a1 = a0 + 2 * Math.PI / 5 - 0.04;
+      const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r + 8), [x3, y3] = pt(a0, r + 8);
+      const [tx, ty] = pt((a0 + a1) / 2, (R + r) / 2 + 4);
+      s += `<a href="#/core#fn-${id}"><path d="M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} L${x2},${y2} A${r + 8},${r + 8} 0 0 0 ${x3},${y3}Z" fill="var(--${id})"><title>${FN[id].name}: ${esc(FN[id].desc)}</title></path><text x="${tx}" y="${ty}" text-anchor="middle">${FN[id].name.toUpperCase()}</text></a>`;
+    });
+    s += `<a class="gv" href="#/core#fn-GV"><path d="M${cx - r},${cy} a${r},${r} 0 1 0 ${2 * r},0 a${r},${r} 0 1 0 ${-2 * r},0" fill="var(--GV)"><title>Govern: ${esc(FN.GV.desc)}</title></path><text x="${cx}" y="${cy + 5}" text-anchor="middle">GOVERN</text></a></svg>`;
+    return s;
+  }
+
+  function nextLesson() {
+    for (const m of D.modules) for (let i = 0; i < m.lessons.length; i++) if (!S.done[`${m.id}:${i}`]) return [m, i];
+    return null;
+  }
+
+  function modCards(level) {
+    return `<div class="mods">${D.modules.filter(m => m.level === level).map(m => {
+      const p = modProgress(m);
+      return `<a class="panel mod ${m.function ? "fn fn-" + m.function : ""} ${p.pct === 100 ? "done" : ""}" href="#/m/${m.id}/0"><span class="n">MODULE ${m.id}</span><h4>${esc(m.title)}</h4><p>${esc(m.summary)}</p>${bar(p.pct)}<span class="meta"><span>${p.d}/${p.n} lessons</span><span>~${m.minutes} min</span></span></a>`;
+    }).join("")}</div>`;
+  }
+
+  const views = {};
+
+  views.home = () => {
+    const nx = nextLesson(); const due = dueCards("all").length;
+    const pct = Math.round(doneLessons() / allLessons() * 100);
+    app.innerHTML = `
+    <section class="hero">
+      <div>
+        <p class="kicker">NIST CSF 2.0 · from zero to Profiles</p>
+        <h1 class="h1">Learn the NIST Cybersecurity Framework <span>by doing</span>, not by rereading the PDF.</h1>
+        <p class="lede">The CSF assumes you already know what governance, risk and GRC are. nistploit starts there, walks you through the official document, then has you use it: explore all 106 outcomes, build a Profile, check a Tier, and drill it with flashcards and quizzes.</p>
+        <div class="row" style="margin-top:22px">
+          ${nx ? `<a class="btn pri" href="#/m/${nx[0].id}/${nx[1]}">${doneLessons() ? "Continue" : "Start"}: ${esc(nx[0].title)} ›</a>` : `<a class="btn pri" href="#/profile">All lessons done · open the Profile builder ›</a>`}
+          <a class="btn" href="#/core">Explore the Core</a>
+        </div>
+        <div class="stats">
+          <div class="panel stat"><strong>${pct}%</strong><span>course complete</span></div>
+          <div class="panel stat"><strong>${known()}/106</strong><span>outcomes you know</span></div>
+          <div class="panel stat"><strong>${due}</strong><span>flashcards due</span></div>
+          <div class="panel stat"><strong>${streak()}</strong><span>day streak</span></div>
+        </div>
+      </div>
+      <div>${wheel()}<p class="fine" style="text-align:center">The CSF 2.0 Functions. GOVERN sits in the centre because it informs the other five. Click one.</p></div>
+    </section>
+    <section class="sect"><div class="spread"><h2 class="h2">Your learning path</h2><a href="#/learn" class="fine">full path ›</a></div>
+      ${LEVELS.map(([k, t, d]) => `<div class="level"><h3><b>${t}</b> ${esc(d)}</h3>${modCards(k)}</div>`).join("")}
+    </section>
+    <section class="sect grid g2">
+      <div class="panel pad"><h2 class="h2">Latest CSF news</h2>${D.news.slice(0, 2).map(n => `<p><span class="chip">${n.date}</span><br><a href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.title)}</b></a></p>`).join("")}<a class="btn sm" href="#/news">All news ›</a></div>
+      <div class="panel pad"><h2 class="h2">Read the source</h2><p>Everything here is checked against the official document, <b>NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0</b> (February 26, 2024). Text quoted from NIST is labelled; explanations and ABC Technologies examples are ours.</p><div class="row"><a class="btn sm" href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf" target="_blank" rel="noopener">Official PDF ↗</a><a class="btn sm" href="#/docs">All official docs ›</a></div></div>
+    </section>`;
+  };
+
+  views.learn = () => {
+    app.innerHTML = `<p class="kicker">Learning path</p><h1 class="h1">Fundamentals → CSF → applying it</h1>
+    <p class="lede">${D.modules.length} modules, ${allLessons()} lessons. Do them in order the first time; each one builds on the last. Mark a lesson complete when you can explain it in your own words.</p>
+    ${LEVELS.map(([k, t, d]) => `<div class="level sect"><h3><b>${t}</b> ${esc(d)}</h3>${modCards(k)}</div>`).join("")}`;
+  };
+
+  views.module = (id, li) => {
+    const m = mod(id); if (!m) return views.notfound();
+    li = Math.max(0, Math.min(+li || 0, m.lessons.length - 1));
+    const L = m.lessons[li]; const key = `${m.id}:${li}`;
+    const idx = D.modules.indexOf(m);
+    const prev = li > 0 ? `#/m/${m.id}/${li - 1}` : idx > 0 ? `#/m/${D.modules[idx - 1].id}/${D.modules[idx - 1].lessons.length - 1}` : null;
+    const next = li < m.lessons.length - 1 ? `#/m/${m.id}/${li + 1}` : idx < D.modules.length - 1 ? `#/m/${D.modules[idx + 1].id}/0` : null;
+    S.lastAt = `#/m/${m.id}/${li}`; save();
+    const p = modProgress(m);
+    app.innerHTML = `<div class="reader">
+      <nav class="panel toc" aria-label="Lessons in this module">
+        <p class="kicker">Module ${m.id}</p><h2 style="font-size:17px;margin-bottom:10px">${esc(m.title)}</h2>${bar(p.pct)}<p class="fine">${p.d}/${p.n} lessons done</p>
+        ${m.lessons.map((l, i) => `<a href="#/m/${m.id}/${i}" ${i === li ? 'aria-current="page"' : ""} class="${S.done[`${m.id}:${i}`] ? "ok" : ""}"><i>${S.done[`${m.id}:${i}`] ? "✓" : String(i + 1).padStart(2, "0")}</i><span>${esc(l.title)}</span></a>`).join("")}
+        <p style="margin-top:12px"><a class="btn sm" href="#/quiz/${m.id}">Module quiz ›</a></p>
+      </nav>
+      <article class="panel lesson ${m.function ? "fn fn-" + m.function : ""}">
+        <p class="kicker">Lesson ${li + 1} of ${m.lessons.length}${m.function ? " · " + FN[m.function].name.toUpperCase() : ""}</p>
+        <h2>${esc(L.title)}</h2>
+        ${li === 0 ? `<p class="lede" style="margin-top:-6px">${esc(m.summary)}</p>` : ""}
+        <div class="body">${L.html}</div>
+        <div class="lnav">
+          ${prev ? `<a class="btn" href="${prev}">‹ Previous</a>` : "<span></span>"}
+          <button class="btn ${S.done[key] ? "" : "pri"}" id="done" type="button">${S.done[key] ? "✓ Completed · undo" : "Mark complete and continue ›"}</button>
+          ${next ? `<a class="btn" href="${next}">Next ›</a>` : "<span></span>"}
+        </div>
+      </article>
+      <aside class="panel notes"><h4>📝 My notes · this lesson</h4><textarea id="note" placeholder="Explain it in your own words. Write one question you still have.">${esc(S.notes[key]?.text || "")}</textarea><div class="saved" id="saved"></div><p class="fine">Notes stay in this browser. Export them from the <a href="#/notes">Notes</a> page.</p></aside>
+    </div>`;
+    $$(".check", app).forEach(el => renderCheck(el, L.checks[+el.dataset.i], `${key}:${el.dataset.i}`));
+    $("#done").addEventListener("click", () => {
+      if (S.done[key]) { delete S.done[key]; save(); route(); return; }
+      S.done[key] = Date.now(); touch(); save();
+      if (L.cat) SUBS.filter(s => s.cat === L.cat && !S.core[s.id]).forEach(s => S.core[s.id] = "learning");
+      location.hash = next || "#/learn";
+    });
+    const ta = $("#note");
+    ta.addEventListener("input", () => {
+      S.notes[key] = { text: ta.value, title: `${m.id} · ${m.title} — ${L.title}`, at: Date.now() };
+      if (!ta.value.trim()) delete S.notes[key];
+      save(); $("#saved").textContent = "saved " + new Date().toLocaleTimeString();
+    });
+    window.scrollTo(0, 0);
+  };
+
+  views.core = (focus) => {
+    app.innerHTML = `<div class="core-top"><div><p class="kicker">Appendix A · CSF Core explorer</p><h1 class="h1">6 Functions · 22 Categories · 106 Subcategories</h1>
+      <p class="lede">The full CSF 2.0 Core, word for word from NIST. Search it, open a Category for a plain-language explanation, and mark each outcome as <b>learning</b> or <b>known</b> as you go. Gaps in numbering are intentional: they mark CSF 1.1 Subcategories that moved.</p>
+      <div class="row" style="margin-top:16px"><input type="search" id="q" placeholder="Search outcomes, e.g. backup, supplier, PR.AA-05" aria-label="Search the Core" style="max-width:420px">
+      <select id="fil" aria-label="Filter by status"><option value="">All</option><option value="new">Not started</option><option value="learning">Learning</option><option value="known">Known</option></select></div>
+      <p class="fine" id="count"></p></div><div>${wheel()}</div></div>
+      <div id="fns"></div>`;
+    const draw = () => {
+      const q = $("#q").value.trim().toLowerCase(); const fil = $("#fil").value; let shown = 0;
+      const hl = t => q ? esc(t).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`) : esc(t);
+      $("#fns").innerHTML = D.core.map(f => {
+        const cats = f.categories.map(c => {
+          const subs = c.subcategories.filter(s => {
+            const st = S.core[s.id] || "new";
+            return (!fil || st === fil) && (!q || (s.id + " " + s.text + " " + c.name + " " + c.id).toLowerCase().includes(q));
+          });
+          if (!subs.length) return "";
+          shown += subs.length;
+          const kn = c.subcategories.filter(s => S.core[s.id] === "known").length;
+          const note = (D.modules.find(m => m.function === f.id)?.lessons || []).findIndex(l => l.cat === c.id);
+          const fm = D.modules.find(m => m.function === f.id);
+          return `<details class="cat" id="${c.id}" ${q || fil || (focus && focus.startsWith(c.id)) ? "open" : ""}><summary><b>${c.id}</b><span class="nm">${hl(c.name)}</span><span class="chip">${kn}/${c.subcategories.length} known</span></summary>
+            <div class="inner"><p>${hl(c.desc)}</p>${fm && note >= 0 ? `<p><a class="btn sm" href="#/m/${fm.id}/${note}">Plain-language lesson and ABC example ›</a></p>` : ""}
+            ${subs.map(s => { const st = S.core[s.id] || "new"; return `<div class="sub ${focus === s.id ? "hit" : ""}" id="${s.id}"><code>${s.id}</code><span>${hl(s.text)}</span><span class="st" data-id="${s.id}">${["learning", "known"].map(x => `<button type="button" data-s="${x}" class="${st === x ? "on" : ""}" aria-pressed="${st === x}">${x}</button>`).join("")}</span></div>`; }).join("")}</div></details>`;
+        }).join("");
+        if (!cats) return "";
+        return `<section class="panel fnblock fn fn-${f.id}" id="fn-${f.id}"><header><h3><span class="tag-fn">${f.id}</span>${f.name.toUpperCase()}</h3><p>${esc(f.desc)}</p></header>${cats}</section>`;
+      }).join("") || `<div class="empty">No outcomes match.</div>`;
+      $("#count").textContent = `${shown} of 106 outcomes shown · ${known()} marked known`;
+      $$(".st button").forEach(b => b.addEventListener("click", () => {
+        const id = b.parentElement.dataset.id; S.core[id] = S.core[id] === b.dataset.s ? undefined : b.dataset.s;
+        if (!S.core[id]) delete S.core[id]; touch(); save(); draw();
+      }));
+    };
+    $("#q").addEventListener("input", draw); $("#fil").addEventListener("change", draw);
+    draw();
+    if (focus) setTimeout(() => { const el = document.getElementById(focus); el && el.scrollIntoView({ block: "center" }); }, 30);
+  };
+
+  /* ---------------- profile builder ---------------- */
+  const LV = ["0 · Not achieved", "1 · Partially", "2 · Largely", "3 · Fully"];
+  views.profile = (tab) => {
+    tab = tab || "edit";
+    const P = S.profiles[S.active] || (S.profiles[S.active] = { meta: {}, rows: {} });
+    app.innerHTML = `<p class="kicker">Section 3.1 · Organizational Profiles</p><h1 class="h1">Profile builder</h1>
+      <p class="lede">Rate where an organization is (Current) and where it needs to be (Target) for each outcome, set priorities, and get a gap analysis and action plan. Practise on ABC Technologies (module 18) or profile an organization you know.</p>
+      <div class="panel pad sect"><div class="row">
+        <label class="mono fine" for="pick">Profile</label><select id="pick">${Object.keys(S.profiles).map(n => `<option ${n === S.active ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+        <button class="btn sm" id="new" type="button">+ New</button><button class="btn sm" id="ren" type="button">Rename</button><button class="btn sm" id="del" type="button">Delete</button>
+        <span style="flex:1"></span>
+        <button class="btn sm" id="csv" type="button">Export CSV</button><button class="btn sm" id="json" type="button">Export JSON</button><label class="btn sm" style="cursor:pointer">Import JSON<input type="file" id="imp" accept=".json" hidden></label>
+      </div>
+      <div class="grid g3" style="margin-top:14px">
+        <label class="fine">Scope (step 1)<input type="text" id="scope" value="${esc(P.meta.scope || "")}" placeholder="e.g. Payment platform and supporting systems"></label>
+        <label class="fine">Current Tier (optional)<select id="ct" style="width:100%"><option value="">—</option>${D.tiers.map(t => `<option value="${t.n}" ${P.meta.ct == t.n ? "selected" : ""}>Tier ${t.n} · ${t.name}</option>`).join("")}</select></label>
+        <label class="fine">Target Tier (optional)<select id="tt" style="width:100%"><option value="">—</option>${D.tiers.map(t => `<option value="${t.n}" ${P.meta.tt == t.n ? "selected" : ""}>Tier ${t.n} · ${t.name}</option>`).join("")}</select></label>
+      </div></div>
+      <div class="row sect" role="tablist"><a class="btn ${tab === "edit" ? "pri" : ""}" href="#/profile/edit">1 · Rate outcomes</a><a class="btn ${tab === "gaps" ? "pri" : ""}" href="#/profile/gaps">2 · Gaps and action plan</a></div>
+      <div id="pv" class="sect"></div>
+      <p class="fine">The 0–3 scale is a practice convention. NIST does not prescribe a Profile scoring scale; each organization decides what its Profiles record.</p>`;
+    const meta = () => { P.meta.scope = $("#scope").value; P.meta.ct = $("#ct").value; P.meta.tt = $("#tt").value; save(); };
+    ["scope", "ct", "tt"].forEach(i => $("#" + i).addEventListener("change", meta));
+    $("#pick").addEventListener("change", e => { S.active = e.target.value; save(); route(); });
+    $("#new").addEventListener("click", () => { const n = prompt("Name for the new Profile (e.g. My company · current state)"); if (n && !S.profiles[n]) { S.profiles[n] = { meta: {}, rows: {} }; S.active = n; save(); route(); } });
+    $("#ren").addEventListener("click", () => { const n = prompt("New name", S.active); if (n && n !== S.active && !S.profiles[n]) { S.profiles[n] = P; delete S.profiles[S.active]; S.active = n; save(); route(); } });
+    $("#del").addEventListener("click", () => { if (Object.keys(S.profiles).length > 1 && confirm(`Delete the Profile "${S.active}"? This cannot be undone.`)) { delete S.profiles[S.active]; S.active = Object.keys(S.profiles)[0]; save(); route(); } });
+    $("#json").addEventListener("click", () => download(`${S.active}.profile.json`, JSON.stringify({ name: S.active, ...P }, null, 2), "application/json"));
+    $("#csv").addEventListener("click", () => {
+      const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [["Function", "Category", "Subcategory", "Outcome (NIST CSF 2.0)", "Current", "Target", "Gap", "Priority", "Notes / evidence"].map(q).join(",")];
+      SUBS.forEach(s => { const r = P.rows[s.id] || {}; const gap = r.c !== undefined && r.t !== undefined ? Math.max(0, r.t - r.c) : ""; lines.push([s.fn, s.cat, s.id, s.text, r.c ?? "", r.t ?? "", gap, r.p || "", r.n || ""].map(q).join(",")); });
+      download(`${S.active}.profile.csv`, lines.join("\n"), "text/csv");
+    });
+    $("#imp").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); const n = (o.name || "Imported") + (S.profiles[o.name] ? " (imported)" : ""); S.profiles[n] = { meta: o.meta || {}, rows: o.rows || {} }; S.active = n; save(); route(); } catch (err) { alert("That file is not a nistploit Profile JSON."); } }); });
+
+    const pv = $("#pv");
+    if (tab === "edit") {
+      const sel = (id, k, val) => `<select data-id="${id}" data-k="${k}" aria-label="${k === "c" ? "Current" : "Target"} for ${id}"><option value="">—</option>${LV.map((l, i) => `<option value="${i}" ${val === i ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+      const rated = SUBS.filter(s => P.rows[s.id]?.c !== undefined).length;
+      pv.innerHTML = `<p class="fine">${rated}/106 outcomes rated. Tip: you do not need to rate everything; a scoped Profile can focus on the outcomes that matter for your scope.</p>
+      <div class="panel tbl"><table class="ptable"><thead><tr><th>ID</th><th>Outcome</th><th>Current</th><th>Target</th><th>Priority</th><th>Notes / evidence</th></tr></thead><tbody>
+      ${D.core.map(f => `<tr class="fnrow fn fn-${f.id}"><td colspan="6">${f.id} · ${f.name.toUpperCase()}</td></tr>` + f.categories.map(c => `<tr class="catrow"><td colspan="6">${c.id} · ${esc(c.name)}</td></tr>` + c.subcategories.map(s => { const r = P.rows[s.id] || {}; return `<tr><td><a class="cid" href="#/core/${s.id}">${s.id}</a></td><td>${esc(s.text)}</td><td>${sel(s.id, "c", r.c)}</td><td>${sel(s.id, "t", r.t)}</td><td><select data-id="${s.id}" data-k="p"><option value="">—</option>${["High", "Medium", "Low"].map(x => `<option ${r.p === x ? "selected" : ""}>${x}</option>`).join("")}</select></td><td><input type="text" data-id="${s.id}" data-k="n" value="${esc(r.n || "")}" placeholder="evidence, owner…"></td></tr>`; }).join("")).join("")).join("")}
+      </tbody></table></div>`;
+      $$("[data-k]", pv).forEach(el => el.addEventListener("change", () => {
+        const r = P.rows[el.dataset.id] || (P.rows[el.dataset.id] = {}); const k = el.dataset.k;
+        if (el.value === "") delete r[k]; else r[k] = (k === "c" || k === "t") ? +el.value : el.value;
+        if (!Object.keys(r).length) delete P.rows[el.dataset.id]; touch(); save();
+      }));
+    } else {
+      const gaps = SUBS.map(s => ({ s, r: P.rows[s.id] || {} })).filter(x => x.r.t !== undefined && (x.r.c ?? 0) < x.r.t)
+        .map(x => ({ ...x, gap: x.r.t - (x.r.c ?? 0), pr: { High: 0, Medium: 1, Low: 2 }[x.r.p] ?? 3 }))
+        .sort((a, b) => a.pr - b.pr || b.gap - a.gap);
+      const avg = (fid, k) => { const rs = SUBS.filter(s => s.fn === fid).map(s => P.rows[s.id]?.[k]).filter(v => v !== undefined); return rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null; };
+      pv.innerHTML = `<div class="grid g2"><div class="panel pad"><h2 class="h2">Current vs Target by Function</h2><div class="gapbars">${D.core.map(f => { const c = avg(f.id, "c"), t = avg(f.id, "t"); return `<div class="gb fn fn-${f.id}"><span>${f.id} ${f.name}</span><div class="track">${t !== null ? `<i class="t" style="width:${t / 3 * 100}%"></i>` : ""}${c !== null ? `<i class="c" style="width:${c / 3 * 100}%"></i>` : ""}</div><span>${c !== null ? c.toFixed(1) : "–"} → ${t !== null ? t.toFixed(1) : "–"}</span></div>`; }).join("")}</div>
+        <div class="legend"><span><i style="background:var(--hot)"></i>Current (avg of rated)</span><span><i style="border:1px dashed var(--hot)"></i>Target</span></div></div>
+        <div class="panel pad"><h2 class="h2">Summary</h2><p><b>${gaps.length}</b> outcomes below target. <b>${gaps.filter(g => g.r.p === "High").length}</b> are high priority.</p>${P.meta.ct || P.meta.tt ? `<p>Tier: ${P.meta.ct ? "Tier " + P.meta.ct : "—"} now → ${P.meta.tt ? "Tier " + P.meta.tt : "—"} target.</p>` : ""}<p class="fine">Step 4 of Section 3.1: analyze the gaps and create a prioritized action plan (for example a risk register or POA&amp;M). Export the CSV to turn this list into one.</p></div></div>
+        <div class="panel sect tbl"><table><thead><tr><th>#</th><th>ID</th><th>Outcome</th><th>Now → Target</th><th>Priority</th><th>Notes / evidence</th></tr></thead><tbody>
+        ${gaps.map((g, i) => `<tr><td class="mono">${i + 1}</td><td><a class="cid" href="#/core/${g.s.id}">${g.s.id}</a></td><td>${esc(g.s.text)}</td><td class="mono">${g.r.c ?? 0} → ${g.r.t}</td><td>${g.r.p || "—"}</td><td>${esc(g.r.n || "")}</td></tr>`).join("") || `<tr><td colspan="6" class="soft">No gaps yet. Set Target ratings in step 1.</td></tr>`}
+        </tbody></table></div>`;
+    }
+  };
+
+  /* ---------------- tier check ---------------- */
+  views.tiers = () => {
+    const pick = S.tierPick || (S.tierPick = {});
+    const hide = S.tierHide ?? true;
+    const order = S.tierOrder || (S.tierOrder = { governance: shuffle([0, 1, 2, 3]), management: shuffle([0, 1, 2, 3]) });
+    app.innerHTML = `<p class="kicker">Section 3.2 · Appendix B</p><h1 class="h1">Tier check</h1>
+      <p class="lede">For each column, choose the description that best fits the organization you are assessing. The statements are quoted from NIST's notional illustration of the Tiers. Hide the Tier names to test yourself.</p>
+      <label class="row fine sect"><input type="checkbox" id="hide" ${hide ? "checked" : ""}> Hide Tier names until I choose</label>
+      ${["governance", "management"].map(dim => `<section class="sect"><h2 class="h2">Cybersecurity risk ${dim} <span class="fine">(${dim === "governance" ? "GOVERN" : "IDENTIFY, PROTECT, DETECT, RESPOND, RECOVER"})</span></h2>
+        <div class="tiercards">${(hide ? order[dim].map(k => D.tiers[k]) : D.tiers).map((t, pos) => `<button type="button" class="panel tc ${pick[dim] === t.n ? "on" : ""}" data-dim="${dim}" data-n="${t.n}"><h4>${hide && !pick[dim] ? "Option " + "ABCD"[pos] : `Tier ${t.n} · ${t.name}`}</h4><ul>${t[dim].map(x => `<li>${esc(x)}</li>`).join("")}</ul></button>`).join("")}</div></section>`).join("")}
+      <div class="panel pad sect" id="res"></div>
+      <p class="fine">Source: NIST CSWP 29, Appendix B, Table 2. Tiers "should complement an organization's cybersecurity risk management methodology rather than replace it."</p>`;
+    $("#hide").addEventListener("change", e => { S.tierHide = e.target.checked; save(); route(); });
+    $$(".tc").forEach(b => b.addEventListener("click", () => { pick[b.dataset.dim] = +b.dataset.n; touch(); save(); route(); }));
+    const g = pick.governance, m = pick.management;
+    $("#res").innerHTML = g || m ? `<h2 class="h2">Result</h2><p>Governance looks like <b>${g ? `Tier ${g} · ${D.tiers[g - 1].name}` : "—"}</b>. Management looks like <b>${m ? `Tier ${m} · ${D.tiers[m - 1].name}` : "—"}</b>.</p>
+      ${g && m && g !== m ? `<p class="soft">The two differ. That is common: an organization can have formal policy (governance) that is not yet practised consistently (management), or the other way round.</p>` : ""}
+      <div class="row"><button class="btn sm" id="tp" type="button">Save as Current Tier in "${esc(S.active)}"</button><button class="btn sm" id="reset" type="button">Start over</button></div>` : `<p class="soft">Choose a card in each row to see the result.</p>`;
+    $("#tp") && $("#tp").addEventListener("click", () => { const P = S.profiles[S.active]; P.meta.ct = Math.min(g || m, m || g); save(); $("#tp").textContent = "Saved ✓"; });
+    $("#reset") && $("#reset").addEventListener("click", () => { S.tierPick = {}; delete S.tierOrder; save(); route(); });
+  };
+
+  /* ---------------- flashcards (Leitner) ---------------- */
+  const DECKS = {
+    glossary: { name: "Glossary", desc: "Key terms, NIST and plain-language", cards: () => D.glossary.map(g => ({ id: "g:" + g.term, f: g.term, b: g.def, src: srcLabel(g) })) },
+    functions: { name: "Functions and Categories", desc: "6 Functions + 22 Categories by ID", cards: () => [...D.core.map(f => ({ id: "f:" + f.id, f: `${f.id}`, b: `${f.name.toUpperCase()}: ${f.desc}`, src: "NIST CSF 2.0 · Appendix A" })), ...Object.values(CAT).map(c => ({ id: "c:" + c.id, f: c.id, b: `${c.name}: ${c.desc}`, src: "NIST CSF 2.0 · Appendix A" }))] },
+    subs: { name: "All 106 Subcategories", desc: "ID → official outcome text", cards: () => SUBS.map(s => ({ id: "s:" + s.id, f: s.id, b: s.text, src: `NIST CSF 2.0 · ${CAT[s.cat].name}` })) },
+    reverse: { name: "Outcome → Category", desc: "Read an outcome, name its Category", cards: () => SUBS.map(s => ({ id: "r:" + s.id, f: s.text, b: `${s.cat} · ${CAT[s.cat].name} (${s.id})`, src: "NIST CSF 2.0 · Appendix A", small: true })) },
+    tiers: { name: "Tiers", desc: "Appendix B statements → Tier", cards: () => D.tiers.flatMap(t => [...t.governance, ...t.management].map((x, i) => ({ id: `t:${t.n}:${i}`, f: x, b: `Tier ${t.n} · ${t.name}`, src: "NIST CSF 2.0 · Appendix B", small: true }))) },
+  };
+  const DAYS = [0, 1, 3, 7, 16, 35];
+  function dueCards(deck) {
+    const ids = deck === "all" ? Object.values(DECKS).flatMap(d => d.cards()) : DECKS[deck].cards();
+    const now = Date.now();
+    return ids.filter(c => S.cards[c.id] && S.cards[c.id].due <= now);
+  }
+  views.cards = (deck) => {
+    if (!deck || !DECKS[deck]) {
+      app.innerHTML = `<p class="kicker">Spaced repetition</p><h1 class="h1">Flashcards</h1><p class="lede">Cards you get right come back less often (1, 3, 7, 16, 35 days). Cards you miss come back today. A few minutes a day beats an hour once a week.</p>
+        <div class="deckpick sect">${Object.entries(DECKS).map(([k, d]) => { const all = d.cards(); const seen = all.filter(c => S.cards[c.id]).length; const due = dueCards(k).length; return `<button type="button" class="panel" data-d="${k}"><b>${d.name}</b><span class="fine">${esc(d.desc)}</span><br><span class="chip ${due ? "hot" : ""}">${due} due</span> <span class="chip">${seen}/${all.length} seen</span></button>`; }).join("")}</div>`;
+      $$(".deckpick button").forEach(b => b.addEventListener("click", () => location.hash = "#/cards/" + b.dataset.d));
+      return;
+    }
+    const d = DECKS[deck]; const all = d.cards(); const now = Date.now();
+    let queue = [...shuffle(all.filter(c => S.cards[c.id] && S.cards[c.id].due <= now)), ...shuffle(all.filter(c => !S.cards[c.id])).slice(0, 15)];
+    let i = 0, flipped = false, right = 0;
+    const draw = () => {
+      if (i >= queue.length) {
+        app.innerHTML = `<p class="kicker">${esc(d.name)}</p><h1 class="h1">Session done</h1><p class="lede">${right}/${queue.length} remembered. ${queue.length ? "Come back tomorrow for the cards that are due." : "Nothing is due in this deck right now."}</p><div class="row sect"><a class="btn pri" href="#/cards">All decks</a><button class="btn" id="more" type="button">Study 15 new cards</button></div>`;
+        $("#more").addEventListener("click", () => { queue = shuffle(all.filter(c => !S.cards[c.id])).slice(0, 15); if (!queue.length) queue = shuffle(all).slice(0, 15); i = 0; right = 0; draw(); });
+        return;
+      }
+      const c = queue[i]; flipped = false;
+      const box = S.cards[c.id]?.box ?? 0;
+      app.innerHTML = `<div class="spread"><div><p class="kicker">${esc(d.name)}</p><h1 class="h2">Card ${i + 1} of ${queue.length}</h1></div><a class="btn sm" href="#/cards">‹ Decks</a></div>
+        <div class="stage"><div class="card3d" id="c3" tabindex="0" role="button" aria-label="Flip card"><div class="face panel"><span class="lbl">front · tap or press space</span><span class="cnt">box ${box}</span><div class="${c.small ? "back-t" : "front-t"}">${esc(c.f)}</div></div>
+        <div class="face back panel"><span class="lbl">${esc(c.src)}</span><div class="back-t">${esc(c.b)}</div></div></div></div>
+        <div class="grade" id="gr" hidden><button class="btn" data-g="0" type="button">✗ Again <span class="fine">(1)</span></button><button class="btn" data-g="1" type="button">Hard <span class="fine">(2)</span></button><button class="btn pri" data-g="2" type="button">✓ Got it <span class="fine">(3)</span></button></div>
+        <div class="boxes">${DAYS.map((x, k) => `<span>box ${k}: ${all.filter(cc => (S.cards[cc.id]?.box ?? -1) === k).length}</span>`).join("")}</div>`;
+      const flip = () => { flipped = !flipped; $("#c3").classList.toggle("flip", flipped); $("#gr").hidden = !flipped; };
+      $("#c3").addEventListener("click", flip);
+      $$("#gr button").forEach(b => b.addEventListener("click", () => grade(+b.dataset.g)));
+    };
+    const grade = g => {
+      const c = queue[i]; const cur = S.cards[c.id] || { box: 0 };
+      const box = g === 0 ? 0 : g === 1 ? Math.max(1, cur.box) : Math.min(DAYS.length - 1, cur.box + 1);
+      S.cards[c.id] = { box, due: Date.now() + (g === 0 ? 0 : DAYS[box] * 864e5) };
+      if (g > 0) right++; else queue.push(c);
+      touch(); save(); i++; draw();
+    };
+    keyHandler = e => {
+      if (e.target.matches("input,textarea,select")) return;
+      if (e.code === "Space") { e.preventDefault(); $("#c3") && $("#c3").click(); }
+      if (flipped && ["Digit1", "Digit2", "Digit3"].includes(e.code)) grade(+e.code.slice(-1) - 1);
+    };
+    draw();
+  };
+  let keyHandler = null;
+  document.addEventListener("keydown", e => keyHandler && keyHandler(e));
+
+  /* ---------------- quiz ---------------- */
+  const QUIZZES = () => [
+    { id: "mixed", name: "Mixed review", desc: "10 random questions from every module", make: () => shuffle(D.modules.flatMap(m => m.lessons.flatMap(l => l.checks))).slice(0, 10) },
+    { id: "which-fn", name: "Which Function?", desc: "Read an outcome, pick its Function", make: () => shuffle(SUBS).slice(0, 10).map(s => { const opts = shuffle(D.core.map(f => f.id)).filter(x => x !== s.fn).slice(0, 3).concat(s.fn); const o = shuffle(opts); return { q: `“${s.text}”`, options: o.map(x => `${x} · ${FN[x].name}`), answer: o.indexOf(s.fn), why: `${s.id} is in ${s.cat} (${CAT[s.cat].name}), under ${FN[s.fn].name.toUpperCase()}.` }; }) },
+    { id: "id-drill", name: "Core ID drill", desc: "Match the outcome to its exact Subcategory ID", make: () => shuffle(SUBS).slice(0, 10).map(s => { const same = shuffle(SUBS.filter(x => x.fn === s.fn && x.id !== s.id)).slice(0, 3); const o = shuffle([s, ...same]); return { q: `“${s.text}”`, options: o.map(x => x.id), answer: o.indexOf(s), why: `${s.id}: ${s.text}.` }; }) },
+    { id: "cat-drill", name: "Category names", desc: "Category ID → name", make: () => shuffle(Object.values(CAT)).slice(0, 10).map(c => { const o = shuffle([c, ...shuffle(Object.values(CAT).filter(x => x.id !== c.id)).slice(0, 3)]); return { q: `What is ${c.id}?`, options: o.map(x => x.name), answer: o.indexOf(c), why: `${c.id} is ${c.name}: ${c.desc}.` }; }) },
+    { id: "tiers", name: "Tier spotting", desc: "Appendix B statement → Tier", make: () => shuffle(D.tiers.flatMap(t => [...t.governance, ...t.management].map(x => ({ x, t })))).slice(0, 8).map(({ x, t }) => ({ q: `“${x}”`, options: D.tiers.map(tt => `Tier ${tt.n} · ${tt.name}`), answer: t.n - 1, why: `This statement is from Tier ${t.n} (${t.name}) in Appendix B.` })) },
+  ];
+  views.quiz = (which) => {
+    const qs = QUIZZES();
+    if (!which) {
+      app.innerHTML = `<p class="kicker">Test yourself</p><h1 class="h1">Quizzes</h1><p class="lede">Best scores are saved. Wrong answers show the reason, with the official text where it applies.</p>
+        <div class="deckpick sect">${qs.map(q => `<button type="button" class="panel" data-q="${q.id}"><b>${q.name}</b><span class="fine">${esc(q.desc)}</span><br>${S.quiz[q.id] !== undefined ? `<span class="chip ok">best ${S.quiz[q.id]}%</span>` : `<span class="chip">not taken</span>`}</button>`).join("")}</div>
+        <h2 class="h2 sect">Module quizzes</h2><div class="deckpick">${D.modules.map(m => { const n = m.lessons.reduce((a, l) => a + l.checks.length, 0); return `<button type="button" class="panel" data-q="${m.id}"><b>${m.id} · ${esc(m.title)}</b><span class="fine">${n} questions</span><br>${S.quiz[m.id] !== undefined ? `<span class="chip ok">best ${S.quiz[m.id]}%</span>` : `<span class="chip">not taken</span>`}</button>`; }).join("")}</div>`;
+      $$(".deckpick button").forEach(b => b.addEventListener("click", () => location.hash = "#/quiz/" + b.dataset.q));
+      return;
+    }
+    const m = mod(which); const def = qs.find(q => q.id === which);
+    if (!m && !def) return views.notfound();
+    const title = m ? `Module ${m.id} · ${m.title}` : def.name;
+    const list = m ? m.lessons.flatMap(l => l.checks) : def.make();
+    let i = 0, score = 0;
+    const draw = () => {
+      if (i >= list.length) {
+        const pct = Math.round(score / list.length * 100); S.quiz[which] = Math.max(S.quiz[which] ?? 0, pct); touch(); save();
+        app.innerHTML = `<div class="qwrap"><p class="kicker">${esc(title)}</p><div class="score">${pct}%</div><p style="text-align:center">${score} of ${list.length} correct${pct === 100 ? " · perfect!" : pct >= 70 ? " · solid. Review what you missed and try again." : " · worth revisiting the lessons first."}</p><div class="row sect" style="justify-content:center"><button class="btn pri" id="again" type="button">Try again</button><a class="btn" href="#/quiz">All quizzes</a>${m ? `<a class="btn" href="#/m/${m.id}/0">Back to module</a>` : ""}</div></div>`;
+        $("#again").addEventListener("click", () => views.quiz(which));
+        return;
+      }
+      app.innerHTML = `<div class="qwrap"><div class="qhead"><span>${esc(title)}</span><span>${i + 1}/${list.length} · score ${score}</span></div>${bar(Math.round(i / list.length * 100))}<div class="check" id="qc"></div><div class="row" style="justify-content:flex-end"><button class="btn pri" id="nx" type="button" disabled>Next ›</button></div></div>`;
+      renderCheck($("#qc"), list[i], null, ok => { if (ok) score++; $("#nx").disabled = false; $("#nx").focus(); });
+      $("#nx").addEventListener("click", () => { i++; draw(); });
+    };
+    draw();
+  };
+
+  /* ---------------- glossary ---------------- */
+  views.glossary = () => {
+    const items = [...D.glossary].sort((a, b) => a.term.localeCompare(b.term));
+    app.innerHTML = `<p class="kicker">Definitions and keywords</p><h1 class="h1">Glossary</h1><p class="lede">${items.length} terms. <span class="chip hot">NIST</span> means the definition is quoted from the CSF 2.0 document; the rest are nistploit plain-language definitions. Underlined terms in lessons show these on hover.</p>
+      <div class="row sect"><input type="search" id="gq" placeholder="Search terms and definitions" style="max-width:420px" aria-label="Search glossary"><select id="gs" aria-label="Source"><option value="">All sources</option><option value="nist">NIST only</option><option value="np">Plain-language only</option></select></div>
+      <div class="az">${[...new Set(items.map(g => g.term[0].toUpperCase()))].map(l => `<a href="#/glossary" data-l="${l}">${l}</a>`).join("")}</div><div class="grid g2" id="gl"></div>`;
+    const draw = () => {
+      const q = $("#gq").value.toLowerCase(), s = $("#gs").value;
+      $("#gl").innerHTML = items.filter(g => (!q || (g.term + " " + g.def + " " + (g.aka || []).join(" ")).toLowerCase().includes(q)) && (!s || (s === "nist" ? g.source.startsWith("nist") : g.source === "np")))
+        .map(g => { const m = mod(g.module); return `<div class="panel gterm" id="g-${g.term[0].toUpperCase()}"><h4>${esc(g.term)} ${g.source.startsWith("nist") ? '<span class="chip hot">NIST</span>' : ""}</h4>${g.aka ? `<span class="aka">also: ${esc(g.aka.join(", "))}</span>` : ""}<p>${esc(g.def)}</p><p class="fine">${srcLabel(g)}${m ? ` · learn it in <a href="#/m/${m.id}/0">module ${m.id}</a>` : ""}</p></div>`; }).join("") || `<div class="empty">No terms match.</div>`;
+    };
+    $("#gq").addEventListener("input", draw); $("#gs").addEventListener("change", draw);
+    $$(".az a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const el = document.getElementById("g-" + a.dataset.l); el && el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+    draw();
+  };
+
+  /* ---------------- notes ---------------- */
+  views.notes = () => {
+    const keys = Object.keys(S.notes).filter(k => k !== "scratch").sort();
+    app.innerHTML = `<p class="kicker">Your notebook</p><h1 class="h1">Notes</h1><p class="lede">Notes you write next to lessons collect here. Everything is stored only in this browser, so export a backup now and then.</p>
+      <div class="row sect"><button class="btn pri" id="md" type="button">Export notes (Markdown)</button><button class="btn" id="bk" type="button">Back up all progress (JSON)</button><label class="btn" style="cursor:pointer">Restore backup<input type="file" id="rs" accept=".json" hidden></label><button class="btn" id="wipe" type="button">Reset everything</button></div>
+      <div class="panel pad sect"><h2 class="h2">Scratchpad</h2><textarea id="scr" placeholder="Anything: questions for your mentor, exam reminders, links…">${esc(S.notes.scratch?.text || "")}</textarea></div>
+      <div class="sect grid">${keys.length ? keys.map(k => { const n = S.notes[k]; const [mid, li] = k.split(":"); return `<div class="panel pad"><div class="spread"><b class="mono">${esc(n.title || k)}</b><a class="fine" href="#/m/${mid}/${li}">open lesson ›</a></div><p style="white-space:pre-wrap">${esc(n.text)}</p></div>`; }).join("") : `<div class="empty">No lesson notes yet. Open any lesson and use the notes panel on the right.</div>`}</div>`;
+    $("#scr").addEventListener("input", e => { S.notes.scratch = { text: e.target.value, title: "Scratchpad", at: Date.now() }; save(); });
+    $("#md").addEventListener("click", () => {
+      let md = `# My NIST CSF 2.0 notes (nistploit)\n\n_Exported ${new Date().toLocaleString()}_\n\n`;
+      if (S.notes.scratch?.text) md += `## Scratchpad\n\n${S.notes.scratch.text}\n\n`;
+      keys.forEach(k => md += `## ${S.notes[k].title || k}\n\n${S.notes[k].text}\n\n`);
+      download("nistploit-notes.md", md, "text/markdown");
+    });
+    $("#bk").addEventListener("click", () => download(`nistploit-backup-${today()}.json`, JSON.stringify(S, null, 1), "application/json"));
+    $("#rs").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.done) throw 0; if (confirm("Replace your current progress with this backup?")) { S = Object.assign(blank(), o); save(); route(); } } catch (err) { alert("That file is not a nistploit backup."); } }); });
+    $("#wipe").addEventListener("click", () => { if (confirm("Delete ALL progress, notes, flashcard history and Profiles in this browser? Export a backup first if unsure.")) { S = blank(); save(); route(); } });
+  };
+
+  /* ---------------- news + docs ---------------- */
+  views.news = () => {
+    app.innerHTML = `<p class="kicker">What's changing</p><h1 class="h1">CSF news and history</h1><p class="lede">Official CSF updates, checked against NIST's own announcements. For daily cyber security news with the GRC lesson behind each story, see the sister project <a href="https://hackwithdc.github.io/newsploit/" target="_blank" rel="noopener">newsploit</a>.</p>
+      <div class="grid g2 sect" style="align-items:start"><div><h2 class="h2">Recent updates</h2><div class="grid news">${D.news.map(n => `<a class="panel" href="${esc(n.url)}" target="_blank" rel="noopener"><span class="chip">${n.date}</span> ${n.tags.map(t => `<span class="chip hot">${esc(t)}</span>`).join(" ")}<h4>${esc(n.title)} ↗</h4><p>${esc(n.summary)}</p></a>`).join("")}</div>
+        <p class="fine" style="margin-top:14px">News list last updated ${esc(D.news[0].date)}. For everything since, check the <a href="https://nist.gov/cyberframework/updates-archive" target="_blank" rel="noopener">NIST CSF updates archive</a> and <a href="https://csrc.nist.gov/News" target="_blank" rel="noopener">CSRC news</a>. Spotted something new? <a href="https://github.com/hackwithdc/nistploit/issues" target="_blank" rel="noopener">Open an issue</a>.</p></div>
+        <div class="panel pad"><h2 class="h2">Timeline</h2><ol class="tl">${D.timeline.map(t => `<li><b>${esc(t.date)}</b> · <strong>${esc(t.title)}</strong><br>${esc(t.text)}</li>`).join("")}</ol></div></div>`;
+  };
+  views.docs = () => {
+    const groups = [...new Set(D.resources.map(r => r.group))];
+    app.innerHTML = `<p class="kicker">Official documents and tools</p><h1 class="h1">Docs</h1><p class="lede">Go to the source. These are the official NIST pages and PDFs this course is built on, plus where to find Implementation Examples and Informative References.</p>
+      ${groups.map(g => `<section class="sect"><h2 class="h2">${esc(g)}</h2><div class="grid g2">${D.resources.filter(r => r.group === g).map(r => `<a class="panel pad" style="text-decoration:none;display:block" href="${esc(r.url)}" target="_blank" rel="noopener"><b>${esc(r.title)} ↗</b><p class="fine" style="margin:6px 0 0">${esc(r.note)}</p></a>`).join("")}</div></section>`).join("")}
+      <section class="sect panel pad"><h2 class="h2">How to cite the CSF</h2><p class="mono" style="font-size:14px">National Institute of Standards and Technology (2024) The NIST Cybersecurity Framework (CSF) 2.0. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 29. https://doi.org/10.6028/NIST.CSWP.29</p></section>`;
+  };
+  views.notfound = () => { app.innerHTML = `<div class="empty"><h1 class="h2">404 · page not found</h1><p><a href="#/">Go home</a></p></div>`; };
+
+  /* ---------------- router ---------------- */
+  function route() {
+    keyHandler = null; tip.style.display = "none";
+    const h = location.hash.replace(/^#\/?/, ""); const [path, anchor] = h.split("#"); const parts = path.split("/").filter(Boolean);
+    const [v, a, b] = parts;
+    $$("nav.site a").forEach(x => x.toggleAttribute("aria-current", x.getAttribute("href") === "#/" + (v === "m" ? "learn" : v)));
+    $("#nav").classList.remove("open");
+    app.classList.remove("view-in"); void app.offsetWidth; app.classList.add("view-in");
+    if (!v) views.home();
+    else if (v === "m") views.module(a, b);
+    else if (v === "core") { views.core(a || anchor); if (anchor && !a) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }), 30); }
+    else if (views[v]) views[v](a);
+    else views.notfound();
+    if (v !== "m" && !(v === "core" && (a || anchor))) window.scrollTo(0, 0);
+    document.title = (v ? v.charAt(0).toUpperCase() + v.slice(1) + " · " : "") + "nistploit";
+  }
+  addEventListener("hashchange", route);
+  route();
+})();
