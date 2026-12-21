@@ -6,8 +6,32 @@ function: ID
 minutes: 35
 summary: Know what you have, what threatens it and how to keep getting better. You cannot protect what you do not know exists.
 ---
+:::sheet
+### What IDENTIFY is for
+NIST: the organization's **current cybersecurity risks are understood**. You can't protect what you don't know you have.
+
+### The 3 Categories, 21 outcomes
+| ID | Category | Think of it as | # |
+| --- | --- | --- | --- |
+| ID.AM | Asset Management | Inventories of hardware, software, services, data flows | 7 |
+| ID.RA | Risk Assessment | Find vulnerabilities, threats, likelihood, impact; choose responses | 10 |
+| ID.IM | Improvement | Learn from tests, exercises, incidents and assessments | 4 |
+
+### Evidence an auditor expects
+Asset inventory with owners · data-flow diagrams · vulnerability scan reports · threat intelligence sources · risk register · lessons-learned reports.
+
+### Watch out
+ID.IM (Improvement) is new in 2.0. Continuous improvement used to be scattered; now it has a home.
+:::
 
 ## What IDENTIFY covers
+
+:::cycle IDENTIFY feeds everything else
+Asset Management | Know what you have (ID.AM)
+Risk Assessment | Know what could hurt it (ID.RA)
+Risk responses | Choose and prioritize what to fix
+Improvement | Learn and adjust (ID.IM)
+:::
 
 NIST: "Understanding the organization's assets (e.g., data, hardware, software, systems, facilities, services, people), suppliers, and related cybersecurity risks enables an organization to prioritize its efforts consistent with its risk management strategy and the mission needs identified under GOVERN."
 

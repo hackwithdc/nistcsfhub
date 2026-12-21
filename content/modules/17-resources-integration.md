@@ -5,6 +5,31 @@ level: applying
 minutes: 25
 summary: Informative References, Implementation Examples and Quick-Start Guides, and how the CSF connects to ERM, privacy, supply chain and AI risk.
 ---
+:::mindmap The CSF and its supporting resources
+CSF 2.0
+  Online resources
+    Informative References | map to SP 800-53, ISO 27001, CIS Controls
+    Implementation Examples | concrete ways to achieve outcomes
+    Quick-Start Guides | short guides for specific audiences
+    Reference Tool | browse and export the Core
+  Integration
+    Enterprise risk management (ERM)
+    Privacy Framework
+    SP 800-37 Risk Management Framework
+    Workforce (NICE Framework)
+    Supply chain (SP 800-161)
+:::
+
+:::sheet
+### In one sentence
+The CSF says **what** to achieve. The online resources help with **how**, and Section 5 shows how cyber risk feeds into enterprise risk.
+
+### The cyber → ERM loop
+Cyber risk registers roll up into the enterprise risk register, so the board sees cyber risk next to financial, legal and operational risk.
+
+### Remember
+Informative References are mappings, not requirements. Implementation Examples are illustrations, not a checklist.
+:::
 
 ## The CSF portfolio
 
@@ -24,6 +49,14 @@ nistcsfhub's ABC Technologies scenarios are our own practice illustrations. They
 :::
 
 ## Integrating with enterprise risk management (ERM)
+
+:::flow How cyber risk reaches the board
+System and team risk registers | Detailed cyber risks with owners
+Cybersecurity risk register | Aggregated, scored, de-duplicated
+Enterprise risk register | Cyber next to financial, legal, operational risk
+Board and executives | Decide appetite, funding and priorities
+Back down as direction | Updated priorities flow into GOVERN
+:::
 
 Executives think in enterprise risk. CSF 2.0 helps translate cybersecurity language into that general risk language. NIST resources named in Section 5.2 include the ERM Quick-Start Guide, IR 8286 and 8286A–D, SP 800-221 and SP 800-221A.
 

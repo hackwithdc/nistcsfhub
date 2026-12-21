@@ -5,8 +5,52 @@ level: essentials
 minutes: 40
 summary: A guided, section-by-section reading of NIST CSWP 29. Keep the official PDF open next to this module and read along.
 ---
+:::mindmap NIST CSWP 29 (CSF 2.0): the document's structure
+CSF 2.0 document
+  Front matter
+    Audience: every organization, any size or sector
+  1 · Overview
+    What the CSF is and is not
+  2 · The Core
+    6 Functions, 22 Categories, 106 Subcategories
+  3 · Profiles and Tiers
+    Current, Target, Community Profiles
+    Tiers 1–4
+  4 · Online resources
+    Informative References, Implementation Examples, QSGs
+  5 · Integration
+    ERM, privacy, supply chain, workforce
+  Appendices
+    A: the Core
+    B: Tiers
+    C: Glossary
+:::
+
+:::sheet
+### How to read it (in this order)
+1. Section 1 for the why. 2. Appendix A next to Section 2 for the Core. 3. Section 3 for Profiles and Tiers. 4. Section 5 to see how it connects to enterprise risk. 5. Appendix C whenever a term stops you.
+
+### What changed from 1.1 to 2.0
+- New **GOVERN** Function, placed at the centre.
+- Scope widened from "critical infrastructure" to **all organizations**.
+- More on **supply chain** risk (GV.SC).
+- Online **Implementation Examples** and **Quick-Start Guides** added.
+- Categories reorganized: 23 → 22, and 108 → 106 Subcategories.
+
+### Read it like an analyst
+For every Subcategory ask: *What does "done" look like here? Who owns it? What evidence would prove it?*
+:::
 
 ## How to read the document
+
+:::flow A reading route through CSWP 29
+Section 1 | Why the CSF exists and who it's for (15 min)
+Section 2 + Appendix A | The Core, Function by Function (the longest part)
+Section 3 + Appendix B | Profiles and Tiers
+Section 4 | Where the online resources live
+Section 5 | How it plugs into ERM and other risk programmes
+Appendix C | Look up terms whenever you're stuck
+:::
 
 The official document is **NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0**, published **February 26, 2024**. It is short: 5 sections and 3 appendices. Read it in this order:
 
@@ -35,6 +79,22 @@ For each section, write down in your notes: (1) one sentence summary in your own
 => The old title reflected its critical-infrastructure origins. CSF 2.0 is explicitly for all organizations.
 
 ## What changed from CSF 1.1 to 2.0
+
+:::mindmap CSF 1.1 → 2.0: the big changes
+CSF 2.0 changes
+  GOVERN added
+    Strategy, roles, policy, oversight moved here
+    Supply chain risk management (GV.SC)
+  Scope
+    All organizations, not just critical infrastructure
+  Core reshaped
+    23 → 22 Categories
+    108 → 106 Subcategories
+  New online resources
+    Implementation Examples
+    Quick-Start Guides
+    CSF 2.0 Reference Tool
+:::
 
 Many courses, job descriptions and older company documents still use CSF 1.1 (2018). Knowing the differences makes you sound current in interviews and helps you read older material.
 

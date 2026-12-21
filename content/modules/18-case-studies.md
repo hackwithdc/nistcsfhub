@@ -5,6 +5,34 @@ level: applying
 minutes: 45
 summary: Six famous incidents, each broken down into which CSF outcomes failed or saved the day. This is how GRC professionals actually use the framework.
 ---
+:::mindmap Six incidents and the outcomes that failed
+Real incidents
+  Equifax 2017
+    ID.RA vulnerabilities, PR.PS patching
+  Target 2013
+    GV.SC suppliers, PR.IR segmentation, DE.AE alerts
+  Colonial Pipeline 2021
+    PR.AA MFA, RC.RP recovery
+  SolarWinds 2020
+    GV.SC software supply chain
+  Maersk / NotPetya 2017
+    RC.RP backups and recovery
+  CrowdStrike 2024
+    GV.SC supplier change, RC.RP restoring at scale
+:::
+
+:::sheet
+### The analyst's method
+1. What happened, in one sentence. 2. Which outcomes failed? 3. Which helped? 4. What would the Target Profile have needed? 5. What is the GRC lesson?
+
+### One-line lessons
+- **Equifax**: a known patch, not applied, cost hundreds of millions. Asset and patch management are governance problems too.
+- **Target**: compliance didn't stop a breach through an HVAC supplier, and alerts were ignored.
+- **Colonial**: one old VPN account without MFA shut down fuel supply.
+- **SolarWinds**: you inherit your suppliers' risk.
+- **Maersk**: one surviving domain controller in Ghana saved the company. Recovery is a business capability.
+- **CrowdStrike**: a defender's faulty update caused one of the biggest IT outages in history.
+:::
 
 ## How to read a case study like a GRC analyst
 
@@ -24,6 +52,14 @@ These summaries use widely reported public facts and are simplified for learning
 :::
 
 ## Equifax (2017): the patch that never happened
+
+:::flow Equifax breach timeline
+March 2017 | Apache Struts flaw published, patch available
+Not patched | The internet-facing dispute portal was missed
+May–July 2017 | Attackers inside for about 76 days
+July 2017 | Detected, partly due to an expired certificate on a monitoring tool
+Impact | About 147 million people's data exposed
+:::
 
 **What happened.** In March 2017 a critical vulnerability in the Apache Struts web framework was made public, with a patch available. Equifax did not patch one of its internet-facing dispute portals. Attackers exploited it from May 2017 and stayed for weeks, accessing personal data of roughly 147 million people. A security device that should have inspected the traffic was not working because its certificate had expired months earlier, so the data theft went unseen.
 
@@ -45,6 +81,14 @@ Having a patching policy is not the same as achieving PR.PS-02. You need an accu
 => Policy existed; assurance did not. Oversight (GV.OV) and accurate inventories (ID.AM) turn a paper policy into a real outcome.
 
 ## Target (2013): the HVAC supplier
+
+:::flow How attackers got from an HVAC vendor to card data
+Phish the supplier | HVAC contractor's credentials stolen
+Supplier portal | Used to get into Target's network
+Move sideways | Weak segmentation let them reach payment systems
+Malware on tills | Card data scraped from point-of-sale terminals
+Alerts ignored | Security tools fired, but nobody acted
+:::
 
 **What happened.** Attackers stole network credentials from Target's heating and air-conditioning contractor. They used that access to move into Target's network and install malware on point-of-sale terminals. About 40 million payment cards and the personal details of around 70 million customers were stolen during the holiday season. Target's security monitoring did raise alerts about the malware, but they were not acted on in time.
 

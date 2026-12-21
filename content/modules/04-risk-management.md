@@ -5,8 +5,56 @@ level: foundations
 minutes: 30
 summary: Knowing a risk exists is not enough. Risk management is the continuous cycle of finding, assessing, treating and monitoring risk against what the organization is willing to accept.
 ---
+:::mindmap Risk management at a glance
+Risk management
+  Frame
+    Objectives and constraints
+    Risk appetite and tolerance
+  Identify
+    Assets, threats, vulnerabilities
+  Assess
+    Qualitative: likelihood × impact (1–5)
+    Quantitative: SLE × ARO = ALE
+  Respond
+    Mitigate
+    Transfer
+    Avoid
+    Accept
+  Monitor
+    Risk register
+    KRIs and reviews
+:::
+
+:::sheet
+### The cycle
+**Frame → Identify → Assess → Respond → Monitor**, then round again. It never ends because threats, systems and the business keep changing.
+
+### Appetite vs tolerance
+- **Appetite**: how much risk the organization is willing to take overall ("low appetite for data breaches").
+- **Tolerance**: the acceptable variation around a specific objective ("up to 4 hours of downtime").
+
+### The four responses (negative risk)
+Mitigate · Transfer · Avoid · Accept. Positive risk (opportunity) can be exploited, shared, enhanced or accepted.
+
+### The numbers
+- **SLE** (single loss expectancy) = asset value × exposure factor
+- **ARO** (annual rate of occurrence) = expected times per year
+- **ALE** (annual loss expectancy) = SLE × ARO
+- A control is worth it if it cuts ALE by more than it costs per year.
+
+### Risk register columns
+ID · description · owner · likelihood · impact · score · response · due date · status · residual score
+:::
 
 ## The risk management cycle
+
+:::cycle Risk management never stops
+Frame | Set objectives, constraints and risk appetite
+Identify | Find assets, threats and weaknesses
+Assess | Rate likelihood and impact
+Respond | Mitigate, transfer, avoid or accept
+Monitor | Track changes and whether responses work
+:::
 
 :::key
 **[[risk management]]** is the continuous process of identifying, assessing, responding to and monitoring risks so they stay within what the organization is willing to accept.
@@ -39,6 +87,17 @@ CSF 2.0 asks for both to be written down: GV.RM-02 says "Risk appetite and risk 
 
 ## Assessing risk: likelihood × impact
 
+:::heatmap ABC Technologies' top risks on a 5×5 heat map
+x: Likelihood (1 rare → 5 almost certain)
+y: Impact (1 minor → 5 severe)
+Ransomware @ 4,5
+Phishing @ 5,3
+Cloud outage @ 2,4
+Insider leak @ 2,5
+Laptop theft @ 3,2
+Website defacement @ 2,2
+:::
+
 A common way to assess risk is to rate likelihood and impact (for example 1 to 5 each) and combine them on a [[risk matrix]].
 
 | | Low impact | Medium impact | High impact |
@@ -55,6 +114,18 @@ Whatever method you choose, use it consistently. GV.RM-06: "A standardized metho
 :::
 
 ## Responding to risk
+
+:::mindmap Choosing a risk response
+Risk above appetite?
+  Mitigate | reduce likelihood or impact
+    MFA, patching, backups
+  Transfer | share the impact
+    Cyber insurance, contracts
+  Avoid | stop the activity
+    Don't store card numbers
+  Accept | live with it, on record
+    Owner signs, review date set
+:::
 
 CSF 2.0 Section 5 lists the ways an organization can handle risk. For **negative** risks:
 
@@ -74,6 +145,14 @@ For **positive** risks (opportunities), the CSF lists realizing, sharing, enhanc
 => ABC removes the activity that created the risk. Some responsibility also moves to the payment provider.
 
 ## Putting numbers on risk: SLE, ARO and ALE
+
+:::flow From one incident to a yearly cost
+Asset value (AV) | Payment server worth ₹50,00,000 to the business
+× Exposure factor (EF) | One outage destroys 20% of that value
+= SLE | ₹10,00,000 lost per incident
+× ARO | Expected 0.5 times a year (once in 2 years)
+= ALE | ₹5,00,000 per year: spend less than this on the fix
+:::
 
 Executives understand money. Quantitative risk analysis converts a risk into an expected yearly loss.
 

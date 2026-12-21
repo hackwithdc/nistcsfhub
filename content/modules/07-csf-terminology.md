@@ -5,8 +5,58 @@ level: essentials
 minutes: 25
 summary: The words the CSF uses, defined the way NIST defines them in Appendix C, and decoded into plain language.
 ---
+:::mindmap The CSF 2.0 vocabulary
+NIST CSF 2.0
+  Core
+    6 Functions
+    22 Categories
+    106 Subcategories (outcomes)
+  Profiles
+    Current Profile
+    Target Profile
+    Community Profile
+    Organizational Profile template
+  Tiers
+    1 Partial
+    2 Risk Informed
+    3 Repeatable
+    4 Adaptive
+  Online resources
+    Informative References
+    Implementation Examples
+    Quick-Start Guides
+:::
+
+:::sheet
+### The three components
+**Core** (what outcomes to aim for) · **Profiles** (where you are and where you want to be) · **Tiers** (how rigorous your risk governance and management are).
+
+### The six Functions
+| ID | Function | In five words |
+| --- | --- | --- |
+| GV | GOVERN | Strategy, roles, policy, oversight |
+| ID | IDENTIFY | Know assets, risks, improvements |
+| PR | PROTECT | Safeguards to prevent harm |
+| DE | DETECT | Find attacks and compromises |
+| RS | RESPOND | Act on detected incidents |
+| RC | RECOVER | Restore assets and operations |
+
+### Reading an ID
+**PR.AA-05** = Function PR (PROTECT) · Category AA (Identity Management, Authentication, and Access Control) · Subcategory 05.
+
+### Words people mix up
+- Subcategories are **outcomes**, not controls. They say *what*, not *how*.
+- Tiers are **not** maturity levels you must climb; pick the Tier that fits your risk.
+- Informative References map the CSF to other standards (like ISO 27001 or SP 800-53).
+:::
 
 ## The three components
+
+:::flow The three CSF components work together
+Core | A list of outcomes (Functions → Categories → Subcategories)
+Profiles | Use the Core to describe your Current and Target state
+Tiers | Describe how rigorous your risk practices are, to set the Target realistically
+:::
 
 CSF 2.0 has three main components (Section 1):
 
@@ -17,6 +67,18 @@ CSF 2.0 has three main components (Section 1):
 | [[Tier]] | "A characterization of the rigor of an organization's cybersecurity risk governance and management practices." | How mature and formal your approach is, from 1 to 4 |
 
 ## The Core hierarchy: Function → Category → Subcategory
+
+:::mindmap Reading one branch of the Core
+PROTECT (PR)
+  PR.AA · Identity Management, Authentication, and Access Control
+    PR.AA-01 · identities and credentials are managed
+    PR.AA-03 · users, services and hardware are authenticated
+    PR.AA-05 · access permissions are defined, managed and enforced
+  PR.DS · Data Security
+    PR.DS-01 · data at rest is protected
+    PR.DS-02 · data in transit is protected
+  PR.PS · Platform Security
+:::
 
 | Level | Count in CSF 2.0 | Example |
 | --- | --- | --- |
@@ -41,6 +103,14 @@ How to read an identifier: **GV.OC-01** = Function **GV** (Govern) . Category **
 => GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, RECOVER. GOVERN is new in 2.0; CSF 1.1 had five.
 
 ## The six Functions in one line each
+
+:::cycle Five Functions around GOVERN, in the CSF's order
+IDENTIFY | Understand current risks
+PROTECT | Safeguards to manage risk
+DETECT | Find possible attacks
+RESPOND | Act on incidents
+RECOVER | Restore operations
+:::
 
 These lines are NIST's own Function definitions from Appendix A:
 
@@ -67,6 +137,13 @@ NIST draws the Functions as a wheel with GOVERN in the centre, "because it infor
 | Gap analysis | Comparing Current and Target to see what is missing |
 
 ## Tier names
+
+:::stack The four Tiers (rigour of risk governance and management)
+Tier 4 · Adaptive | Learns and adapts using lessons and predictive indicators
+Tier 3 · Repeatable | Formal policy, organization-wide, regularly updated
+Tier 2 · Risk Informed | Management approved, but not organization-wide
+Tier 1 · Partial | Ad hoc, case by case, limited awareness
+:::
 
 | Tier | Name |
 | --- | --- |

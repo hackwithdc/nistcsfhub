@@ -46,6 +46,30 @@ A side note.
 => Why the correct answer is correct.
 ```
 
+## Diagrams, mind maps and the one-page summary
+
+Diagrams are plain text inside a lesson, so they stay easy to review and translate:
+
+```markdown
+:::mindmap Title          indented tree, 2 spaces per level; first line is the centre
+Risk
+  Threat | what could cause harm
+    Attackers
+:::
+
+:::flow Title             one step per line: Label | detail
+Identify | find the risk
+Assess | likelihood × impact
+:::
+
+:::cycle Title            same format, drawn as a loop
+:::stack Title            same format, drawn as layers (first line on top)
+:::venn Title             2 or 3 lines "Label | detail", plus "= centre label"
+:::heatmap Title          "x: label", "y: label", then "Item @ likelihood,impact" (1-5)
+```
+
+Anything written **before the first `## heading`** of a module is its overview: put the module's `:::mindmap` there, and a `:::sheet` block (normal Markdown) for the one-page summary. Function modules (09–14) get a mind map generated from the Core automatically.
+
 Every `## heading` starts a new lesson. Core modules (`function:` set) also get one lesson per Category generated from `csf-core.json` and `core-notes.json`.
 
 ## Other content

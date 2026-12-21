@@ -5,8 +5,41 @@ level: applying
 minutes: 60
 summary: Put it all together. Scope, assess, set targets, find gaps and write an action plan for ABC Technologies using the Profile Builder.
 ---
+:::mindmap Capstone: ABC Technologies Profile
+Capstone project
+  Scope
+    Payments platform, cloud-hosted
+  Gather
+    Policies, risk register, BIA, interviews
+  Current Profile
+    Rate each outcome today
+  Target Profile
+    Set priorities using risk and Tier
+  Gaps and plan
+    POA&M with owners and dates
+  Present
+    One-page summary for the board
+:::
+
+:::sheet
+### Deliverables
+1. Scope statement · 2. Current Profile · 3. Target Profile · 4. Gap list, ranked by risk · 5. Action plan (POA&M) · 6. A one-slide board summary
+
+### Quality checklist
+- Every gap has an **owner**, a **date** and a **reason** tied to risk.
+- Targets are realistic for budget and Tier.
+- Top 5 gaps are explained in business language, in ₹ where possible.
+:::
 
 ## The brief
+
+:::flow The capstone in five moves
+Scope | ABC's payments platform and its cloud hosting
+Gather | Read policies, risk register, interview owners
+Profile | Current and Target in the Profile builder
+Gaps and plan | Rank by risk, write a POA&M
+Present | One page for the board
+:::
 
 You are the new GRC analyst at **ABC Technologies**. The CEO asks: "Where are we on cybersecurity, where should we be in 12 months, and what do we do first?"
 

@@ -5,8 +5,60 @@ level: foundations
 minutes: 30
 summary: The core ideas the CSF assumes you already know: the CIA triad, identity and access, defence in depth, the incident lifecycle and the vocabulary of attacks.
 ---
+:::mindmap Cybersecurity fundamentals at a glance
+Cybersecurity
+  CIA triad
+    Confidentiality | only the right people see it
+    Integrity | it is accurate and unaltered
+    Availability | it works when needed
+  Data states
+    At rest, in transit, in use
+  Identity and access
+    Identify, authenticate, authorize, account (IAAA)
+    MFA, least privilege
+  Threats
+    Phishing, ransomware, DDoS, insiders, supply chain
+  Controls
+    Preventive, detective, corrective
+    Administrative, technical, physical
+  Defence in depth
+    Many layers, no single point of failure
+  Incidents
+    Prepare → detect → contain → recover → learn
+  Resilience
+    Backups: 3-2-1, tested restores
+:::
+
+:::sheet
+### The CIA triad, with an attack against each
+| Goal | Broken by | Protected by |
+| --- | --- | --- |
+| Confidentiality | Data leak, eavesdropping | Encryption, access control |
+| Integrity | Tampering, fraud | Hashes, signatures, change control |
+| Availability | Ransomware, DDoS, outage | Backups, redundancy, DDoS protection |
+
+### Access in four words
+**Identify** (who are you?) → **Authenticate** (prove it) → **Authorize** (what may you do?) → **Account** (log what you did).
+
+### Controls: two ways to classify
+- By **purpose**: preventive (stop it), detective (spot it), corrective (fix it). Also deterrent and compensating.
+- By **type**: administrative (policy, training), technical (MFA, firewall), physical (locks, guards).
+
+### Backups: 3-2-1
+3 copies, on 2 kinds of media, 1 off-site (ideally offline or immutable). An untested backup is a hope, not a control.
+
+### Where it lands in the CSF
+PROTECT (PR) holds most safeguards. DETECT (DE), RESPOND (RS) and RECOVER (RC) cover the incident lifecycle.
+:::
 
 ## The CIA triad
+
+:::venn The CIA triad: security is the overlap
+Confidentiality | only authorized people can read it
+Integrity | nobody can change it without being noticed
+Availability | it is there when people need it
+= Secure
+:::
 
 Almost every security goal protects one of three properties of information:
 
@@ -28,6 +80,12 @@ The CSF uses this language directly. PR.DS-01, PR.DS-02 and PR.DS-10 protect "th
 
 ## Data states
 
+:::flow Data moves through three states, each needing its own protection
+At rest | Stored on disks, databases, backups → disk and database encryption, access control
+In transit | Moving over networks → TLS, VPN, secure email
+In use | Being processed in memory → access control, endpoint protection, screen locks
+:::
+
 | State | Meaning | Typical protection |
 | --- | --- | --- |
 | At rest | Stored on disk, in a database, on backup | Encryption, access control |
@@ -35,6 +93,13 @@ The CSF uses this language directly. PR.DS-01, PR.DS-02 and PR.DS-10 protect "th
 | In use | Being processed in memory | Access control, isolation, confidential computing |
 
 ## Identity, authentication and access
+
+:::flow IAAA: from login to audit trail
+Identify | "I am priya@abc.in"
+Authenticate | Password + phone prompt (MFA) proves it
+Authorize | Role "Support" may read tickets, not payouts
+Account | Every action is logged with her name and time
+:::
 
 | Term | Meaning |
 | --- | --- |
@@ -88,9 +153,26 @@ The CSF Functions line up roughly with control purpose: PROTECT is mostly preven
 
 ## Defence in depth
 
+:::stack Defence in depth: an attacker must beat every layer
+Policies, training and governance | People know the rules and spot phishing
+Perimeter | Firewall, email filtering, DDoS protection
+Network | Segmentation, VPN, intrusion detection
+Endpoint | Patching, EDR, disk encryption
+Application | Secure code, MFA, input validation
+Data | Encryption, backups, least privilege
+:::
+
 No single control is enough. Layer them so one failure does not mean total failure: awareness training, email filtering, MFA, patching, endpoint protection, logging and monitoring, backups, an incident plan. The CSF's six Functions are, in a sense, defence in depth for the whole organization.
 
 ## Events, incidents and the response lifecycle
+
+:::cycle The incident response lifecycle
+Prepare | Plans, tools, contacts, training
+Detect and analyze | Spot it, confirm it, size it
+Contain | Stop it spreading
+Eradicate and recover | Remove the cause, restore service
+Lessons learned | Fix the root cause, update plans
+:::
 
 | Term | Meaning |
 | --- | --- |
@@ -108,5 +190,12 @@ The response lifecycle (from NIST's incident response guidance) is roughly: **pr
 => It is DE.AE-08. Deciding that something *is* an incident is the end of detection and the trigger for response.
 
 ## Backups and resilience
+
+:::stack The 3-2-1 backup rule
+3 copies | The live data plus two backups
+2 different media | For example disk and cloud object storage
+1 off-site | Offline or immutable, out of ransomware's reach
+Tested restores | Practise restoring, and time it
+:::
 
 Backups are useless unless they are protected and tested. CSF 2.0 says it twice: PR.DS-11 "Backups of data are created, protected, maintained, and tested" and RC.RP-03 "The integrity of backups and other restoration assets is verified before using them for restoration."

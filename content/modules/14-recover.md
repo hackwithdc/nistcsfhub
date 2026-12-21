@@ -6,8 +6,33 @@ function: RC
 minutes: 20
 summary: Restoring assets and operations after an incident, and communicating about it.
 ---
+:::sheet
+### What RECOVER is for
+NIST: **assets and operations affected by a cybersecurity incident are restored**.
+
+### The 2 Categories, 8 outcomes
+| ID | Category | Think of it as | # |
+| --- | --- | --- | --- |
+| RC.RP | Incident Recovery Plan Execution | Restore in priority order, verify backups, confirm "normal" | 6 |
+| RC.CO | Incident Recovery Communication | Tell people about progress, publicly when needed | 2 |
+
+### Evidence an auditor expects
+Recovery plan with priorities · RTO and RPO targets · backup integrity checks · restore test results · end-of-incident sign-off · public statements.
+
+### Key terms
+**RTO** = how fast you must be back. **RPO** = how much data you can afford to lose (measured in time).
+:::
 
 ## What RECOVER covers
+
+:::flow Recovering from an incident
+Start the plan (RC.RP-01) | Once triggered by RESPOND
+Prioritize | Restore what the mission needs first
+Verify backups | Check integrity before restoring
+Restore and check | Confirm systems are clean and working
+Declare the end | Document and close the incident
+Communicate (RC.CO) | Tell stakeholders and the public what happened
+:::
 
 NIST: "RECOVER supports the timely restoration of normal operations to reduce the effects of cybersecurity incidents and enable appropriate communication during recovery efforts."
 

@@ -6,8 +6,32 @@ function: PR
 minutes: 40
 summary: The safeguards. Identity and access, training, data security, platform security and resilient infrastructure.
 ---
+:::sheet
+### What PROTECT is for
+NIST: **safeguards to manage the organization's cybersecurity risks are used**. Most of the classic "security controls" live here.
+
+### The 5 Categories, 22 outcomes
+| ID | Category | Think of it as | # |
+| --- | --- | --- | --- |
+| PR.AA | Identity Management, Authentication, and Access Control | Right person, proven, with the right access | 6 |
+| PR.AT | Awareness and Training | Staff and specialists know their part | 2 |
+| PR.DS | Data Security | Protect data at rest, in transit, in use; back it up | 4 |
+| PR.PS | Platform Security | Configure, patch, log and harden hardware and software | 6 |
+| PR.IR | Technology Infrastructure Resilience | Segmented, protected, resilient, enough capacity | 4 |
+
+### Evidence an auditor expects
+Access reviews · MFA coverage report · training completion records · encryption settings · backup test results · patch compliance report · hardening baselines · network diagrams.
+:::
 
 ## What PROTECT covers
+
+:::stack PROTECT's five layers of safeguards
+Identity and access (PR.AA) | Who gets in, proven and limited
+People (PR.AT) | Awareness and specialist training
+Data (PR.DS) | Encryption, integrity, backups
+Platforms (PR.PS) | Configuration, patching, logging, secure software
+Infrastructure (PR.IR) | Segmentation, resilience, capacity
+:::
 
 NIST: "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events". It covers "identity management, authentication, and access control; awareness and training; data security; platform security ... and the resilience of technology infrastructure."
 
