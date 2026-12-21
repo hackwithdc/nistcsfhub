@@ -34,6 +34,33 @@ For each section, write down in your notes: (1) one sentence summary in your own
 - NIST SP 800-53
 => The old title reflected its critical-infrastructure origins. CSF 2.0 is explicitly for all organizations.
 
+## What changed from CSF 1.1 to 2.0
+
+Many courses, job descriptions and older company documents still use CSF 1.1 (2018). Knowing the differences makes you sound current in interviews and helps you read older material.
+
+| | CSF 1.1 (2018) | CSF 2.0 (2024) |
+| --- | --- | --- |
+| Title | Framework for Improving Critical Infrastructure Cybersecurity | The NIST Cybersecurity Framework (CSF) 2.0 |
+| Audience | Written for critical infrastructure (others could use it) | Explicitly all organizations, any size, sector or country |
+| Functions | 5: Identify, Protect, Detect, Respond, Recover | 6: **Govern** added at the centre |
+| Categories / Subcategories | 23 / 108 | 22 / 106 |
+| Governance | Spread across Identify (for example ID.GV, ID.RM, ID.BE) | Pulled together and expanded in GOVERN (GV.OC, GV.RM, GV.RR, GV.PO, GV.OV, GV.SC) |
+| Supply chain | One Category, ID.SC | Expanded to GV.SC with 10 Subcategories |
+| Improvement | Mostly in Respond and Recover ("Improvements") | ID.IM, covering improvement across all Functions |
+| Profiles | "Profiles" | Organizational Profiles (Current, Target) plus Community Profiles and templates |
+| Tiers | Described for risk management overall | Explicitly cover both risk **governance** and risk **management** |
+| Supporting material | Informative References in the document | Online Informative References, Implementation Examples, Quick-Start Guides, Reference Tool |
+
+:::key
+The numbering gaps in 2.0 (for example ID.AM-06 and PR.DS-03 to PR.DS-09 do not exist) are the footprints of 1.1 Subcategories that moved or merged. NIST says so in Appendix A.
+:::
+
+?? An interviewer asks: "What is the biggest change in CSF 2.0?" What is the strongest short answer?
+- It added a seventh Function called Comply
++ It added GOVERN, making governance, risk strategy and supply chain risk management central, and widened the audience to all organizations
+- It removed the Tiers
+=> GOVERN is the headline change. Mentioning the wider audience and supply chain shows you understand why it changed.
+
 ## Section 1: Overview
 
 Key points:

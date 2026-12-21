@@ -261,3 +261,17 @@ footer.site a{color:var(--soft)}footer.site a:hover{color:var(--hot)}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{header.mast,footer.site,.toc,.notes,.lnav,.tools{display:none!important}body{background:#fff;color:#000}.panel{border:0}}
+
+/* subcategory study cards */
+.scards{display:grid;gap:12px;margin:14px 0}
+.scard{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel2)}
+.scard-h{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;margin-bottom:6px}
+.scard-h .nist-t{font-weight:600;color:var(--ink)}
+.scard p{margin:6px 0;font-size:14.5px}
+.scard p b,.exp p b{font:600 12px var(--mono);color:var(--hot);letter-spacing:.02em}
+.exp{margin-top:6px}
+.exp summary{cursor:pointer;font:600 12px var(--mono);color:var(--soft)}
+.exp summary:hover{color:var(--hot)}
+.exp p{margin:6px 0;font-size:14px}
+@media(max-width:600px){.scard-h{grid-template-columns:minmax(0,1fr)}}
+.case{border-left:3px solid var(--RS)}

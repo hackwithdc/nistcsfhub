@@ -73,6 +73,44 @@ For **positive** risks (opportunities), the CSF lists realizing, sharing, enhanc
 - Ignore
 => ABC removes the activity that created the risk. Some responsibility also moves to the payment provider.
 
+## Putting numbers on risk: SLE, ARO and ALE
+
+Executives understand money. Quantitative risk analysis converts a risk into an expected yearly loss.
+
+| Term | Meaning | Formula |
+| --- | --- | --- |
+| Asset value (AV) | What the asset is worth to you | |
+| Exposure factor (EF) | Percentage of the value lost in one event | |
+| Single loss expectancy (SLE) | Loss from one event | SLE = AV × EF |
+| Annualized rate of occurrence (ARO) | How many times a year you expect it | |
+| Annualized loss expectancy (ALE) | Expected loss per year | ALE = SLE × ARO |
+
+:::example ABC Technologies
+A day of payment-portal outage costs ABC about ₹20 lakh in lost sales, refunds and support (SLE = ₹20 lakh). History and threat data suggest about 2 such outages a year (ARO = 2). ALE = ₹40 lakh a year.
+
+A resilience upgrade costing ₹15 lakh a year is expected to cut outages to 0.5 a year: new ALE = ₹10 lakh. Annual benefit = ₹40 lakh − ₹10 lakh − ₹15 lakh = **₹15 lakh**. That is a business case a CFO can approve.
+:::
+
+?? SLE is ₹5 lakh and the event is expected once every 4 years. What is the ALE?
+- ₹20 lakh
++ ₹1.25 lakh
+- ₹5 lakh
+=> ARO = 1/4 = 0.25. ALE = 5 × 0.25 = ₹1.25 lakh per year.
+
+:::note
+Real numbers are uncertain, so many teams use ranges (best case, likely, worst case) rather than one figure. The value is in the conversation it forces, not decimal precision.
+:::
+
+## Common misconceptions
+
+| Misconception | Reality |
+| --- | --- |
+| "We accepted the risk" means we ignored it | Acceptance is a documented decision by someone with authority, within tolerance, with a review date |
+| The risk register is an audit document | It is a management tool used to decide and track actions |
+| High likelihood always means high priority | Priority depends on likelihood **and** impact, against appetite and tolerance |
+| Transferring risk with insurance removes it | You transfer some financial impact; reputational and operational impact stay with you |
+| Risk assessment is done once a year | Risk changes continuously; reassess when threats, systems or the business change |
+
 ## The risk register
 
 A [[risk register]] is the living list of an organization's risks. Each row usually records:

@@ -143,7 +143,7 @@ def parse_module(path):
 
 
 # ---------------------------------------------------------------- core
-def core_lessons(fn, core, notes, rng):
+def core_lessons(fn, core, notes, guide, rng):
     all_subs = [(c["id"], s) for f in core for c in f["categories"] for s in c["subcategories"]]
     lessons = []
     for cat in fn["categories"]:
@@ -152,14 +152,20 @@ def core_lessons(fn, core, notes, rng):
             problems.append(f"core-notes.json has no entry for {cat['id']}")
             n = {"plain": "", "scenario": "", "evidence": []}
         rows = "".join(
-            f'<tr><td><a class="cid" href="#/core/{s["id"]}">{s["id"]}</a></td><td>{html.escape(s["text"])}</td></tr>'
+            f'<div class="scard" id="g-{s["id"]}"><div class="scard-h"><a class="cid" href="#/core/{s["id"]}">{s["id"]}</a>'
+            f'<span class="nist-t">{html.escape(s["text"])}</span></div>'
+            + (f'<p><b>In plain words:</b> {inline(guide[s["id"]][0])}</p>'
+               f'<p><b>Ask:</b> <em>{inline(guide[s["id"]][1])}</em></p>'
+               f'<p><b>Evidence:</b> {"; ".join(inline(e) for e in guide[s["id"]][2])}</p>' if s["id"] in guide else "")
+            + '</div>'
             for s in cat["subcategories"])
         body = (
             f'<blockquote class="nist"><span class="src">NIST CSF 2.0 · Appendix A</span>'
             f'<b>{html.escape(cat["name"])} ({cat["id"]})</b>: {html.escape(cat["desc"])}</blockquote>'
             f'<h3>In simple words</h3><p>{inline(n["plain"])}</p>'
-            f'<h3>The {len(cat["subcategories"])} outcomes (official text)</h3>'
-            f'<div class="tbl"><table><thead><tr><th>ID</th><th>Subcategory</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<h3>The {len(cat["subcategories"])} outcomes, one by one</h3>'
+            f'<p class="fine">Bold line = official NIST text. "In plain words", "Ask" (the question an auditor or assessor would ask) and "Evidence" are nistcsfhub study notes.</p>'
+            f'<div class="scards">{rows}</div>'
             f'<aside class="call example"><b>Example: ABC Technologies</b><p>{inline(n["scenario"])}</p></aside>'
             f'<h3>Evidence you could look for</h3><ul>' + "".join(f"<li>{inline(e)}</li>" for e in n["evidence"]) + "</ul>"
             f'<p class="fine">The explanation, scenario and evidence ideas are nistcsfhub practice material, not NIST text. '
@@ -185,11 +191,20 @@ def main():
     core = load("csf-core.json")
     notes = load("core-notes.json")
     glossary = load("glossary.json")
+    guide = {}
+    for gp in sorted((CONTENT / "subcategory-guide").glob("*.json")):
+        guide.update(json.loads(gp.read_text(encoding="utf-8")))
 
     n_cat = sum(len(f["categories"]) for f in core)
     n_sub = sum(len(c["subcategories"]) for f in core for c in f["categories"])
     if (len(core), n_cat, n_sub) != (6, 22, 106):
         problems.append(f"CSF Core counts are {len(core)}/{n_cat}/{n_sub}, expected 6/22/106")
+
+    all_ids = {x["id"] for f in core for c in f["categories"] for x in c["subcategories"]}
+    for missing in sorted(all_ids - set(guide)):
+        problems.append(f"subcategory-guide has no entry for {missing}")
+    for extra in sorted(set(guide) - all_ids):
+        problems.append(f"subcategory-guide has unknown id {extra}")
 
     modules = []
     for p in sorted((CONTENT / "modules").glob("*.md")):
@@ -198,7 +213,7 @@ def main():
             continue
         if mod["function"]:
             fn = next(f for f in core if f["id"] == mod["function"])
-            mod["lessons"] += core_lessons(fn, core, notes, rng)
+            mod["lessons"] += core_lessons(fn, core, notes, guide, rng)
         modules.append(mod)
 
     names = {g["term"].lower() for g in glossary}
@@ -212,6 +227,7 @@ def main():
 
     data = {
         "core": core,
+        "guide": guide,
         "modules": modules,
         "glossary": glossary,
         "tiers": load("tiers.json")["tiers"],

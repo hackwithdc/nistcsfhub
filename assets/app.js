@@ -207,7 +207,7 @@
         const cats = f.categories.map(c => {
           const subs = c.subcategories.filter(s => {
             const st = S.core[s.id] || "new";
-            return (!fil || st === fil) && (!q || (s.id + " " + s.text + " " + c.name + " " + c.id).toLowerCase().includes(q));
+            return (!fil || st === fil) && (!q || (s.id + " " + s.text + " " + c.name + " " + c.id + " " + (D.guide[s.id] || []).flat().join(" ")).toLowerCase().includes(q));
           });
           if (!subs.length) return "";
           shown += subs.length;
@@ -216,7 +216,7 @@
           const fm = D.modules.find(m => m.function === f.id);
           return `<details class="cat" id="${c.id}" ${q || fil || (focus && focus.startsWith(c.id)) ? "open" : ""}><summary><b>${c.id}</b><span class="nm">${hl(c.name)}</span><span class="chip">${kn}/${c.subcategories.length} known</span></summary>
             <div class="inner"><p>${hl(c.desc)}</p>${fm && note >= 0 ? `<p><a class="btn sm" href="#/m/${fm.id}/${note}">Plain-language lesson and ABC example ›</a></p>` : ""}
-            ${subs.map(s => { const st = S.core[s.id] || "new"; return `<div class="sub ${focus === s.id ? "hit" : ""}" id="${s.id}"><code>${s.id}</code><span>${hl(s.text)}</span><span class="st" data-id="${s.id}">${["learning", "known"].map(x => `<button type="button" data-s="${x}" class="${st === x ? "on" : ""}" aria-pressed="${st === x}">${x}</button>`).join("")}</span></div>`; }).join("")}</div></details>`;
+            ${subs.map(s => { const st = S.core[s.id] || "new"; return `<div class="sub ${focus === s.id ? "hit" : ""}" id="${s.id}"><code>${s.id}</code><span>${hl(s.text)}${D.guide[s.id] ? `<details class="exp"><summary>Explain it</summary><p><b>In plain words:</b> ${esc(D.guide[s.id][0])}</p><p><b>Ask:</b> <em>${esc(D.guide[s.id][1])}</em></p><p><b>Evidence:</b> ${D.guide[s.id][2].map(esc).join("; ")}</p></details>` : ""}</span><span class="st" data-id="${s.id}">${["learning", "known"].map(x => `<button type="button" data-s="${x}" class="${st === x ? "on" : ""}" aria-pressed="${st === x}">${x}</button>`).join("")}</span></div>`; }).join("")}</div></details>`;
         }).join("");
         if (!cats) return "";
         return `<section class="panel fnblock fn fn-${f.id}" id="fn-${f.id}"><header><h3><span class="tag-fn">${f.id}</span>${f.name.toUpperCase()}</h3><p>${esc(f.desc)}</p></header>${cats}</section>`;
@@ -238,7 +238,7 @@
     tab = tab || "edit";
     const P = S.profiles[S.active] || (S.profiles[S.active] = { meta: {}, rows: {} });
     app.innerHTML = `<p class="kicker">Section 3.1 · Organizational Profiles</p><h1 class="h1">Profile builder</h1>
-      <p class="lede">Rate where an organization is (Current) and where it needs to be (Target) for each outcome, set priorities, and get a gap analysis and action plan. Practise on ABC Technologies (module 18) or profile an organization you know.</p>
+      <p class="lede">Rate where an organization is (Current) and where it needs to be (Target) for each outcome, set priorities, and get a gap analysis and action plan. Practise on ABC Technologies (module 20) or profile an organization you know.</p>
       <div class="panel pad sect"><div class="row">
         <label class="mono fine" for="pick">Profile</label><select id="pick">${Object.keys(S.profiles).map(n => `<option ${n === S.active ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
         <button class="btn sm" id="new" type="button">+ New</button><button class="btn sm" id="ren" type="button">Rename</button><button class="btn sm" id="del" type="button">Delete</button>

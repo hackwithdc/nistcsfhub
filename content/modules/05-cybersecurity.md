@@ -64,6 +64,28 @@ This is the PR.AA Category: "Access to physical and logical assets is limited to
 | Insider threat | Someone with legitimate access misuses it, on purpose or by accident |
 | DDoS | Traffic floods a service until it is unavailable |
 
+## Controls: two ways to classify them
+
+Every control can be described by **what kind** it is and **what it does**. Interviewers and exams love this grid.
+
+| | Preventive | Detective | Corrective |
+| --- | --- | --- | --- |
+| **Administrative** (policies, procedures, people) | Acceptable use policy, background checks | Access reviews, audits | Disciplinary process, retraining |
+| **Technical** (technology) | MFA, firewalls, encryption | SIEM alerts, IDS, file integrity monitoring | Restoring from backup, patching after an incident |
+| **Physical** | Locks, badge readers, guards | CCTV, alarms | Fire suppression, replacing damaged equipment |
+
+You will also meet **deterrent** (warning banners), **compensating** (an alternative when the ideal control is not possible) and **recovery** controls.
+
+:::key
+The CSF Functions line up roughly with control purpose: PROTECT is mostly preventive, DETECT is detective, RESPOND and RECOVER are corrective and recovery. GOVERN is mostly administrative controls.
+:::
+
+?? A CCTV camera recording a server room is which type of control?
+- Technical preventive
++ Physical detective
+- Administrative corrective
+=> It is physical, and it helps you notice (detect) what happened. Only a visible camera might also deter.
+
 ## Defence in depth
 
 No single control is enough. Layer them so one failure does not mean total failure: awareness training, email filtering, MFA, patching, endpoint protection, logging and monitoring, backups, an incident plan. The CSF's six Functions are, in a sense, defence in depth for the whole organization.
