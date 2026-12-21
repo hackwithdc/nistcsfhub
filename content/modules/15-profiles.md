@@ -5,8 +5,44 @@ level: applying
 minutes: 35
 summary: Turn the Core into your organization's own picture: where you are, where you need to be, and a plan to close the gap.
 ---
+:::mindmap Organizational Profiles at a glance
+Organizational Profile
+  Current Profile
+    Outcomes you achieve today
+  Target Profile
+    Outcomes you need, with priorities
+  Community Profile
+    A shared baseline for a sector or threat
+  Five steps
+    Scope, gather, create, analyze gaps, implement
+  Outputs
+    Gap analysis
+    Action plan / POA&M
+:::
+
+:::sheet
+### In one sentence
+A Profile is the Core tailored to **you**: the Current Profile is today, the Target Profile is where you need to be, and the gap between them becomes your plan.
+
+### The five steps
+1. Scope · 2. Gather information · 3. Create Current and Target · 4. Analyze gaps and plan · 5. Implement and update
+
+### Tips
+- You don't have to use all 106 outcomes. Scope it, and add priorities.
+- A Target should reflect risk appetite and Tier, not perfection.
+- Community Profiles (for example for a sector) can be a starting Target.
+- Re-do the Profile after big changes: new systems, mergers, incidents.
+:::
 
 ## Current, Target and Community Profiles
+
+:::flow From today to the target
+Community Profile (optional) | Sector baseline, e.g. for manufacturing or a ransomware threat
+Current Profile | Which outcomes ABC achieves today, and how well
+Target Profile | Which outcomes ABC needs, with priorities
+Gap | Target minus Current
+Action plan | Who fixes what, by when
+:::
 
 From Section 3.1 of CSF 2.0:
 
@@ -25,6 +61,14 @@ Every Organizational Profile includes one or both of Current and Target.
 => It is a shared baseline for a sector. A member hospital can use it as the basis for its own Target Profile.
 
 ## The five steps
+
+:::cycle Creating and using a Profile
+Scope | What the Profile covers
+Gather | Policies, risks, BIA, tools
+Create | Current and Target Profiles
+Analyze gaps | Build an action plan
+Implement and update | Then repeat
+:::
 
 1. **Scope** the Profile: the whole organization, or for example just the financial systems, or just ransomware.
 2. **Gather** information: policies, risk priorities, enterprise risk profiles, business impact analysis registers, standards followed, practices, tools and work roles.

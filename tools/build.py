@@ -38,6 +38,161 @@ def inline(text):
     return t
 
 
+# ---------------------------------------------------------------- diagrams
+# Fenced blocks in module Markdown:
+#   :::mindmap Title   indented tree (2 spaces per level), first line = root
+#   :::flow Title      one step per line: "Label | detail"
+#   :::cycle Title     same, drawn as a loop
+#   :::stack Title     same, drawn as layers (first line on top)
+#   :::venn Title      2-3 lines "Label | detail", optional "= centre label"
+#   :::heatmap Title   "x: label", "y: label", then "Item @ likelihood,impact"
+DIAGRAMS = ("mindmap", "flow", "cycle", "stack", "venn", "heatmap")
+PAL = ["#4da3ff", "#a77bff", "#ff9f43", "#2ee6a8", "#ff4d6d", "#f2c14e"]
+
+
+def esc(t):
+    return html.escape(t, quote=True)
+
+
+def split_ld(line):
+    label, _, detail = line.partition("|")
+    return label.strip(), detail.strip()
+
+
+def wrap(text, width):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        if cur and len(cur) + 1 + len(w) > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def svg_text(x, y, text, width, size=13, weight=600, fill="var(--ink)", lh=None):
+    lines = wrap(text, width)
+    lh = lh or size + 3
+    y0 = y - (len(lines) - 1) * lh / 2
+    spans = "".join(f'<tspan x="{x:.1f}" y="{y0 + k * lh:.1f}">{esc(l)}</tspan>' for k, l in enumerate(lines))
+    return f'<text text-anchor="middle" dominant-baseline="middle" font-size="{size}" font-weight="{weight}" fill="{fill}">{spans}</text>'
+
+
+def legend(items, ordered=True):
+    tag = "ol" if ordered else "ul"
+    rows = "".join(f"<li><b>{inline(l)}</b>{' · ' + inline(d) if d else ''}</li>" for l, d in items if l)
+    return f'<{tag} class="dg-legend">{rows}</{tag}>'
+
+
+def mindmap_html(lines, collapse_from=99):
+    nodes = []  # (depth, text)
+    for raw in lines:
+        if not raw.strip():
+            continue
+        depth = (len(raw) - len(raw.lstrip(" "))) // 2
+        nodes.append((depth, re.sub(r"^- ", "", raw.strip())))
+    if not nodes:
+        problems.append("empty mindmap")
+        return ""
+    pos = [0]
+
+    def build(depth, branch):
+        items = []
+        while pos[0] < len(nodes) and nodes[pos[0]][0] == depth:
+            _, text = nodes[pos[0]]
+            pos[0] += 1
+            b = branch if branch is not None else len(items) % len(PAL)
+            kids = build(depth + 1, b) if pos[0] < len(nodes) and nodes[pos[0]][0] > depth else ""
+            cls = "mm-n" + (" has" if kids else "") + (" shut" if kids and depth >= collapse_from else "")
+            label, _, detail = text.partition(" | ")
+            shown = f"<b>{inline(label)}</b><small>{inline(detail)}</small>" if detail else inline(label)
+            items.append(f'<li style="--b:{PAL[b]}"><span class="{cls}" tabindex="{0 if kids else -1}">{shown}</span>{kids}</li>')
+        return f'<ul>{"".join(items)}</ul>' if items else ""
+
+    root_depth, root = nodes[0]
+    pos[0] = 1
+    kids = build(root_depth + 1, None)
+    return f'<div class="mm"><div class="mm-root">{inline(root)}</div>{kids}</div>'
+
+
+def diagram(kind, title, lines):
+    body = [l for l in lines if l.strip()]
+    cap = f"<figcaption><span>{ {'mindmap':'🧠 Mind map','flow':'➜ Flow','cycle':'⟳ Cycle','stack':'▤ Layers','venn':'◎ Overlap','heatmap':'▦ Heat map'}[kind]}</span>{inline(title)}</figcaption>"
+    tools = '<div class="dg-tools"><button type="button" class="dg-x" data-a="open">Expand all</button><button type="button" class="dg-x" data-a="shut">Collapse</button></div>' if kind == "mindmap" else ""
+    if kind == "mindmap":
+        inner = mindmap_html(lines, collapse_from=1 if len(body) > 28 else 99)
+    elif kind == "flow":
+        items = [split_ld(l) for l in body]
+        inner = '<ol class="dflow">' + "".join(
+            f'<li style="--b:{PAL[k % len(PAL)]}"><i>{k + 1}</i><b>{inline(l)}</b>{f"<span>{inline(d)}</span>" if d else ""}</li>'
+            for k, (l, d) in enumerate(items)) + "</ol>"
+    elif kind == "cycle":
+        items = [split_ld(l) for l in body]
+        n, W, R = len(items), 440, 150
+        import math
+        cx = cy = W / 2
+        parts = [f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 6"/>']
+        for k in range(n):  # arrowheads between nodes, on the ring
+            a = -math.pi / 2 + (k + 0.5) * 2 * math.pi / n
+            x, y = cx + R * math.cos(a), cy + R * math.sin(a)
+            deg = math.degrees(a) + 90
+            parts.append(f'<path d="M-6,-6 L6,0 L-6,6 z" fill="var(--hot)" transform="translate({x:.1f},{y:.1f}) rotate({deg - 90:.1f})"/>')
+        for k, (l, d) in enumerate(items):
+            a = -math.pi / 2 + k * 2 * math.pi / n
+            x, y = cx + R * math.cos(a), cy + R * math.sin(a)
+            col = PAL[k % len(PAL)]
+            parts.append(f'<g><rect x="{x - 62:.1f}" y="{y - 26:.1f}" width="124" height="52" rx="12" fill="var(--panel2)" stroke="{col}" stroke-width="2"/>'
+                         f'<text x="{x - 52:.1f}" y="{y - 14:.1f}" font-size="10" font-weight="700" fill="{col}">{k + 1}</text>'
+                         + svg_text(x, y + 2, l, 15, 12.5) + "</g>")
+        parts.append(svg_text(cx, cy, title, 16, 14, 700, "var(--hot)"))
+        inner = f'<svg class="dsvg" viewBox="0 0 {W} {W}" role="img" aria-label="{esc(title)}">{"".join(parts)}</svg>' + legend(items)
+    elif kind == "stack":
+        items = [split_ld(l) for l in body]
+        n = len(items)
+        inner = '<div class="dstack">' + "".join(
+            f'<div style="--w:{55 + 45 * k / max(1, n - 1):.0f}%;--b:{PAL[k % len(PAL)]}"><b>{inline(l)}</b>{f"<span>{inline(d)}</span>" if d else ""}</div>'
+            for k, (l, d) in enumerate(items)) + "</div>"
+    elif kind == "venn":
+        centre = next((l.strip()[1:].strip() for l in body if l.strip().startswith("=")), "")
+        items = [split_ld(l) for l in body if not l.strip().startswith("=")]
+        pts = [(170, 150), (270, 150), (220, 235)] if len(items) == 3 else [(175, 170), (265, 170)]
+        lab = [(140, 125), (300, 125), (220, 290)] if len(items) == 3 else [(125, 170), (315, 170)]
+        parts = []
+        for k, ((l, d), (x, y)) in enumerate(zip(items, pts)):
+            parts.append(f'<circle cx="{x}" cy="{y}" r="105" fill="{PAL[k]}" fill-opacity=".16" stroke="{PAL[k]}" stroke-width="2"/>')
+        for k, ((l, d), (x, y)) in enumerate(zip(items, lab)):
+            parts.append(svg_text(x, y, l, 12, 14, 700, PAL[k]))
+        if centre:
+            cy = 180 if len(items) == 3 else 170
+            parts.append(svg_text(220, cy, centre, 10, 13, 800, "var(--ink)"))
+        inner = f'<svg class="dsvg" viewBox="{'0 0 440 350' if len(items) == 3 else '0 50 440 240'}" role="img" aria-label="{esc(title)}">{"".join(parts)}</svg>' + legend(items, False)
+    elif kind == "heatmap":
+        xl, yl, marks = "Likelihood", "Impact", {}
+        for l in body:
+            s = l.strip()
+            if s.startswith("x:"):
+                xl = s[2:].strip()
+            elif s.startswith("y:"):
+                yl = s[2:].strip()
+            elif "@" in s:
+                name, _, xy = s.rpartition("@")
+                a, b = (int(v) for v in xy.split(","))
+                marks.setdefault((a, b), []).append(name.strip())
+        cells = []
+        for imp in range(5, 0, -1):
+            for lik in range(1, 6):
+                sc = lik * imp
+                lvl = "lo" if sc <= 4 else "md" if sc <= 9 else "hi" if sc <= 16 else "cr"
+                chips = "".join(f"<em>{inline(t)}</em>" for t in marks.get((lik, imp), []))
+                cells.append(f'<div class="hc {lvl}"><small>{sc}</small>{chips}</div>')
+        inner = (f'<div class="dheat"><div class="hy">{inline(yl)} →</div><div class="hgrid">{"".join(cells)}</div>'
+                 f'<div class="hx">{inline(xl)} →</div></div>'
+                 '<p class="fine dg-key"><span class="k lo"></span>Low 1–4 <span class="k md"></span>Medium 5–9 <span class="k hi"></span>High 10–16 <span class="k cr"></span>Critical 20–25</p>')
+    return f'<figure class="dg dg-{kind}">{cap}{tools}{inner}</figure>'
+
+
 def md_to_html(md, checks):
     lines = md.strip("\n").split("\n")
     out, i = [], 0
@@ -46,6 +201,16 @@ def md_to_html(md, checks):
         s = line.strip()
         if not s:
             i += 1
+            continue
+        m = re.match(r"^:::(" + "|".join(DIAGRAMS) + r")\s*(.*)$", s)
+        if m:
+            body = []
+            i += 1
+            while i < len(lines) and lines[i].strip() != ":::":
+                body.append(lines[i].rstrip())
+                i += 1
+            i += 1
+            out.append(diagram(m.group(1), m.group(2).strip(), body))
             continue
         m = re.match(r"^:::(key|note|example)\s*(.*)$", s)
         if m:
@@ -131,7 +296,15 @@ def parse_module(path):
         k, _, v = line.partition(":")
         meta[k.strip()] = v.strip().strip('"')
     lessons = []
-    for chunk in re.split(r"^## ", m.group(2), flags=re.M)[1:]:
+    chunks = re.split(r"^## ", m.group(2), flags=re.M)
+    pre, sheet = chunks[0], ""
+    sm = re.search(r"^:::sheet\s*\n(.*?)^:::\s*$", pre, re.S | re.M)
+    if sm:
+        sheet = sm.group(1)
+        pre = pre[:sm.start()] + pre[sm.end():]
+    map_html = md_to_html(pre, []) if pre.strip() else ""
+    terms = sorted(set(t.lower() for t in re.findall(r"\[\[(.+?)\]\]", m.group(2))))
+    for chunk in chunks[1:]:
         title, _, body = chunk.partition("\n")
         checks = []
         lessons.append({"title": title.strip(), "html": md_to_html(body, checks), "checks": checks})
@@ -139,6 +312,7 @@ def parse_module(path):
         "id": meta["id"], "title": meta["title"], "level": meta["level"],
         "minutes": int(meta.get("minutes", 20)), "summary": meta.get("summary", ""),
         "function": meta.get("function"), "lessons": lessons,
+        "map": map_html, "sheet": md_to_html(sheet, []) if sheet.strip() else "", "terms": terms,
     }
 
 
@@ -214,6 +388,14 @@ def main():
         if mod["function"]:
             fn = next(f for f in core if f["id"] == mod["function"])
             mod["lessons"] += core_lessons(fn, core, notes, guide, rng)
+            if not mod["map"]:
+                tree = [f"{fn['name']} ({fn['id']})"]
+                for cat in fn["categories"]:
+                    tree.append(f"  {cat['id']} · {cat['name']}")
+                    for sub in cat["subcategories"]:
+                        g = guide.get(sub["id"], [sub["text"]])[0]
+                        tree.append(f"    {sub['id']}: " + re.split(r"(?<=[.!?])\s", g)[0])
+                mod["map"] = diagram("mindmap", f"{fn['name'].upper()} at a glance: Categories, then outcomes in plain words", tree)
         modules.append(mod)
 
     names = {g["term"].lower() for g in glossary}

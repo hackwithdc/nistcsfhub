@@ -6,8 +6,31 @@ function: RS
 minutes: 25
 summary: Taking action on a detected incident: manage it, analyze it, communicate about it and contain it.
 ---
+:::sheet
+### What RESPOND is for
+NIST: **actions regarding a detected cybersecurity incident are taken**.
+
+### The 4 Categories, 13 outcomes
+| ID | Category | Think of it as | # |
+| --- | --- | --- | --- |
+| RS.MA | Incident Management | Run the plan: triage, prioritize, escalate | 5 |
+| RS.AN | Incident Analysis | Find root cause, preserve evidence, record actions | 4 |
+| RS.CO | Incident Response Reporting and Communication | Tell stakeholders, regulators and partners | 2 |
+| RS.MI | Incident Mitigation | Contain and eradicate | 2 |
+
+### Evidence an auditor expects
+Incident response plan · incident tickets with timelines · forensic chain-of-custody records · regulator notifications (CERT-In expects reports within 6 hours) · post-incident reviews.
+:::
 
 ## What RESPOND covers
+
+:::flow One incident through RESPOND
+Manage (RS.MA) | Execute the plan, triage, categorize, escalate
+Analyze (RS.AN) | Root cause, evidence preserved, magnitude estimated
+Communicate (RS.CO) | Notify stakeholders and authorities
+Mitigate (RS.MI) | Contain, then eradicate
+Hand to RECOVER | Restore operations
+:::
 
 NIST: "RESPOND supports the ability to contain the effects of cybersecurity incidents. Outcomes within this Function cover incident management, analysis, mitigation, reporting, and communication."
 

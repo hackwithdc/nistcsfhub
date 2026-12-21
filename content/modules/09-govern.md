@@ -6,8 +6,37 @@ function: GV
 minutes: 45
 summary: The new centre of CSF 2.0. Strategy, roles, policy, oversight and supply chain risk, so every other Function has direction.
 ---
+:::sheet
+### What GOVERN is for
+NIST: the organization's cybersecurity risk management **strategy, expectations and policy are established, communicated and monitored**. It is the steering wheel for the other five Functions.
+
+### The 6 Categories, 31 outcomes
+| ID | Category | Think of it as | # |
+| --- | --- | --- | --- |
+| GV.OC | Organizational Context | Know the mission, stakeholders, laws, dependencies | 5 |
+| GV.RM | Risk Management Strategy | Appetite, tolerance, priorities, methods | 7 |
+| GV.RR | Roles, Responsibilities, and Authorities | Who leads, who owns, who is resourced | 4 |
+| GV.PO | Policy | Write, communicate, enforce and review policy | 2 |
+| GV.OV | Oversight | Check the strategy works and adjust it | 3 |
+| GV.SC | Cybersecurity Supply Chain Risk Management | Manage supplier and partner risk end to end | 10 |
+
+### Evidence an auditor expects
+Board-approved strategy and risk appetite statement · RACI chart · signed policies with review dates · board or committee minutes · supplier risk register and contract clauses.
+
+### Most-asked interview point
+GOVERN is new in 2.0 and sits in the **centre** of the wheel because it informs how all other Functions are carried out.
+:::
 
 ## Why GOVERN is new and central
+
+:::flow GOVERN turns business goals into security direction
+Mission and context (GV.OC) | What ABC must protect and for whom
+Risk strategy (GV.RM) | How much risk is acceptable, and priorities
+Roles (GV.RR) | Who owns what, with resources
+Policy (GV.PO) | Rules everyone follows
+Oversight (GV.OV) | Check results, adjust strategy
+Supply chain (GV.SC) | Extend all of this to suppliers
+:::
 
 CSF 1.1 had five Functions. CSF 2.0 added **GOVERN** and put it in the centre of the wheel because it "informs how an organization will implement the other five Functions."
 

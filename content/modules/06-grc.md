@@ -5,8 +5,53 @@ level: foundations
 minutes: 25
 summary: Governance, Risk and Compliance working as one system, and where frameworks like the NIST CSF fit next to standards, regulations and audits.
 ---
+:::mindmap GRC at a glance
+GRC
+  Governance
+    Direction, roles, policy, oversight
+  Risk
+    Identify, assess, respond, monitor
+  Compliance
+    Laws, regulations, contracts, standards
+  Tools
+    Frameworks: NIST CSF, ISO 27001, CIS Controls
+    Policies, standards, procedures
+  Three lines
+    1st: business and IT own risk
+    2nd: risk and compliance oversee
+    3rd: internal audit assures
+  Evidence
+    Documents, records, logs, screenshots
+:::
+
+:::sheet
+### In one sentence
+GRC is one system: **governance** sets direction, **risk** management decides where to spend effort, **compliance** proves you meet external and internal rules.
+
+### Compliance ≠ security
+You can pass an audit and still be breached (Target was PCI DSS compliant). Compliance is a minimum; risk drives real security.
+
+### The document hierarchy
+| Type | Mandatory? | Example |
+| --- | --- | --- |
+| Regulation / law | Yes, by law | DPDP Act 2023, RBI directions |
+| Standard | If you adopt or contract to it | ISO/IEC 27001, PCI DSS |
+| Framework | Voluntary guidance | NIST CSF 2.0 |
+| Policy | Yes, internally | ABC Access Control Policy |
+| Procedure | Yes, how-to | Joiner-mover-leaver steps |
+
+### Evidence
+If it isn't written down, it didn't happen. Good evidence is **dated, specific, attributable and complete**.
+:::
 
 ## What GRC means
+
+:::venn GRC: three disciplines, one system
+Governance | direction and accountability
+Risk | what could go wrong and what to do
+Compliance | meeting rules and proving it
+= GRC
+:::
 
 | Letter | Question it answers |
 | --- | --- |
@@ -30,6 +75,14 @@ Compliance shows you meet a defined requirement. Security is about actually mana
 
 ## Frameworks, standards, regulations, policies
 
+:::stack From outside rules to daily steps
+Laws and regulations | Must follow: DPDP Act, RBI, CERT-In directions
+Standards and frameworks | Chosen or contracted: ISO 27001, PCI DSS, NIST CSF
+Internal policies | ABC's own rules, approved by leadership
+Standards and procedures | How each policy is carried out, step by step
+Evidence | Records that prove it happened
+:::
+
 | Type | What it is | Examples |
 | --- | --- | --- |
 | Law / regulation | Mandatory, enforced by an authority | GDPR, India's DPDP Act 2023, HIPAA |
@@ -50,6 +103,13 @@ The NIST CSF is **voluntary guidance** that describes outcomes. It "does not pre
 => The CSF is outcome-based and voluntary, and is designed for organizations of any size, sector or country.
 
 ## The three lines model
+
+:::stack The three lines model
+Governing body (board) | Accountable to stakeholders; oversees everything below
+Third line: internal audit | Independent assurance that lines 1 and 2 work
+Second line: risk, compliance, security governance | Sets frameworks, advises, monitors
+First line: business and IT teams | Own and manage risk every day
+:::
 
 Many organizations organize GRC roles in three lines:
 

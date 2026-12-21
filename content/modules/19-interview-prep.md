@@ -5,8 +5,39 @@ level: applying
 minutes: 40
 summary: The CSF questions GRC interviewers actually ask, with model answers you can adapt, plus a method for scenario questions.
 ---
+:::mindmap What GRC interviews test
+GRC interview
+  Foundations
+    Risk, governance, compliance
+    CIA, controls, frameworks
+  CSF knowledge
+    Functions, Profiles, Tiers
+    What's new in 2.0
+  Scenarios
+    Pushback, budget, audit findings
+  Communication
+    Explain to executives
+    Business impact first
+  Method
+    Define, apply, example, link to business
+:::
+
+:::sheet
+### The answer method
+**Define** it in one line → **apply** it to the situation → give a concrete **example** → link it to **business** impact.
+
+### Ten things to say fluently
+1. The six Functions in order. 2. Why GOVERN is new. 3. Current vs Target Profile. 4. Tiers aren't maturity levels. 5. Risk = likelihood × impact. 6. The four risk responses. 7. Compliance ≠ security. 8. The three lines model. 9. Inherent vs residual risk. 10. One real breach mapped to CSF outcomes.
+:::
 
 ## How to answer GRC questions
+
+:::flow Answer any GRC question in four moves
+Define | One clear line, in plain words
+Apply | Relate it to the situation asked about
+Example | A concrete case (ABC Technologies, or a real breach)
+Business link | Why it matters: money, operations, trust, law
+:::
 
 Interviewers are not testing whether you memorized 106 IDs. They want to see that you can **connect business risk to security outcomes and explain it simply**. A reliable structure:
 

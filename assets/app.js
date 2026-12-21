@@ -167,12 +167,12 @@
       <nav class="panel toc" aria-label="Lessons in this module">
         <p class="kicker">Module ${m.id}</p><h2 style="font-size:17px;margin-bottom:10px">${esc(m.title)}</h2>${bar(p.pct)}<p class="fine">${p.d}/${p.n} lessons done</p>
         ${m.lessons.map((l, i) => `<a href="#/m/${m.id}/${i}" ${i === li ? 'aria-current="page"' : ""} class="${S.done[`${m.id}:${i}`] ? "ok" : ""}"><i>${S.done[`${m.id}:${i}`] ? "✓" : String(i + 1).padStart(2, "0")}</i><span>${esc(l.title)}</span></a>`).join("")}
-        <p style="margin-top:12px"><a class="btn sm" href="#/quiz/${m.id}">Module quiz ›</a></p>
+        <p style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm" href="#/map/${m.id}">🧠 Mind map &amp; summary</a><a class="btn sm" href="#/quiz/${m.id}">Module quiz ›</a></p>
       </nav>
       <article class="panel lesson ${m.function ? "fn fn-" + m.function : ""}">
         <p class="kicker">Lesson ${li + 1} of ${m.lessons.length}${m.function ? " · " + FN[m.function].name.toUpperCase() : ""}</p>
         <h2>${esc(L.title)}</h2>
-        ${li === 0 ? `<p class="lede" style="margin-top:-6px">${esc(m.summary)}</p>` : ""}
+        ${li === 0 ? `<p class="lede" style="margin-top:-6px">${esc(m.summary)}</p>${m.map ? `<div class="bigpic"><p class="kicker">Start with the big picture</p>${m.map}<p class="fine"><a href="#/map/${m.id}">Open the mind map, one-page summary and key terms ›</a></p></div>` : ""}` : ""}
         <div class="body">${L.html}</div>
         <div class="lnav">
           ${prev ? `<a class="btn" href="${prev}">‹ Previous</a>` : "<span></span>"}
@@ -647,15 +647,92 @@
   };
 
   /* ---------------- router ---------------- */
+  /* ---------------- diagrams: mind map interaction ---------------- */
+  document.addEventListener("click", e => {
+    const n = e.target.closest(".mm-n.has");
+    if (n && !e.target.closest("a")) { n.classList.toggle("shut"); return; }
+    const b = e.target.closest(".dg-x");
+    if (b) $$(".mm-n.has", b.closest("figure")).forEach(x => x.classList.toggle("shut", b.dataset.a === "shut"));
+  });
+  document.addEventListener("keydown", e => { const n = e.target.closest?.(".mm-n.has"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); n.classList.toggle("shut"); } });
+
+  /* ---------------- module overview: mind map + one-page summary ---------------- */
+  views.map = (id) => {
+    const m = mod(id); if (!m) return views.notfound();
+    const terms = (m.terms || []).map(t => gloss[t]).filter((g, i, a) => g && a.indexOf(g) === i);
+    const figs = m.lessons.flatMap((l, i) => [...l.html.matchAll(/<figure class="dg dg-(\w+)"><figcaption><span>[^<]*<\/span>(.*?)<\/figcaption>/g)].map(x => ({ i, kind: x[1], title: x[2].replace(/<[^>]+>/g, "") })));
+    app.innerHTML = `<div class="ovw">
+      <p class="kicker">Module ${m.id} · overview</p><h1 class="h1">${esc(m.title)}</h1><p class="lede">${esc(m.summary)}</p>
+      <div class="row noprint" style="margin:6px 0 22px"><a class="btn pri" href="#/m/${m.id}/0">Start the lessons ›</a><button class="btn" id="prt" type="button">🖨 Print or save as PDF</button><a class="btn" href="#/maps">All mind maps</a></div>
+      ${m.map ? `<section class="sect"><h2 class="h2">The big picture</h2>${m.map}</section>` : ""}
+      ${m.sheet ? `<section class="sect"><h2 class="h2">One-page summary</h2><div class="panel pad sheet body">${m.sheet}</div></section>` : ""}
+      ${terms.length ? `<section class="sect"><h2 class="h2">Key terms in this module</h2><div class="grid g3 kterms">${terms.map(g => `<div class="panel gterm"><h4>${esc(g.term)}${g.source.startsWith("nist") ? ' <span class="chip hot">NIST</span>' : ""}</h4><p>${esc(g.def)}</p></div>`).join("")}</div></section>` : ""}
+      ${figs.length ? `<section class="sect noprint"><h2 class="h2">Diagrams inside the lessons</h2><div class="grid g2">${figs.map(f => `<a class="panel pad figlink" href="#/m/${m.id}/${f.i}"><span class="chip">${esc(f.kind)}</span> <b>${esc(f.title)}</b><span class="fine">Lesson ${f.i + 1}: ${esc(m.lessons[f.i].title)}</span></a>`).join("")}</div></section>` : ""}
+      <section class="sect"><h2 class="h2">Lessons</h2><ol class="ovl">${m.lessons.map((l, i) => `<li><a href="#/m/${m.id}/${i}">${S.done[`${m.id}:${i}`] ? "✓ " : ""}${esc(l.title)}</a></li>`).join("")}</ol></section>
+    </div>`;
+    $("#prt").addEventListener("click", () => { $$(".mm-n.has", app).forEach(x => x.classList.remove("shut")); try { print(); } catch (e) {} });
+  };
+
+  /* ---------------- all mind maps + interactive CSF wheel ---------------- */
+  const arc = (cx, cy, r0, r1, a0, a1) => {
+    const p = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+    const big = a1 - a0 > Math.PI ? 1 : 0;
+    return `M${p(r1, a0)} A${r1},${r1} 0 ${big} 1 ${p(r1, a1)} L${p(r0, a1)} A${r0},${r0} 0 ${big} 0 ${p(r0, a0)} Z`;
+  };
+  function csfWheel() {
+    const C = 330, out = [], cats = [];
+    const lab = (r, a, t, cls) => `<text class="${cls}" x="${(C + r * Math.cos(a)).toFixed(1)}" y="${(C + r * Math.sin(a)).toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${t}</text>`;
+    const known = cid => { const s = CAT[cid].subcategories; return s.filter(x => S.core[x.id] === "known").length / s.length; };
+    const gv = FN.GV, rest = D.core.filter(f => f.id !== "GV");
+    out.push(`<circle cx="${C}" cy="${C}" r="62" class="w-hub"/>`, `<text class="w-hubt" x="${C}" y="${C - 8}" text-anchor="middle">CSF 2.0</text>`, `<text class="w-hubs" x="${C}" y="${C + 12}" text-anchor="middle">GOVERN ring inside</text>`);
+    gv.categories.forEach((c, k) => {
+      const a0 = -Math.PI / 2 + k * 2 * Math.PI / gv.categories.length, a1 = a0 + 2 * Math.PI / gv.categories.length;
+      cats.push({ c, fn: "GV", path: arc(C, C, 64, 140, a0 + .01, a1 - .01), mid: (a0 + a1) / 2, r: 102 });
+    });
+    rest.forEach((f, k) => {
+      const a0 = -Math.PI / 2 + k * 2 * Math.PI / rest.length, a1 = a0 + 2 * Math.PI / rest.length;
+      out.push(`<path d="${arc(C, C, 144, 196, a0 + .008, a1 - .008)}" class="w-fn fn-${f.id}" data-fn="${f.id}"/>`, lab(170, (a0 + a1) / 2, f.name.toUpperCase(), "w-fnt"));
+      f.categories.forEach((c, j) => {
+        const s = (a1 - a0) / f.categories.length, b0 = a0 + j * s, b1 = b0 + s;
+        cats.push({ c, fn: f.id, path: arc(C, C, 200, 300, b0 + .006, b1 - .006), mid: (b0 + b1) / 2, r: 250, b0, b1 });
+      });
+    });
+    cats.forEach(o => {
+      const kn = known(o.c.id);
+      out.push(`<g class="w-cat fn-${o.fn}" data-cat="${o.c.id}" tabindex="0" role="button" aria-label="${esc(o.c.id + " " + o.c.name)}"><path d="${o.path}"/>${lab(o.r, o.mid, o.c.id, "w-catt")}</g>`);
+      if (o.b0 !== undefined && kn > 0) out.push(`<path class="w-prog" d="${arc(C, C, 303, 309, o.b0 + .006, o.b0 + .006 + (o.b1 - o.b0 - .012) * kn)}"/>`);
+    });
+    return `<svg class="csfw" viewBox="0 0 ${C * 2} ${C * 2}" role="img" aria-label="Interactive CSF 2.0 wheel: GOVERN in the centre ring, the other five Functions around it, 22 Categories in the outer ring">${out.join("")}</svg>`;
+  }
+  function wheelPanel(cid) {
+    const c = CAT[cid], f = FN[c.fn], m = D.modules.find(x => x.function === c.fn);
+    const li = m ? m.lessons.findIndex(l => l.cat === cid) : -1;
+    return `<p class="kicker">${esc(f.name.toUpperCase())} · ${c.subcategories.length} outcomes</p><h3 class="h2" style="margin:2px 0 6px">${esc(c.id)} · ${esc(c.name)}</h3>
+      <blockquote class="nist"><span class="src">NIST CSF 2.0</span>${esc(c.desc)}</blockquote>
+      <ul class="wsubs">${c.subcategories.map(s => `<li class="st-${S.core[s.id] || "new"}"><a class="cid" href="#/core/${s.id}">${s.id}</a> ${esc((D.guide[s.id] || [s.text])[0].split(/(?<=[.!?])\s/)[0])}</li>`).join("")}</ul>
+      <div class="row">${li >= 0 ? `<a class="btn sm pri" href="#/m/${m.id}/${li}">Open the lesson ›</a>` : ""}<a class="btn sm" href="#/core/${c.id}">Core explorer</a></div>`;
+  }
+  views.maps = () => {
+    const by = LEVELS.map(([lv, name]) => [name, D.modules.filter(m => m.level === lv)]);
+    const nd = D.modules.reduce((a, m) => a + m.lessons.reduce((b, l) => b + (l.html.match(/<figure class="dg /g) || []).length, 0) + (m.map ? 1 : 0), 0);
+    app.innerHTML = `<p class="kicker">See it, then read it</p><h1 class="h1">Mind maps and diagrams</h1>
+      <p class="lede">Start with the picture. The wheel shows the whole CSF 2.0 Core: GOVERN in the middle, because it steers everything, and the other five Functions around it. Tap any slice to see its outcomes in plain words. The thin outer arc fills up as you mark outcomes "known". There are ${nd} diagrams across the course.</p>
+      <div class="wheelwrap"><div class="panel pad">${csfWheel()}</div><div class="panel pad" id="wp"><p class="kicker">How to read the wheel</p><h3 class="h2" style="margin:2px 0 8px">Function → Category → outcome</h3><p>Each <b>inner coloured band</b> is a Function. Each <b>outer slice</b> is one of the 22 Categories. Inside each Category are the Subcategories (the 106 outcomes).</p><p>GOVERN sits in the centre ring because in CSF 2.0 it informs how the other five are carried out.</p><p class="fine">Tip: use Tab and Enter to move around the wheel with a keyboard.</p></div></div>
+      ${by.map(([name, ms]) => `<section class="sect"><h2 class="h2">${esc(name)}</h2><div class="grid g3">${ms.map(m => `<a class="panel pad mapcard" href="#/map/${m.id}"><span class="kicker">Module ${m.id}</span><b>${esc(m.title)}</b><span class="fine">${m.map ? "🧠 mind map · " : ""}${m.sheet ? "📄 one-page summary · " : ""}${m.lessons.reduce((b, l) => b + (l.html.match(/<figure class="dg /g) || []).length, 0)} diagrams</span></a>`).join("")}</div></section>`).join("")}`;
+    const pick = g => { $$(".w-cat", app).forEach(x => x.classList.toggle("on", x === g)); $("#wp").innerHTML = wheelPanel(g.dataset.cat); if (innerWidth < 900) $("#wp").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    $$(".w-cat", app).forEach(g => { g.addEventListener("click", () => pick(g)); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(g); } }); });
+  };
+
   function route() {
     keyHandler = null; tip.style.display = "none";
     const h = location.hash.replace(/^#\/?/, ""); const [path, anchor] = h.split("#"); const parts = path.split("/").filter(Boolean);
     const [v, a, b] = parts;
-    $$("nav.site a, a.who").forEach(x => x.toggleAttribute("aria-current", x.getAttribute("href") === "#/" + (v === "m" ? "learn" : (v || ""))));
+    $$("nav.site a, a.who").forEach(x => x.toggleAttribute("aria-current", x.getAttribute("href") === "#/" + (v === "m" ? "learn" : v === "map" ? "maps" : (v || ""))));
     setSide(false); if (!modal.hidden) closeModal();
     app.classList.remove("view-in"); void app.offsetWidth; app.classList.add("view-in");
     if (!v) views.home();
     else if (v === "m") views.module(a, b);
+    else if (v === "map") views.map(a);
     else if (v === "core") { views.core(a || anchor); if (anchor && !a) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }), 30); }
     else if (views[v]) views[v](a);
     else views.notfound();

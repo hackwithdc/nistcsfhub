@@ -5,6 +5,46 @@ level: foundations
 minutes: 25
 summary: Before you can protect an organization, you need to know what one is, what it wants, who cares about it and how decisions move through it.
 ---
+:::mindmap How an organization works
+Organization
+  Purpose
+    Mission: why it exists
+    Vision: where it is going
+    Objectives: measurable targets
+  Stakeholders
+    Internal: board, executives, staff
+    External: customers, regulators, investors, suppliers
+  Structure
+    Roles and reporting lines
+    Departments: IT, finance, HR, legal, operations
+  How work gets done
+    Processes: repeatable steps
+    Policies: the rules
+    Controls: checks that keep it on track
+  Resources
+    People, money, technology, data, time
+  Constraints
+    Laws and contracts
+    Budget and skills
+:::
+
+:::sheet
+### In one sentence
+An organization is people and resources organized to reach objectives. Security exists to protect those objectives, not for its own sake.
+
+### Remember these five
+- **Mission → objectives → processes → assets.** Protect assets because processes need them, and processes exist to hit objectives.
+- **Stakeholders** each want something different: customers want trust, regulators want compliance, investors want stability.
+- **Reporting lines** decide who can approve risk. A CISO who reports to the CIO may struggle to criticize IT.
+- **Policies** say *what* must happen. **Procedures** say *how*. **Controls** check it *did*.
+- **Constraints** (money, law, skills) shape every security decision.
+
+### How this shows up in the CSF
+GOVERN's Organizational Context Category (GV.OC) asks you to understand mission, stakeholders, legal requirements and dependencies before anything else.
+
+### Exam / interview trap
+"Security should protect everything equally." Wrong. Security protects what matters most to the **mission**.
+:::
 
 ## What is an organization?
 
@@ -37,6 +77,14 @@ A small business does not need a separate department for every job. One person c
 
 ## Objectives: why the organization exists
 
+:::stack From purpose to daily work (top steers bottom)
+Mission | Why ABC Technologies exists: safe digital payments for small shops
+Vision | Where it wants to be: the most trusted payments provider in India
+Strategic objectives | 99.9% uptime, 2x customers in 3 years, zero major breaches
+Departmental goals | IT: patch critical bugs in 7 days. Sales: 500 new merchants
+Daily tasks | Run backups, review access, answer tickets
+:::
+
 An organization does things (activities) for a reason (purpose) to reach results (objectives).
 
 | Word | Meaning | ABC Technologies example |
@@ -60,6 +108,19 @@ Throughout nistcsfhub we follow one made-up company, **ABC Technologies**, a mid
 => Activities are what you do. Objectives are the results you are trying to reach. Keeping customer trust is a result.
 
 ## Stakeholders: who cares what happens
+
+:::mindmap Who cares about ABC Technologies' security, and why
+Stakeholders
+  Inside
+    Board | wants risk kept within appetite
+    CEO and executives | want growth without surprises
+    Employees | want clear rules and working tools
+  Outside
+    Customers | want their money and data safe
+    Regulators (RBI, CERT-In) | want rules followed and incidents reported
+    Investors | want stable returns, no scandal
+    Suppliers and cloud host | want clear contracts and shared duties
+:::
 
 A [[stakeholder]] is any person, group or organization that can affect, be affected by, or believes it is affected by the organization's decisions or activities.
 
@@ -104,6 +165,14 @@ The CEO approves a ₹10 lakh cybersecurity budget and delegates purchasing auth
 => You can delegate authority and tasks, but senior leaders remain answerable for the result. CSF 2.0 makes this explicit in GV.RR-01: leadership is responsible and accountable for cybersecurity risk.
 
 ## Processes, policies and controls
+
+:::flow How a rule becomes reality
+Policy | "Access must be reviewed every quarter" (the what)
+Standard | Which systems, which roles, which tool (the specifics)
+Procedure | Step-by-step: export users, managers confirm, remove leavers (the how)
+Control | The quarterly review actually happens
+Evidence | Signed review report, tickets for removed accounts (the proof)
+:::
 
 A **process** is a defined set of steps people follow to complete an activity. Without processes, each person decides their own way, and results become random.
 

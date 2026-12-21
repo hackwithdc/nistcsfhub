@@ -5,8 +5,27 @@ level: applying
 minutes: 25
 summary: Tiers describe how rigorous your cybersecurity risk governance and management are, from ad hoc to adaptive.
 ---
+:::sheet
+### In one sentence
+Tiers (1 Partial, 2 Risk Informed, 3 Repeatable, 4 Adaptive) describe how **rigorous** your cybersecurity risk governance and management practices are.
+
+### Not a maturity model
+NIST says organizations should pick a Tier that meets their goals and reduces risk to an acceptable level. Higher is not automatically better; it costs more.
+
+### Use them to
+- Set the overall tone of how you manage risk.
+- Choose a realistic Target Profile.
+- Explain progress to leadership in plain words.
+:::
 
 ## What Tiers are, and are not
+
+:::stack The four Tiers
+Tier 4 · Adaptive | Adapts using lessons and predictive indicators; part of the culture
+Tier 3 · Repeatable | Formally approved policy, consistent organization-wide
+Tier 2 · Risk Informed | Management approved; awareness but no organization-wide approach
+Tier 1 · Partial | Ad hoc, reactive, limited awareness
+:::
 
 Tiers "characterize the rigor of an organization's cybersecurity risk governance and management practices". They can inform your Current and Target Profiles. They are not a score for individual Subcategories, and NIST says they "should complement an organization's cybersecurity risk management methodology rather than replace it."
 

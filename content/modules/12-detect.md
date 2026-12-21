@@ -6,8 +6,31 @@ function: DE
 minutes: 25
 summary: Finding and analyzing possible attacks and compromises, from monitoring to declaring an incident.
 ---
+:::sheet
+### What DETECT is for
+NIST: **possible cybersecurity attacks and compromises are found and analyzed**.
+
+### The 2 Categories, 11 outcomes
+| ID | Category | Think of it as | # |
+| --- | --- | --- | --- |
+| DE.CM | Continuous Monitoring | Watch networks, people, suppliers, devices for anomalies | 5 |
+| DE.AE | Adverse Event Analysis | Correlate, understand impact, declare incidents | 6 |
+
+### Evidence an auditor expects
+Log source list in the SIEM · alert rules and tuning records · SOC runbooks · examples of triaged alerts · incident declaration criteria.
+
+### Key idea
+DETECT ends when an adverse event is **declared an incident** (DE.AE-08). From there RESPOND takes over.
+:::
 
 ## What DETECT covers
+
+:::flow From raw signal to declared incident
+Monitor (DE.CM) | Networks, people, suppliers, devices and services are watched
+Alert | Something looks unusual
+Analyze (DE.AE) | Correlate sources, estimate impact and scope
+Declare | It meets the incident criteria (DE.AE-08), hand over to RESPOND
+:::
 
 NIST: "DETECT enables the timely discovery and analysis of anomalies, indicators of compromise, and other potentially adverse events that may indicate that cybersecurity attacks and incidents are occurring."
 

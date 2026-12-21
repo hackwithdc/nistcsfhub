@@ -5,6 +5,35 @@ level: foundations
 minutes: 25
 summary: Risk is the possibility that uncertainty affects your objectives. Learn the building blocks every GRC conversation uses: threat, vulnerability, likelihood, impact.
 ---
+:::mindmap The building blocks of risk
+Risk
+  Asset | what you value
+    Data, systems, people, reputation
+  Threat | what could cause harm
+    Attackers, insiders, outages, disasters
+  Vulnerability | the weakness
+    Unpatched software, weak passwords, no backups
+  Likelihood | how probable
+  Impact | how bad
+    Money, operations, legal, reputation
+  Control | what reduces it
+    Never to zero: residual risk remains
+:::
+
+:::sheet
+### The formula
+**Risk = a threat exploiting a vulnerability in an asset, weighted by likelihood × impact.**
+
+### Five lines to remember
+- A **threat** without a **vulnerability** cannot hurt you. A vulnerability with no **threat** is low risk.
+- **Inherent risk** is before controls. **Residual risk** is what remains after them.
+- Risk exists **before** anything goes wrong. An **incident** is risk that came true.
+- Controls reduce likelihood (MFA) or impact (backups). They never make risk zero.
+- Cyber risk is business risk: it hurts revenue, operations, legal standing and trust.
+
+### Quick test
+Unpatched server (vulnerability) + ransomware gang (threat) + payment database (asset) = high risk. Patch it and the residual risk drops.
+:::
 
 ## What is risk?
 
@@ -38,6 +67,13 @@ This maps straight onto the CSF: GOVERN and IDENTIFY deal with understanding ris
 
 ## The building blocks
 
+:::flow How a risk becomes damage
+Threat | Ransomware gang looking for easy targets
+exploits a Vulnerability | VPN server missing a 6-month-old patch
+to reach an Asset | Customer payment database
+causing Impact | Outage, ₹ losses, fines, lost trust
+:::
+
 | Term | Meaning | Example |
 | --- | --- | --- |
 | [[asset]] | Anything of value to the organization | Customer database, payment portal, staff, reputation |
@@ -63,6 +99,14 @@ A simple way to remember it: **risk is about a threat exploiting a vulnerability
 => A threat is the source of potential harm.
 
 ## Controls reduce risk, they do not remove it
+
+:::stack Inherent risk shrinks to residual risk, never to zero
+Inherent risk | Before any controls: high
+After patching | Fewer ways in
+After MFA | Stolen passwords are not enough
+After tested backups | Even if hit, recover in hours
+Residual risk | What is left: accept it, or add more controls
+:::
 
 ABC adds MFA, access restrictions and security monitoring. These make unauthorized access harder and may reduce likelihood or impact. But attackers find new methods, people make mistakes, controls fail, and new threats appear.
 

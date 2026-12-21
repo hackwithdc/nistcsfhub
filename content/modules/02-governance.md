@@ -5,6 +5,45 @@ level: foundations
 minutes: 30
 summary: Governance is how an organization sets direction, decides who decides, watches what happens and holds people to account. CSF 2.0 put it at the centre of the framework.
 ---
+:::mindmap Governance at a glance
+Governance
+  Direction
+    Strategy and priorities
+    Risk appetite
+  Authority
+    Who decides what
+    Delegation and approval limits
+  Oversight
+    Reports, metrics, audits
+    Board and committees
+  Accountability
+    Named owners
+    Consequences for results
+  vs Management
+    Governance: what and why
+    Management: how and when
+:::
+
+:::sheet
+### In one sentence
+Governance decides **direction, who decides, and who answers**. Management runs the work inside those decisions.
+
+### The four pillars (memorize)
+| Pillar | Question it answers |
+| --- | --- |
+| Direction | Where are we going? |
+| Authority | Who may decide? |
+| Oversight | Is it happening and working? |
+| Accountability | Who answers for it? |
+
+### Key distinctions
+- **Responsible** does the work. **Accountable** answers for the result (only one person).
+- **Activity** = what you do. **Output** = what it produces. **Outcome** = the change it makes. The CSF describes **outcomes**.
+- **Risk acceptance** must be done by someone with the authority to accept that level of risk, and written down.
+
+### How this shows up in the CSF
+The GOVERN Function (GV): strategy (GV.RM), roles (GV.RR), policy (GV.PO), oversight (GV.OV), supply chain (GV.SC).
+:::
 
 ## What is governance?
 
@@ -38,6 +77,13 @@ Without governance you see the same symptoms everywhere: teams fight over budget
 
 ## Who is responsible for governance?
 
+:::stack Who does what in security governance
+Board of directors | Sets risk appetite, oversees, holds executives accountable
+Executive leadership (CEO, CISO, CFO) | Turns direction into strategy, budget and policy
+Managers and risk owners | Run controls, report status, escalate problems
+Staff and technical teams | Follow policy, operate controls, raise issues
+:::
+
 | Role | Governance job |
 | --- | --- |
 | Board of directors | Sets the overall direction and risk appetite, oversees executives, holds them to account |
@@ -57,6 +103,12 @@ The board does not run day-to-day security. It asks the right questions and make
 => Risk appetite is a strategic decision about how much risk the organization will take to reach its objectives. It belongs to the top of the organization (GV.RM-02).
 
 ## Governance vs management
+
+:::venn Governance and management overlap at the policy line
+Governance | sets direction, approves risk, oversees
+Management | plans, runs and reports on the work
+= Policy
+:::
 
 | Governance | Management |
 | --- | --- |
@@ -86,6 +138,14 @@ The CSF is written as **outcomes**, not activities. "Personnel are provided with
 => Completion proves the activity happened. You need evidence of the outcome, such as simulation results and real incident trends, to know whether the objective was met.
 
 ## Decision-making, escalation and risk acceptance
+
+:::flow How a risk decision travels up
+Spot | An engineer finds an unpatched server that can't be fixed this month
+Assess | Risk owner rates it: likelihood 4, impact 4 = high
+Escalate | High risk goes above the manager's authority, so it goes to the CISO
+Decide | CISO mitigates (isolate the server) or accepts with an expiry date
+Record | Decision, owner and review date go in the risk register
+:::
 
 Good governance gives a clear route for difficult decisions.
 
