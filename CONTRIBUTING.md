@@ -1,4 +1,4 @@
-# Contributing to nistploit
+# Contributing to nistcsfhub
 
 Thanks for helping other beginners learn the CSF. Everything you need to edit lives in `content/`.
 

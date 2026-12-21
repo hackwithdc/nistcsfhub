@@ -20,7 +20,7 @@ The Preface calls the CSF plus its supplementary resources a "CSF portfolio". Th
 Links to all of these are on the **Docs** page.
 
 :::note
-nistploit's ABC Technologies scenarios are our own practice illustrations. They are **not** NIST's Implementation Examples. Always check the official ones in the CSF 2.0 Reference Tool.
+nistcsfhub's ABC Technologies scenarios are our own practice illustrations. They are **not** NIST's Implementation Examples. Always check the official ones in the CSF 2.0 Reference Tool.
 :::
 
 ## Integrating with enterprise risk management (ERM)

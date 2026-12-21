@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build nistploit's data bundle.
+"""Build nistcsfhub's data bundle.
 
 Reads everything in content/ and writes assets/data.js, which the site loads.
 No third-party packages needed. Run from the repo root:
@@ -162,7 +162,7 @@ def core_lessons(fn, core, notes, rng):
             f'<div class="tbl"><table><thead><tr><th>ID</th><th>Subcategory</th></tr></thead><tbody>{rows}</tbody></table></div>'
             f'<aside class="call example"><b>Example: ABC Technologies</b><p>{inline(n["scenario"])}</p></aside>'
             f'<h3>Evidence you could look for</h3><ul>' + "".join(f"<li>{inline(e)}</li>" for e in n["evidence"]) + "</ul>"
-            f'<p class="fine">The explanation, scenario and evidence ideas are nistploit practice material, not NIST text. '
+            f'<p class="fine">The explanation, scenario and evidence ideas are nistcsfhub practice material, not NIST text. '
             f'See NIST\'s official Implementation Examples in the CSF 2.0 Reference Tool.</p>'
         )
         right = rng.choice(cat["subcategories"])

@@ -97,7 +97,7 @@ These live online so they can be updated more often than the document itself.
 
 - **Appendix A**: the CSF Core. Table 1 lists all 22 Categories. Explore it in the Core Explorer, and study one Function per sitting with the GOVERN to RECOVER modules.
 - **Appendix B**: a "notional illustration" of the Tiers, split into Cybersecurity Risk **Governance** and Cybersecurity Risk **Management**.
-- **Appendix C**: the glossary. All 12 terms are in the nistploit Glossary, marked as NIST definitions.
+- **Appendix C**: the glossary. All 12 terms are in the nistcsfhub Glossary, marked as NIST definitions.
 
 :::key
 After this module you have read the whole CSF 2.0 document. Everything from here is going deeper: one Function at a time, then applying it with Profiles and Tiers.

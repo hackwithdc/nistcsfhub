@@ -4,7 +4,7 @@
   <rect width="1280" height="400" fill="#07060f"/><rect width="1280" height="400" fill="url(#r)"/>
   <rect x="0" y="0" width="1280" height="6" fill="url(#g)"/>
   <text x="60" y="64" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="18" letter-spacing="3" fill="#00e5ff">// NIST CSF 2.0 · FROM ZERO TO PROFILES</text>
-  <text x="56" y="200" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-weight="700" font-size="130" letter-spacing="-6" fill="#f3f1ff">nist<tspan fill="#00e5ff">ploit</tspan><tspan fill="#00e5ff">_</tspan></text>
+  <text x="56" y="200" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-weight="700" font-size="130" letter-spacing="-6" fill="#f3f1ff">nistcsf<tspan fill="#00e5ff">hub</tspan><tspan fill="#00e5ff">_</tspan></text>
   <text x="60" y="262" font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" fill="#c6c2de">Learn the NIST Cybersecurity Framework by doing: fundamentals first,</text>
   <text x="60" y="302" font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" fill="#c6c2de">then the Core, Profiles and Tiers. Flashcards, quizzes, notes, a Profile builder.</text>
   <g font-family="JetBrains Mono, Menlo, monospace" font-size="16" font-weight="700" fill="#0b0b12">

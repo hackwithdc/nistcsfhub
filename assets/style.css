@@ -1,4 +1,4 @@
-/* nistploit: same visual language as newsploit (dark terminal look, mono headings, colour themes) */
+/* nistcsfhub: same visual language as newsploit (dark terminal look, mono headings, colour themes) */
 :root,[data-theme="neon"]{--bg:#07060f;--panel:#0e0c1c;--panel2:#131026;--line:#262145;--ink:#f3f1ff;--body:#c6c2de;--soft:#8a85ad;--hot:#00e5ff;--hotx:#7df0ff;--hotbg:#062a36;--alt:#ff2bd6;--hotrgb:0 229 255;--altrgb:255 43 214;--onhot:#03141a;--deep:#030209;--ok:#2ee6a8;--bad:#ff4d6d}
 [data-theme="matrix"]{--bg:#040806;--panel:#08100b;--panel2:#0b150f;--line:#163222;--ink:#e2ffe9;--body:#b4cbbb;--soft:#6e9179;--hot:#00ff88;--hotx:#5cffb1;--hotbg:#06301c;--alt:#3fd8ff;--hotrgb:0 255 136;--altrgb:63 216 255;--onhot:#02140a;--deep:#020403}
 [data-theme="amber"]{--bg:#0c0a07;--panel:#15120c;--panel2:#1b170f;--line:#342b1b;--ink:#fff3dc;--body:#d9c9a8;--soft:#9c8a66;--hot:#ffb000;--hotx:#ffc94d;--hotbg:#3a2800;--alt:#ff7a3d;--hotrgb:255 176 0;--altrgb:255 122 61;--onhot:#1a1100;--deep:#050403}

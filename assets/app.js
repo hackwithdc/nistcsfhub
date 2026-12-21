@@ -1,4 +1,4 @@
-/* nistploit app: hash router, progress, notes, flashcards, quizzes, Core explorer, Profile builder, Tier check.
+/* nistcsfhub app: hash router, progress, notes, flashcards, quizzes, Core explorer, Profile builder, Tier check.
    Everything is stored in this browser's localStorage. No accounts, no tracking. */
 (() => {
   "use strict";
@@ -19,7 +19,7 @@
   ];
 
   /* ---------------- state ---------------- */
-  const KEY = "nistploit-v1";
+  const KEY = "nistcsfhub-v1";
   const blank = () => ({ done: {}, checks: {}, notes: {}, cards: {}, core: {}, profiles: { "ABC Technologies capstone": { meta: {}, rows: {} } }, active: "ABC Technologies capstone", quiz: {}, days: [], last: null });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = blank(); }
@@ -36,7 +36,7 @@
   const doneLessons = () => Object.keys(S.done).filter(k => S.done[k]).length;
   const known = () => SUBS.filter(s => S.core[s.id] === "known").length;
   const gloss = {}; D.glossary.forEach(g => { gloss[g.term.toLowerCase()] = g; (g.aka || []).forEach(a => gloss[a.toLowerCase()] = g); });
-  const srcLabel = g => g.source === "nist" ? "NIST CSF 2.0 · Appendix C" : g.source === "nist-core" ? "NIST CSF 2.0 · Appendix A" : "nistploit plain-language definition";
+  const srcLabel = g => g.source === "nist" ? "NIST CSF 2.0 · Appendix C" : g.source === "nist-core" ? "NIST CSF 2.0 · Appendix A" : "nistcsfhub plain-language definition";
   const download = (name, text, type = "text/plain") => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const bar = pct => `<div class="bar-p" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;
@@ -46,7 +46,7 @@
   const THEMES = ["neon", "matrix", "amber", "ice", "paper"];
   $("#theme").addEventListener("click", () => {
     const cur = document.documentElement.dataset.theme; const nx = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
-    document.documentElement.dataset.theme = nx; try { localStorage.setItem("nistploit-theme", nx); } catch (e) {}
+    document.documentElement.dataset.theme = nx; try { localStorage.setItem("nistcsfhub-theme", nx); } catch (e) {}
     $("#theme").textContent = nx;
   });
   $("#theme").textContent = document.documentElement.dataset.theme;
@@ -120,7 +120,7 @@
       <div>
         <p class="kicker">NIST CSF 2.0 · from zero to Profiles</p>
         <h1 class="h1">Learn the NIST Cybersecurity Framework <span>by doing</span>, not by rereading the PDF.</h1>
-        <p class="lede">The CSF assumes you already know what governance, risk and GRC are. nistploit starts there, walks you through the official document, then has you use it: explore all 106 outcomes, build a Profile, check a Tier, and drill it with flashcards and quizzes.</p>
+        <p class="lede">The CSF assumes you already know what governance, risk and GRC are. nistcsfhub starts there, walks you through the official document, then has you use it: explore all 106 outcomes, build a Profile, check a Tier, and drill it with flashcards and quizzes.</p>
         <div class="row" style="margin-top:22px">
           ${nx ? `<a class="btn pri" href="#/m/${nx[0].id}/${nx[1]}">${doneLessons() ? "Continue" : "Start"}: ${esc(nx[0].title)} ›</a>` : `<a class="btn pri" href="#/profile">All lessons done · open the Profile builder ›</a>`}
           <a class="btn" href="#/core">Explore the Core</a>
@@ -266,7 +266,7 @@
       SUBS.forEach(s => { const r = P.rows[s.id] || {}; const gap = r.c !== undefined && r.t !== undefined ? Math.max(0, r.t - r.c) : ""; lines.push([s.fn, s.cat, s.id, s.text, r.c ?? "", r.t ?? "", gap, r.p || "", r.n || ""].map(q).join(",")); });
       download(`${S.active}.profile.csv`, lines.join("\n"), "text/csv");
     });
-    $("#imp").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); const n = (o.name || "Imported") + (S.profiles[o.name] ? " (imported)" : ""); S.profiles[n] = { meta: o.meta || {}, rows: o.rows || {} }; S.active = n; save(); route(); } catch (err) { alert("That file is not a nistploit Profile JSON."); } }); });
+    $("#imp").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); const n = (o.name || "Imported") + (S.profiles[o.name] ? " (imported)" : ""); S.profiles[n] = { meta: o.meta || {}, rows: o.rows || {} }; S.active = n; save(); route(); } catch (err) { alert("That file is not a nistcsfhub Profile JSON."); } }); });
 
     const pv = $("#pv");
     if (tab === "edit") {
@@ -414,7 +414,7 @@
   /* ---------------- glossary ---------------- */
   views.glossary = () => {
     const items = [...D.glossary].sort((a, b) => a.term.localeCompare(b.term));
-    app.innerHTML = `<p class="kicker">Definitions and keywords</p><h1 class="h1">Glossary</h1><p class="lede">${items.length} terms. <span class="chip hot">NIST</span> means the definition is quoted from the CSF 2.0 document; the rest are nistploit plain-language definitions. Underlined terms in lessons show these on hover.</p>
+    app.innerHTML = `<p class="kicker">Definitions and keywords</p><h1 class="h1">Glossary</h1><p class="lede">${items.length} terms. <span class="chip hot">NIST</span> means the definition is quoted from the CSF 2.0 document; the rest are nistcsfhub plain-language definitions. Underlined terms in lessons show these on hover.</p>
       <div class="row sect"><input type="search" id="gq" placeholder="Search terms and definitions" style="max-width:420px" aria-label="Search glossary"><select id="gs" aria-label="Source"><option value="">All sources</option><option value="nist">NIST only</option><option value="np">Plain-language only</option></select></div>
       <div class="az">${[...new Set(items.map(g => g.term[0].toUpperCase()))].map(l => `<a href="#/glossary" data-l="${l}">${l}</a>`).join("")}</div><div class="grid g2" id="gl"></div>`;
     const draw = () => {
@@ -436,13 +436,13 @@
       <div class="sect grid">${keys.length ? keys.map(k => { const n = S.notes[k]; const [mid, li] = k.split(":"); return `<div class="panel pad"><div class="spread"><b class="mono">${esc(n.title || k)}</b><a class="fine" href="#/m/${mid}/${li}">open lesson ›</a></div><p style="white-space:pre-wrap">${esc(n.text)}</p></div>`; }).join("") : `<div class="empty">No lesson notes yet. Open any lesson and use the notes panel on the right.</div>`}</div>`;
     $("#scr").addEventListener("input", e => { S.notes.scratch = { text: e.target.value, title: "Scratchpad", at: Date.now() }; save(); });
     $("#md").addEventListener("click", () => {
-      let md = `# My NIST CSF 2.0 notes (nistploit)\n\n_Exported ${new Date().toLocaleString()}_\n\n`;
+      let md = `# My NIST CSF 2.0 notes (nistcsfhub)\n\n_Exported ${new Date().toLocaleString()}_\n\n`;
       if (S.notes.scratch?.text) md += `## Scratchpad\n\n${S.notes.scratch.text}\n\n`;
       keys.forEach(k => md += `## ${S.notes[k].title || k}\n\n${S.notes[k].text}\n\n`);
-      download("nistploit-notes.md", md, "text/markdown");
+      download("nistcsfhub-notes.md", md, "text/markdown");
     });
-    $("#bk").addEventListener("click", () => download(`nistploit-backup-${today()}.json`, JSON.stringify(S, null, 1), "application/json"));
-    $("#rs").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.done) throw 0; if (confirm("Replace your current progress with this backup?")) { S = Object.assign(blank(), o); save(); route(); } } catch (err) { alert("That file is not a nistploit backup."); } }); });
+    $("#bk").addEventListener("click", () => download(`nistcsfhub-backup-${today()}.json`, JSON.stringify(S, null, 1), "application/json"));
+    $("#rs").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.done) throw 0; if (confirm("Replace your current progress with this backup?")) { S = Object.assign(blank(), o); save(); route(); } } catch (err) { alert("That file is not a nistcsfhub backup."); } }); });
     $("#wipe").addEventListener("click", () => { if (confirm("Delete ALL progress, notes, flashcard history and Profiles in this browser? Export a backup first if unsure.")) { S = blank(); save(); route(); } });
   };
 
@@ -450,7 +450,7 @@
   views.news = () => {
     app.innerHTML = `<p class="kicker">What's changing</p><h1 class="h1">CSF news and history</h1><p class="lede">Official CSF updates, checked against NIST's own announcements. For daily cyber security news with the GRC lesson behind each story, see the sister project <a href="https://hackwithdc.github.io/newsploit/" target="_blank" rel="noopener">newsploit</a>.</p>
       <div class="grid g2 sect" style="align-items:start"><div><h2 class="h2">Recent updates</h2><div class="grid news">${D.news.map(n => `<a class="panel" href="${esc(n.url)}" target="_blank" rel="noopener"><span class="chip">${n.date}</span> ${n.tags.map(t => `<span class="chip hot">${esc(t)}</span>`).join(" ")}<h4>${esc(n.title)} ↗</h4><p>${esc(n.summary)}</p></a>`).join("")}</div>
-        <p class="fine" style="margin-top:14px">News list last updated ${esc(D.news[0].date)}. For everything since, check the <a href="https://nist.gov/cyberframework/updates-archive" target="_blank" rel="noopener">NIST CSF updates archive</a> and <a href="https://csrc.nist.gov/News" target="_blank" rel="noopener">CSRC news</a>. Spotted something new? <a href="https://github.com/hackwithdc/nistploit/issues" target="_blank" rel="noopener">Open an issue</a>.</p></div>
+        <p class="fine" style="margin-top:14px">News list last updated ${esc(D.news[0].date)}. For everything since, check the <a href="https://nist.gov/cyberframework/updates-archive" target="_blank" rel="noopener">NIST CSF updates archive</a> and <a href="https://csrc.nist.gov/News" target="_blank" rel="noopener">CSRC news</a>. Spotted something new? <a href="https://github.com/hackwithdc/nistcsfhub/issues" target="_blank" rel="noopener">Open an issue</a>.</p></div>
         <div class="panel pad"><h2 class="h2">Timeline</h2><ol class="tl">${D.timeline.map(t => `<li><b>${esc(t.date)}</b> · <strong>${esc(t.title)}</strong><br>${esc(t.text)}</li>`).join("")}</ol></div></div>`;
   };
   views.docs = () => {
@@ -475,7 +475,7 @@
     else if (views[v]) views[v](a);
     else views.notfound();
     if (v !== "m" && !(v === "core" && (a || anchor))) window.scrollTo(0, 0);
-    document.title = (v ? v.charAt(0).toUpperCase() + v.slice(1) + " · " : "") + "nistploit";
+    document.title = (v ? v.charAt(0).toUpperCase() + v.slice(1) + " · " : "") + "nistcsfhub";
   }
   addEventListener("hashchange", route);
   route();
