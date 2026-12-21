@@ -1,0 +1,15 @@
+{
+"RS.MA-01": ["Once an incident is declared, carry out the incident response plan, working with relevant third parties.", "Show me the last incident: was the plan followed, and were suppliers involved?", ["Incident response plan", "Incident timeline showing plan steps", "Third-party contact records"]],
+"RS.MA-02": ["Triage and validate incident reports: is it real, and how urgent is it?", "How are incoming reports checked before full response starts?", ["Triage procedure", "Validated or rejected report records"]],
+"RS.MA-03": ["Categorize and prioritize incidents so the most serious get attention first.", "What categories and severity levels do you use?", ["Incident classification scheme", "Severity matrix", "Tickets with severity set"]],
+"RS.MA-04": ["Escalate or elevate incidents to the right people when needed.", "When does an incident reach the CEO, legal or the board?", ["Escalation matrix", "Escalation records"]],
+"RS.MA-05": ["Apply defined criteria for when to start incident recovery.", "How do you decide that it's safe to start recovery?", ["Recovery initiation criteria", "Decision records"]],
+"RS.AN-03": ["Analyze what happened during the incident and find its root cause.", "What was the root cause of your last significant incident?", ["Investigation reports with root cause", "Post-incident review"]],
+"RS.AN-06": ["Record investigation actions and protect those records' integrity and provenance.", "How would you prove your investigation notes were not changed afterwards?", ["Investigation logs", "Tamper-evident record keeping"]],
+"RS.AN-07": ["Collect incident data and metadata (logs, images) and preserve their integrity and provenance, for example with chain of custody.", "How is evidence collected and preserved so it would hold up legally?", ["Evidence handling procedure", "Chain-of-custody forms", "Hashes of collected evidence"]],
+"RS.AN-08": ["Estimate and validate how big the incident is: systems, data and people affected.", "How did you determine how many records or customers were affected?", ["Impact assessment", "Validated scope statement"]],
+"RS.CO-02": ["Notify internal and external stakeholders about incidents as required.", "Which regulators and customers must you notify, within what time, and did you?", ["Notification procedures and templates", "Regulatory timeline checklist", "Records of notifications sent"]],
+"RS.CO-03": ["Share incident information with designated internal and external stakeholders.", "Who receives incident updates, and who approves what is shared?", ["Communication plan", "Approved update messages", "Distribution lists"]],
+"RS.MI-01": ["Contain incidents to stop them spreading.", "What containment steps can you take quickly, and who can authorize them?", ["Containment playbooks", "Isolation records"]],
+"RS.MI-02": ["Eradicate incidents by removing the cause, such as malware, attacker accounts and persistence.", "How do you confirm the attacker is fully removed?", ["Eradication steps in incident record", "Credential resets", "Post-eradication scans"]]
+}

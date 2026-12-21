@@ -1,0 +1,10 @@
+{
+"RC.RP-01": ["Carry out the recovery part of the incident response plan once the response process starts it.", "Who triggers recovery and how is it handed over from the response team?", ["Recovery section of the IR plan", "Hand-over records"]],
+"RC.RP-02": ["Select, scope, prioritize and perform recovery actions, so the most important services come back first.", "In what order would you restore systems after ransomware, and why?", ["Recovery priority list", "Recovery runbooks", "Recovery action log"]],
+"RC.RP-03": ["Verify that backups and other restoration assets are intact and clean before using them.", "How do you confirm a backup is not corrupted or infected before restoring?", ["Backup integrity checks", "Malware scans of backups", "Restore test records"]],
+"RC.RP-04": ["Consider critical mission functions and cybersecurity risk to decide what 'normal operations' look like after an incident.", "After an incident, what new normal did you set, such as extra monitoring or changed processes?", ["Post-incident operating decisions", "Updated risk assessment"]],
+"RC.RP-05": ["Verify restored assets are intact, bring systems and services back, and confirm normal operation.", "How do you confirm a restored system is trustworthy before putting it back into service?", ["Restoration verification checklist", "Service restoration confirmations"]],
+"RC.RP-06": ["Declare the end of recovery based on criteria, and complete the incident documentation.", "Who declares recovery complete, and what documentation is required?", ["Recovery completion criteria", "Final incident report", "Lessons learned"]],
+"RC.CO-03": ["Tell designated internal and external stakeholders about recovery activities and progress.", "How were customers and staff kept updated during recovery?", ["Recovery status updates", "Stakeholder briefing records"]],
+"RC.CO-04": ["Share public updates about recovery using approved methods and messages.", "Who approves public statements during recovery, and through which channels?", ["Approved public statements", "Status page history", "Media handling procedure"]]
+}

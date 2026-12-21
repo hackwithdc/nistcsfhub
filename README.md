@@ -20,7 +20,9 @@ The CSF is short, but it is dense and written for people who already know what g
 |---|---|
 | 🧱 **Fundamentals first** | 6 prerequisite modules: organizations, governance, risk, risk management, cybersecurity, GRC |
 | 📖 **The document, explained** | CSF terminology and a guided, section-by-section reading of NIST CSWP 29 |
-| 🎯 **The whole Core** | All 6 Functions, 22 Categories and 106 Subcategories, word for word from NIST, each with a plain-language explanation, a worked example and evidence ideas |
+| 🔍 **Real incidents** | Equifax, Target, Colonial Pipeline, SolarWinds, Maersk and CrowdStrike mapped to the CSF outcomes that failed |
+| 💼 **Interview ready** | GRC interview questions with model answers and a scenario method |
+| 🎯 **The whole Core** | All 6 Functions, 22 Categories and 106 Subcategories, word for word from NIST. Every Subcategory explained in plain words, with the question an auditor would ask and the evidence to look for |
 | 🛠️ **Practical tools** | Profile builder with gap analysis and CSV export, Tier check, Core explorer with search and progress |
 | 🧠 **Remember it** | Spaced-repetition flashcards, 66+ inline questions, module quizzes and Core ID drills |
 | 📝 **Your notebook** | Notes next to every lesson, exportable as Markdown; glossary with hover definitions |
@@ -35,7 +37,7 @@ Every concept is shown on one made-up company, **ABC Technologies**, so you can 
 | **1 · Foundations** | 01 Understanding Organizations · 02 Governance Fundamentals · 03 Risk Fundamentals · 04 Risk Management · 05 Cybersecurity Fundamentals · 06 GRC Fundamentals |
 | **2 · CSF essentials** | 07 NIST CSF 2.0 Terminology · 08 NIST CSF 2.0 Document Study |
 | **3 · The CSF Core** | 09 GOVERN · 10 IDENTIFY · 11 PROTECT · 12 DETECT · 13 RESPOND · 14 RECOVER |
-| **4 · Applying the CSF** | 15 Organizational Profiles · 16 CSF Tiers · 17 Online Resources and Integration · 18 Capstone: Profile ABC Technologies |
+| **4 · Applying the CSF** | 15 Organizational Profiles · 16 CSF Tiers · 17 Online Resources and Integration · 18 Real Incidents Through the CSF Lens · 19 GRC Interview and Exam Prep · 20 Capstone: Profile ABC Technologies |
 
 ## Accuracy
 
@@ -54,9 +56,10 @@ There are no accounts and no tracking. Progress, notes, flashcard history and Pr
 A plain static site, like its sister project [newsploit](https://github.com/hackwithdc/newsploit). No framework, no build step for visitors.
 
 ```
-content/modules/*.md     the 18 modules, in simple Markdown (see CONTRIBUTING.md)
+content/modules/*.md     the 20 modules, in simple Markdown (see CONTRIBUTING.md)
 content/csf-core.json    CSF 2.0 Core, parsed from the official PDF
 content/core-notes.json  plain-language notes, ABC scenario and evidence ideas per Category
+content/subcategory-guide/  plain meaning, auditor question and evidence for all 106 Subcategories
 content/glossary.json    definitions (NIST ones marked "source": "nist")
 content/tiers.json       Appendix B Tier statements
 content/news.json        CSF news items
