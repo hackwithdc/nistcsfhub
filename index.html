@@ -15,39 +15,54 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<a href="#app" class="fine" style="position:absolute;left:-999px">Skip to content</a>
-<header class="mast">
-  <div class="wrap bar">
+<a href="#app" class="skip">Skip to content</a>
+<div class="shell">
+<aside class="side" id="side" aria-label="Sidebar">
+  <div class="side-top">
     <a class="brand" href="#/" aria-label="nistcsfhub home">
       <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5 26 7.3v7.4c0 6.4-4.2 11.5-10 13.6-5.8-2.1-10-7.2-10-13.6V7.3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="color:var(--hot)"/><circle cx="16" cy="15" r="3.2" fill="none" stroke="var(--alt)" stroke-width="2"/><path d="M16 8.5v3.3M16 18.2v3.3M9.5 15h3.3M19.2 15h3.3" stroke="var(--hot)" stroke-width="2" stroke-linecap="round"/></svg>
       <b>nistcsf<span>hub</span></b>
     </a>
-    <nav class="site" id="nav" aria-label="Main">
-      <a href="#/learn">Learn</a>
-      <a href="#/core">Core</a>
-      <a href="#/profile">Profile builder</a>
-      <a href="#/tiers">Tier check</a>
-      <a href="#/cards">Flashcards</a>
-      <a href="#/quiz">Quiz</a>
-      <a href="#/glossary">Glossary</a>
-      <a href="#/notes">Notes</a>
-      <a href="#/news">News</a>
-      <a href="#/docs">Docs</a>
-    </nav>
-    <div class="tools">
-      <button class="icon" id="theme" type="button" title="Change colour theme">theme</button>
-      <button class="icon" id="menu" type="button" aria-controls="nav" aria-expanded="false">menu</button>
-    </div>
+    <button class="searchbtn" id="searchbtn" type="button" aria-label="Search everything"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
   </div>
-</header>
+  <nav class="site" id="nav" aria-label="Main">
+    <p class="nh">Learn</p>
+    <a href="#/"><i>⌂</i>Home</a>
+    <a href="#/learn"><i>▤</i>Learning path</a>
+    <a href="#/progress"><i>◔</i>My progress</a>
+    <p class="nh">Practise</p>
+    <a href="#/core"><i>◎</i>Core explorer</a>
+    <a href="#/profile"><i>▦</i>Profile builder</a>
+    <a href="#/tiers"><i>▲</i>Tier check</a>
+    <a href="#/cards"><i>❏</i>Flashcards</a>
+    <a href="#/quiz"><i>?</i>Quiz</a>
+    <a href="#/play"><i>✦</i>Play</a>
+    <p class="nh">Reference</p>
+    <a href="#/glossary"><i>Aa</i>Glossary</a>
+    <a href="#/notes"><i>✎</i>Notes</a>
+    <a href="#/news"><i>≋</i>News</a>
+    <a href="#/docs"><i>⎘</i>Official docs</a>
+  </nav>
+  <div class="side-foot">
+    <a class="who" href="#/whoami"><span class="av">DC</span><span><b>$ whoami</b><small>@hackwithdc</small></span></a>
+    <button class="icon" id="theme" type="button" title="Change colour theme">theme</button>
+  </div>
+</aside>
+<div class="mainwrap">
+<header class="mbar"><button class="icon" id="menu" type="button" aria-controls="side" aria-expanded="false">☰ menu</button><a class="brand" href="#/"><b>nistcsf<span>hub</span></b></a><button class="icon" id="searchbtn2" type="button" aria-label="Search">🔍</button></header>
 <main id="app" class="wrap" tabindex="-1"><noscript><p>nistcsfhub needs JavaScript for its interactive tools. The learning content is also in the <a href="https://github.com/hackwithdc/nistcsfhub/tree/main/content">content folder on GitHub</a>.</p></noscript></main>
-<div id="tip" role="tooltip"></div>
 <footer class="site">
   <div class="wrap">
-    <span>nistcsfhub · free and open source · progress is saved only in this browser · <a href="#/notes">back up progress</a></span>
-    <span>Not affiliated with NIST. Official text quoted from <a href="https://doi.org/10.6028/NIST.CSWP.29" target="_blank" rel="noopener">NIST CSWP 29</a>. · <a href="https://github.com/hackwithdc/nistcsfhub" target="_blank" rel="noopener">GitHub</a> · sister project <a href="https://hackwithdc.github.io/newsploit/" target="_blank" rel="noopener">newsploit</a></span>
+    <span>📚 A personal learning library by <a href="#/whoami">DC (@hackwithdc)</a>. Free to use for your own learning. Progress stays in your browser · <a href="#/notes">back up progress</a></span>
+    <span>Not affiliated with NIST. Official text quoted from <a href="https://doi.org/10.6028/NIST.CSWP.29" target="_blank" rel="noopener">NIST CSWP 29</a> · <a href="https://github.com/hackwithdc/nistcsfhub" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.instagram.com/hackwithdc/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.linkedin.com/in/diya-chaudhary/" target="_blank" rel="noopener">LinkedIn</a> · sister project <a href="https://hackwithdc.github.io/newsploit/" target="_blank" rel="noopener">newsploit</a></span>
   </div>
 </footer>
+</div>
+</div>
+<div id="scrim"></div>
+<button class="fab" id="fab" type="button" aria-label="Play a quick NIST practice game" title="Take a mindful break: play a NIST game">🎮</button>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle" hidden><div class="mbox panel"><button class="icon mclose" id="mclose" type="button" aria-label="Close">✕</button><div id="mbody"></div></div></div>
+<div id="tip" role="tooltip"></div>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
 </body>
