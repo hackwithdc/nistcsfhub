@@ -24,6 +24,9 @@ DETECT ends when an adverse event is **declared an incident** (DE.AE-08). From t
 :::
 
 ## What DETECT covers
+@learn What DETECT covers: continuous monitoring and adverse event analysis.
+@why Attackers often stay unnoticed for weeks. DETECT is about shrinking that time.
+@nist 9 | DETECT (DE) — Possible cybersecurity attacks
 
 :::flow From raw signal to declared incident
 Monitor (DE.CM) | Networks, people, suppliers, devices and services are watched

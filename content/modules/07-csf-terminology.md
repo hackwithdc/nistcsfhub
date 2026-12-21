@@ -51,6 +51,11 @@ NIST CSF 2.0
 :::
 
 ## The three components
+@learn The CSF's three components: Core, Profiles and Tiers.
+@why Everything else in the CSF hangs off these three. Get them right and the document makes sense.
+@nist 6 | CSF Core, the nucleus of the CSF
+@nist 6 | CSF Organizational Profiles, which are
+@nist 6 | CSF Tiers, which can be applied
 
 :::flow The three CSF components work together
 Core | A list of outcomes (Functions → Categories → Subcategories)
@@ -67,6 +72,10 @@ CSF 2.0 has three main components (Section 1):
 | [[Tier]] | "A characterization of the rigor of an organization's cybersecurity risk governance and management practices." | How mature and formal your approach is, from 1 to 4 |
 
 ## The Core hierarchy: Function → Category → Subcategory
+@learn How the Core is structured, and how to read an identifier like PR.AA-05.
+@why You will use these IDs constantly: in Profiles, audits, risk registers and interviews.
+@nist 8 | a set of cybersecurity outcomes arranged by Function, then Category, and finally Subcategory
+@nist 10 | Each Function is named after a verb
 
 :::mindmap Reading one branch of the Core
 PROTECT (PR)
@@ -103,6 +112,10 @@ How to read an identifier: **GV.OC-01** = Function **GV** (Govern) . Category **
 => GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, RECOVER. GOVERN is new in 2.0; CSF 1.1 had five.
 
 ## The six Functions in one line each
+@learn The six Functions in NIST's own one-line definitions.
+@why These six lines are the most quoted words in the CSF. Know them by heart.
+@nist 8 | The CSF Core Functions — GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER
+@nist 10 | The Functions should be addressed concurrently
 
 :::cycle Five Functions around GOVERN, in the CSF's order
 IDENTIFY | Understand current risks
@@ -128,6 +141,10 @@ NIST draws the Functions as a wheel with GOVERN in the centre, "because it infor
 :::
 
 ## Profile words
+@learn The words used for Profiles: Current, Target, Community, Organizational Profile template.
+@why Profiles are how the CSF is actually used in practice.
+@nist 11 | A CSF Organizational Profile describes
+@nist 31 | CSF Community Profile
 
 | Term | Meaning |
 | --- | --- |
@@ -137,6 +154,10 @@ NIST draws the Functions as a wheel with GOVERN in the centre, "because it infor
 | Gap analysis | Comparing Current and Target to see what is missing |
 
 ## Tier names
+@learn The four Tier names and what they describe.
+@why Tiers are often misread as maturity levels. NIST's own wording helps avoid that mistake.
+@nist 12 | Tiers characterize the rigor
+@nist 29 | Notional Illustration of the CSF Tiers
 
 :::stack The four Tiers (rigour of risk governance and management)
 Tier 4 · Adaptive | Learns and adapts using lessons and predictive indicators
@@ -159,6 +180,9 @@ Tier 1 · Partial | Ad hoc, case by case, limited awareness
 => Section 3.2: "Progression to higher Tiers is encouraged when risks or mandates are greater or when a cost-benefit analysis indicates a feasible and cost-effective reduction of negative cybersecurity risks."
 
 ## The online resources
+@learn The online resources that support the CSF.
+@why The CSF says what to achieve. These resources help with how.
+@nist 14 | NIST and other organizations have produced a suite of online resources
 
 | Term | NIST's glossary definition |
 | --- | --- |

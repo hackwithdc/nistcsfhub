@@ -23,6 +23,9 @@ Incident response plan · incident tickets with timelines · forensic chain-of-c
 :::
 
 ## What RESPOND covers
+@learn What RESPOND covers: managing, analysing, communicating and mitigating incidents.
+@why How you respond in the first hours decides how bad an incident gets.
+@nist 9 | RESPOND (RS) — Actions regarding
 
 :::flow One incident through RESPOND
 Manage (RS.MA) | Execute the plan, triage, categorize, escalate

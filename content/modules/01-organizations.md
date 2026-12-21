@@ -47,6 +47,10 @@ GOVERN's Organizational Context Category (GV.OC) asks you to understand mission,
 :::
 
 ## What is an organization?
+@learn What an organization is, and why security people need to understand the business before the technology.
+@why Every CSF outcome is judged against the organization's mission. If you can't describe the business, you can't say which risks matter.
+@nist 5 | designed to help organizations of all sizes and sectors
+@nist 7 | regardless of the maturity level
 
 A business may start with one person doing everything: selling, buying, keeping the books, fixing the laptop. As it grows, the work needs more time, more specialist knowledge and more coordination than one person has. So the work is split between people and teams.
 
@@ -76,6 +80,10 @@ A small business does not need a separate department for every job. One person c
 => As work grows it becomes more complex. Splitting it lets people specialise, but it also creates the need for coordination, which is where governance comes in later.
 
 ## Objectives: why the organization exists
+@learn How mission, vision and objectives connect, and how they steer security priorities.
+@why GOVERN starts here: GV.OC-01 asks that the mission is understood and informs cybersecurity risk management.
+@nist GV.OC-01
+@nist 8 | The GOVERN Function provides outcomes to inform what an organization may do
 
 :::stack From purpose to daily work (top steers bottom)
 Mission | Why ABC Technologies exists: safe digital payments for small shops
@@ -108,6 +116,10 @@ Throughout nistcsfhub we follow one made-up company, **ABC Technologies**, a mid
 => Activities are what you do. Objectives are the results you are trying to reach. Keeping customer trust is a result.
 
 ## Stakeholders: who cares what happens
+@learn Who the internal and external stakeholders are, and what each expects from security.
+@why Stakeholder expectations decide what 'good enough' means. The CSF asks you to know them explicitly.
+@nist GV.OC-02
+@nist 15 | With an understanding of stakeholder expectations
 
 :::mindmap Who cares about ABC Technologies' security, and why
 Stakeholders
@@ -141,6 +153,10 @@ A cybersecurity incident is not just a technical problem. It can hit people, ope
 => The bank sits outside ABC, so it is external. A stakeholder does not need to suffer harm directly to be affected.
 
 ## Structure, roles and reporting lines
+@learn How roles and reporting lines decide who can make security decisions.
+@why If nobody owns a risk, nobody fixes it. CSF 2.0 makes roles and authority an outcome of their own (GV.RR).
+@nist GV.RR-01
+@nist GV.RR-02
 
 Organizations arrange people in a hierarchy so it is clear who decides what and who reports to whom.
 
@@ -165,6 +181,10 @@ The CEO approves a ₹10 lakh cybersecurity budget and delegates purchasing auth
 => You can delegate authority and tasks, but senior leaders remain answerable for the result. CSF 2.0 makes this explicit in GV.RR-01: leadership is responsible and accountable for cybersecurity risk.
 
 ## Processes, policies and controls
+@learn The difference between a policy, a procedure and a control, and how they link up.
+@why Auditors test controls against policies. Knowing the chain lets you read any audit finding.
+@nist GV.PO-01
+@nist 5 | Suggestions for how specific outcomes may be achieved
 
 :::flow How a rule becomes reality
 Policy | "Access must be reviewed every quarter" (the what)
@@ -198,6 +218,10 @@ Controls come in three broad kinds:
 => A process is only effective if each step does its job. Ticking a box without doing the work is a control failure, and an audit should find it.
 
 ## Resources and constraints
+@learn Which resources and limits (money, people, law, time) shape security decisions.
+@why The CSF is not a checklist to do everything. You prioritize within constraints, which is exactly what Profiles are for.
+@nist GV.OC-03
+@nist GV.RR-03
 
 **Resources** are what the organization has to work with: people, money, time, technology, information, reputation. **Constraints** limit choices: budget, deadlines, skills, laws, contracts, legacy systems.
 

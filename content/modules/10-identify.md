@@ -25,6 +25,9 @@ ID.IM (Improvement) is new in 2.0. Continuous improvement used to be scattered; 
 :::
 
 ## What IDENTIFY covers
+@learn What IDENTIFY covers: assets, risk assessment and improvement.
+@why You can't protect what you don't know you have. IDENTIFY feeds every decision in PROTECT.
+@nist 8 | IDENTIFY (ID) — The organization
 
 :::cycle IDENTIFY feeds everything else
 Asset Management | Know what you have (ID.AM)

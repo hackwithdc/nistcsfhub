@@ -24,6 +24,9 @@ Recovery plan with priorities · RTO and RPO targets · backup integrity checks 
 :::
 
 ## What RECOVER covers
+@learn What RECOVER covers: running the recovery plan and communicating.
+@why Recovery is a business capability. The Maersk case study shows why.
+@nist 9 | RECOVER (RC) — Assets and operations
 
 :::flow Recovering from an incident
 Start the plan (RC.RP-01) | Once triggered by RESPOND

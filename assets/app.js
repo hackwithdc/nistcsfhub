@@ -37,6 +37,7 @@
   const known = () => SUBS.filter(s => S.core[s.id] === "known").length;
   const gloss = {}; D.glossary.forEach(g => { gloss[g.term.toLowerCase()] = g; (g.aka || []).forEach(a => gloss[a.toLowerCase()] = g); });
   const srcLabel = g => g.source === "nist" ? "NIST CSF 2.0 · Appendix C" : g.source === "nist-core" ? "NIST CSF 2.0 · Appendix A" : "nistcsfhub plain-language definition";
+  const gDeep = g => g.plain ? `<dl class="gdeep">${g.source.startsWith("nist") ? `<dt>In plain words</dt><dd>${esc(g.plain)}</dd>` : ""}<dt>Example</dt><dd>${esc(g.example)}</dd><dt>Why it matters</dt><dd>${esc(g.why)}</dd><dt>Don't confuse with</dt><dd>${esc(g.confuse)}</dd></dl>` : "";
   const download = (name, text, type = "text/plain") => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const bar = pct => `<div class="bar-p" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;
@@ -58,7 +59,7 @@
   const tip = $("#tip");
   const showTip = (el) => {
     const g = gloss[(el.dataset.term || "").toLowerCase()]; if (!g) return;
-    tip.innerHTML = `<b>${esc(g.term)}</b>${esc(g.def)}<span class="src">${srcLabel(g)}</span>`;
+    tip.innerHTML = `<b>${esc(g.term)}</b>${esc(g.def)}${g.example ? `<em class="tipx">e.g. ${esc(g.example)}</em>` : ""}<span class="src">${srcLabel(g)} · <a href="#/glossary">more in the glossary</a></span>`;
     tip.style.display = "block";
     const r = el.getBoundingClientRect(); const w = tip.offsetWidth, h = tip.offsetHeight;
     let x = Math.min(Math.max(8, r.left), innerWidth - w - 8); let y = r.bottom + 8; if (y + h > innerHeight - 8) y = r.top - h - 8;
@@ -172,8 +173,10 @@
       <article class="panel lesson ${m.function ? "fn fn-" + m.function : ""}">
         <p class="kicker">Lesson ${li + 1} of ${m.lessons.length}${m.function ? " · " + FN[m.function].name.toUpperCase() : ""}</p>
         <h2>${esc(L.title)}</h2>
+        ${whereBox(m, li, L)}
         ${li === 0 ? `<p class="lede" style="margin-top:-6px">${esc(m.summary)}</p>${m.map ? `<div class="bigpic"><p class="kicker">Start with the big picture</p>${m.map}<p class="fine"><a href="#/map/${m.id}">Open the mind map, one-page summary and key terms ›</a></p></div>` : ""}` : ""}
         <div class="body">${L.html}</div>
+        ${nistPanel(L)}
         <div class="lnav">
           ${prev ? `<a class="btn" href="${prev}">‹ Previous</a>` : "<span></span>"}
           <button class="btn ${S.done[key] ? "" : "pri"}" id="done" type="button">${S.done[key] ? "✓ Completed · undo" : "Mark complete and continue ›"}</button>
@@ -425,7 +428,7 @@
     const draw = () => {
       const q = $("#gq").value.toLowerCase(), s = $("#gs").value;
       $("#gl").innerHTML = items.filter(g => (!q || (g.term + " " + g.def + " " + (g.aka || []).join(" ")).toLowerCase().includes(q)) && (!s || (s === "nist" ? g.source.startsWith("nist") : g.source === "np")))
-        .map(g => { const m = mod(g.module); return `<div class="panel gterm" id="g-${g.term[0].toUpperCase()}"><h4>${esc(g.term)} ${g.source.startsWith("nist") ? '<span class="chip hot">NIST</span>' : ""}</h4>${g.aka ? `<span class="aka">also: ${esc(g.aka.join(", "))}</span>` : ""}<p>${esc(g.def)}</p><p class="fine">${srcLabel(g)}${m ? ` · learn it in <a href="#/m/${m.id}/0">module ${m.id}</a>` : ""}</p></div>`; }).join("") || `<div class="empty">No terms match.</div>`;
+        .map(g => { const m = mod(g.module); return `<div class="panel gterm" id="g-${g.term[0].toUpperCase()}"><h4>${esc(g.term)} ${g.source.startsWith("nist") ? '<span class="chip hot">NIST</span>' : ""}</h4>${g.aka ? `<span class="aka">also: ${esc(g.aka.join(", "))}</span>` : ""}<p>${esc(g.def)}</p>${gDeep(g)}<p class="fine">${srcLabel(g)}${m ? ` · learn it in <a href="#/m/${m.id}/0">module ${m.id}</a>` : ""}</p></div>`; }).join("") || `<div class="empty">No terms match.</div>`;
     };
     $("#gq").addEventListener("input", draw); $("#gs").addEventListener("change", draw);
     $$(".az a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const el = document.getElementById("g-" + a.dataset.l); el && el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
@@ -666,7 +669,7 @@
       <div class="row noprint" style="margin:6px 0 22px"><a class="btn pri" href="#/m/${m.id}/0">Start the lessons ›</a><button class="btn" id="prt" type="button">🖨 Print or save as PDF</button><a class="btn" href="#/maps">All mind maps</a></div>
       ${m.map ? `<section class="sect"><h2 class="h2">The big picture</h2>${m.map}</section>` : ""}
       ${m.sheet ? `<section class="sect"><h2 class="h2">One-page summary</h2><div class="panel pad sheet body">${m.sheet}</div></section>` : ""}
-      ${terms.length ? `<section class="sect"><h2 class="h2">Key terms in this module</h2><div class="grid g3 kterms">${terms.map(g => `<div class="panel gterm"><h4>${esc(g.term)}${g.source.startsWith("nist") ? ' <span class="chip hot">NIST</span>' : ""}</h4><p>${esc(g.def)}</p></div>`).join("")}</div></section>` : ""}
+      ${terms.length ? `<section class="sect"><h2 class="h2">Key terms in this module</h2><div class="grid g3 kterms">${terms.map(g => `<div class="panel gterm"><h4>${esc(g.term)}${g.source.startsWith("nist") ? ' <span class="chip hot">NIST</span>' : ""}</h4><p>${esc(g.def)}</p>${gDeep(g)}</div>`).join("")}</div></section>` : ""}
       ${figs.length ? `<section class="sect noprint"><h2 class="h2">Diagrams inside the lessons</h2><div class="grid g2">${figs.map(f => `<a class="panel pad figlink" href="#/m/${m.id}/${f.i}"><span class="chip">${esc(f.kind)}</span> <b>${esc(f.title)}</b><span class="fine">Lesson ${f.i + 1}: ${esc(m.lessons[f.i].title)}</span></a>`).join("")}</div></section>` : ""}
       <section class="sect"><h2 class="h2">Lessons</h2><ol class="ovl">${m.lessons.map((l, i) => `<li><a href="#/m/${m.id}/${i}">${S.done[`${m.id}:${i}`] ? "✓ " : ""}${esc(l.title)}</a></li>`).join("")}</ol></section>
     </div>`;
@@ -722,6 +725,101 @@
     const pick = g => { $$(".w-cat", app).forEach(x => x.classList.toggle("on", x === g)); $("#wp").innerHTML = wheelPanel(g.dataset.cat); if (innerWidth < 900) $("#wp").scrollIntoView({ behavior: "smooth", block: "start" }); };
     $$(".w-cat", app).forEach(g => { g.addEventListener("click", () => pick(g)); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(g); } }); });
   };
+
+  /* ---------------- official NIST document: where you are + reader ---------------- */
+  const PDF = "assets/nist-csf-2.0.pdf";
+  const DOCSTRIP = [["Preface", "Preface"], ["1", "1 · Overview"], ["2", "2 · Core"], ["3", "3 · Profiles & Tiers"], ["4", "4 · Resources"], ["5", "5 · Integration"], ["A", "App. A · Core"], ["B", "App. B · Tiers"], ["C", "App. C · Glossary"]];
+  const levelName = lv => (LEVELS.find(l => l[0] === lv) || [, lv])[1];
+  const hlText = (text, hl) => { const t = esc(text); if (!hl) return t; const h = esc(hl); const i = t.indexOf(h); return i < 0 ? t : t.slice(0, i) + "<mark>" + h + "</mark>" + t.slice(i + h.length); };
+  function whereBox(m, li, L) {
+    const refs = L.nist || [];
+    const keys = new Set(refs.map(r => r.key));
+    const first = refs[0];
+    return `<section class="where" aria-label="Where you are">
+      <div class="where-h"><span>📍 Where you are</span><a href="#/map/${m.id}" class="fine">module map ›</a></div>
+      <p class="crumb"><a href="#/learn">${esc(levelName(m.level))}</a> › <a href="#/map/${m.id}">Module ${m.id} · ${esc(m.title)}</a> › Lesson ${li + 1} of ${m.lessons.length}</p>
+      ${first ? `<div class="docstrip" title="Which part of the official NIST CSF 2.0 document this lesson relates to">${DOCSTRIP.map(([k, n]) => `<span class="${keys.has(k) ? "on" : ""}">${n}</span>`).join("")}</div>
+      <p class="fine docwhere">In the NIST document: <b>${esc(first.sec)}</b> · PDF page ${first.page}${refs.length > 1 ? ` · ${refs.length} passages quoted at the end of this lesson` : " · quoted at the end of this lesson"}</p>` : ""}
+      ${L.learn ? `<div class="lw"><div><b>🎯 What you'll learn</b><p>${L.learn}</p></div><div><b>💡 Why it matters</b><p>${L.why}</p></div></div>` : ""}
+    </section>`;
+  }
+  function nistPanel(L) {
+    if (!L.nist || !L.nist.length) return "";
+    return `<section class="nistpanel" aria-label="In the official NIST document">
+      <div class="np-h"><span>📘 Read it in the official NIST document</span><span class="fine">NIST CSWP 29 · CSF 2.0 · Feb 26, 2024</span></div>
+      <p class="fine">Exact wording from NIST. Read it after the lesson and check that it now makes sense to you.</p>
+      ${L.nist.map(r => `<figure class="npq"><figcaption><span class="chip">${esc(r.sec)}</span> <span class="fine">PDF page ${r.page}</span></figcaption>
+        <blockquote>${r.core ? `<a class="cid" href="#/core/${r.core}">${esc(r.core)}</a> ${esc(r.text.slice(r.core.length + 1))}` : hlText(r.text, r.hl)}</blockquote>
+        <div class="row"><button class="btn sm" type="button" data-read="${r.page}" data-para="${r.para}">Read the whole page here</button><a class="btn sm" href="${PDF}#page=${r.page}" target="_blank" rel="noopener">Open the PDF at page ${r.page} ↗</a></div></figure>`).join("")}
+    </section>`;
+  }
+  const isHead = t => t.length < 120 && /^(\d\.(\d\.)? [A-Z]|Appendix [A-C]\.|Preface$|Abstract$)/.test(t);
+  function openReader(page, para) {
+    const P = D.nist.find(p => p.page === page); if (!P) return;
+    const maxP = D.nist[D.nist.length - 1].page;
+    openModal(`<div class="reader-doc"><p class="kicker">NIST CSWP 29 · The NIST Cybersecurity Framework (CSF) 2.0</p>
+      <div class="rd-top"><h3 class="h2" style="margin:0">PDF page ${page} of ${maxP}</h3>
+      <div class="row"><button class="btn sm" type="button" data-pg="${page - 1}" ${page <= 1 ? "disabled" : ""}>‹ Prev</button><button class="btn sm" type="button" data-pg="${page + 1}" ${page >= maxP ? "disabled" : ""}>Next ›</button><a class="btn sm" href="${PDF}#page=${page}" target="_blank" rel="noopener">PDF ↗</a></div></div>
+      <div class="pgtext">${P.paras.map((t, i) => `<p class="${i === para ? "hit" : ""} ${isHead(t) ? "ph" : ""}">${esc(t)}</p>`).join("")}</div>
+      <p class="fine">Text extracted from the official PDF for easy reading. Tables and figures are simplified, so the PDF is the authoritative version.</p></div>`);
+    $$("[data-pg]", mbody).forEach(b => b.addEventListener("click", () => openReader(+b.dataset.pg, -1)));
+    const hit = $(".pgtext .hit", mbody); if (hit) setTimeout(() => hit.scrollIntoView({ block: "center" }), 40);
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-read]"); if (b) openReader(+b.dataset.read, +b.dataset.para); });
+
+  /* ---------------- podcast ---------------- */
+  const POD = D.podcast || { series: [], episodes: [] };
+  const lessonLink = ref => { const [mid, li] = ref.split("/"); const m = mod(mid); return m ? `<a class="panel pad figlink" href="#/m/${mid}/${li}"><span class="kicker">Module ${mid}</span><b>${esc(m.lessons[+li].title)}</b><span class="fine">${esc(m.title)}</span></a>` : ""; };
+  let speaking = null;
+  const stopVoice = () => { try { speechSynthesis.cancel(); } catch (e) {} speaking = null; };
+  views.podcast = (id) => {
+    stopVoice();
+    if (id) {
+      const ep = POD.episodes.find(e => e.id === id); if (!ep) return views.notfound();
+      const ser = POD.series.find(x => x.id === ep.series) || {};
+      const canVoice = "speechSynthesis" in window && ep.transcript_html;
+      app.innerHTML = `<div class="ovw"><p class="kicker"><a href="#/podcast">Podcast</a> › ${esc(ser.name || "")}</p><h1 class="h1">${esc(ep.title)}</h1><p class="lede">${esc(ep.summary)}</p>
+        <div class="panel pad player">
+          ${ep.audio ? `<audio controls preload="none" src="${esc(ep.audio)}" style="width:100%"></audio>`
+            : canVoice ? `<p class="fine" style="margin-top:0">🎙 The recording isn't out yet. Until then, your browser can read the script aloud.</p>
+              <div class="row"><button class="btn pri" type="button" id="vplay">▶ Listen now</button><button class="btn" type="button" id="vpause" disabled>⏸ Pause</button><button class="btn" type="button" id="vstop" disabled>⏹ Stop</button>
+              <label class="fine">Speed <select id="vrate"><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option></select></label></div>`
+            : `<p class="fine" style="margin:0">🎙 Coming soon. The episode is planned; the show notes below are ready to study from.</p>`}
+          <p class="fine" style="margin-bottom:0">${ep.minutes} min · ${esc(ser.name || "")}</p>
+        </div>
+        ${ep.notes_html ? `<section class="sect"><h2 class="h2">Show notes</h2><div class="panel pad body">${ep.notes_html}</div></section>` : ""}
+        ${ep.lessons?.length ? `<section class="sect"><h2 class="h2">Study it in the course</h2><div class="grid g3">${ep.lessons.map(lessonLink).join("")}</div></section>` : ""}
+        ${ep.nist?.length ? nistPanel({ nist: ep.nist }) : ""}
+        ${ep.transcript_html ? `<section class="sect"><h2 class="h2">Transcript</h2><div class="panel pad body transcript" id="tr">${ep.transcript_html}</div></section>` : ""}
+      </div>`;
+      if (!ep.audio && canVoice) {
+        const paras = $$("#tr p", app);
+        const btn = s => ["vplay", "vpause", "vstop"].forEach((b, i) => $("#" + b).disabled = !s[i]);
+        const speak = i => {
+          paras.forEach(p => p.classList.remove("on"));
+          if (i >= paras.length) { speaking = null; btn([1, 0, 0]); $("#vplay").textContent = "▶ Listen again"; return; }
+          paras[i].classList.add("on"); paras[i].scrollIntoView({ block: "center", behavior: "smooth" });
+          const u = new SpeechSynthesisUtterance(paras[i].textContent);
+          u.rate = +$("#vrate").value; u.lang = "en-IN";
+          u.onend = () => { if (speaking === ep.id) speak(i + 1); };
+          speechSynthesis.speak(u);
+        };
+        $("#vplay").addEventListener("click", () => {
+          if (speaking === ep.id && speechSynthesis.paused) { speechSynthesis.resume(); btn([0, 1, 1]); return; }
+          stopVoice(); speaking = ep.id; btn([0, 1, 1]); speak(0);
+        });
+        $("#vpause").addEventListener("click", () => { speechSynthesis.pause(); btn([1, 0, 1]); $("#vplay").textContent = "▶ Resume"; });
+        $("#vstop").addEventListener("click", () => { stopVoice(); paras.forEach(p => p.classList.remove("on")); btn([1, 0, 0]); $("#vplay").textContent = "▶ Listen now"; });
+      }
+      return;
+    }
+    app.innerHTML = `<p class="kicker">Listen and learn</p><h1 class="h1">Podcast</h1>
+      <p class="lede">Short episodes that explain one CSF concept, or walk through one real breach, in plain language. Each episode links to the lessons and the official NIST text it covers.</p>
+      ${POD.series.map(ser => { const eps = POD.episodes.filter(e => e.series === ser.id); return `<section class="sect"><h2 class="h2">${esc(ser.name)}</h2><p class="fine" style="margin-top:-6px">${esc(ser.about)}</p>
+        <div class="grid g2">${eps.map((e, i) => `<a class="panel pad epcard" href="#/podcast/${e.id}"><span class="epn">${String(i + 1).padStart(2, "0")}</span><div><b>${esc(e.title)}</b><p>${esc(e.summary)}</p><span class="chip ${e.audio ? "hot" : ""}">${e.audio ? "▶ Listen" : e.transcript_html ? "🗣 Read aloud available" : "Coming soon"}</span> <span class="fine">${e.minutes} min</span></div></a>`).join("")}</div></section>`; }).join("")}
+      <p class="fine sect">Want to record an episode? Each one lives in <code>content/podcast.json</code>; add an mp3 and the player switches to it.</p>`;
+  };
+  addEventListener("hashchange", stopVoice);
 
   function route() {
     keyHandler = null; tip.style.display = "none";

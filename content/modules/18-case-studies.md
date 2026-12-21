@@ -35,6 +35,9 @@ Real incidents
 :::
 
 ## How to read a case study like a GRC analyst
+@learn A repeatable method for mapping any breach to CSF outcomes.
+@why This is a real GRC skill, used in board briefings, lessons-learned reports and interviews.
+@nist 9 | Figure 2 shows the CSF Functions as a wheel
 
 When a breach makes the news, technical people ask "what exploit was used?". A GRC analyst asks different questions:
 
@@ -52,6 +55,11 @@ These summaries use widely reported public facts and are simplified for learning
 :::
 
 ## Equifax (2017): the patch that never happened
+@learn How one missed patch became one of the biggest data breaches ever.
+@why It shows why asset inventories and vulnerability management are governance issues too.
+@nist ID.AM-02
+@nist ID.RA-01
+@nist PR.PS-02
 
 :::flow Equifax breach timeline
 March 2017 | Apache Struts flaw published, patch available
@@ -81,6 +89,10 @@ Having a patching policy is not the same as achieving PR.PS-02. You need an accu
 => Policy existed; assurance did not. Oversight (GV.OV) and accurate inventories (ID.AM) turn a paper policy into a real outcome.
 
 ## Target (2013): the HVAC supplier
+@learn How attackers got in through a supplier and why ignored alerts mattered.
+@why It's the classic supply chain and detection case.
+@nist GV.SC-07
+@nist DE.AE-02
 
 :::flow How attackers got from an HVAC vendor to card data
 Phish the supplier | HVAC contractor's credentials stolen
@@ -109,6 +121,10 @@ Supplier criticality is not about the supplier's size or contract value, it is a
 => Risk comes from access and connectivity. GV.SC-04 asks you to rank suppliers by criticality, and access is a key part of that judgment.
 
 ## Colonial Pipeline (2021): one password, no MFA
+@learn How one old account without MFA shut down a fuel pipeline.
+@why It shows identity controls and business continuity working (or not) together.
+@nist PR.AA-03
+@nist RC.RP-02
 
 **What happened.** In May 2021 the DarkSide ransomware group got into Colonial Pipeline, the largest fuel pipeline on the US East Coast, using the password of an old VPN account that did not require multi-factor authentication. The ransomware hit business IT systems. As a precaution, the company shut down pipeline operations for several days, causing fuel shortages and panic buying. It paid a ransom of about 4.4 million US dollars, part of which the US Department of Justice later recovered.
 
@@ -129,6 +145,10 @@ Two cheap outcomes (remove unused accounts, require MFA on remote access) would 
 => A stolen password alone should not open remote access. Strong authentication is the direct control.
 
 ## SolarWinds (2020): poisoned software updates
+@learn How a trusted software update became the attack path.
+@why It's why CSF 2.0 put so much weight on supply chain risk.
+@nist GV.SC-01
+@nist GV.SC-05
 
 **What happened.** Attackers broke into SolarWinds' software build environment and inserted malicious code (later called SUNBURST) into updates of its Orion IT monitoring product. The signed, legitimate-looking updates were installed by around 18,000 customers. The attackers then selectively went deeper into a smaller number of high-value targets, including US government agencies and technology companies.
 
@@ -150,6 +170,10 @@ Two cheap outcomes (remove unused accounts, require MFA on remote access) would 
 => A signature proves who built it, not that the build was clean. Supply chain risk management has to look at how suppliers build software.
 
 ## Maersk and NotPetya (2017): recovery is a business capability
+@learn How Maersk recovered from near-total IT destruction.
+@why It's the best real example of RECOVER.
+@nist RC.RP-01
+@nist RC.RP-03
 
 **What happened.** In June 2017 the NotPetya malware, spread through a compromised update of Ukrainian accounting software, destroyed IT systems at companies worldwide. The shipping giant Maersk lost most of its servers and tens of thousands of computers within hours, and port terminals had to work manually. A key part of the rebuild relied on a domain controller in Ghana that had been offline during the attack because of a power outage, giving Maersk a clean copy of its directory. Maersk estimated the cost at up to about 300 million US dollars.
 
@@ -171,6 +195,10 @@ Recovery should never depend on luck. Offline or immutable backups of critical s
 => The copy survived only because it happened to be offline. Design that on purpose.
 
 ## CrowdStrike outage (2024): when the defender breaks things
+@learn How a faulty security update took down millions of machines.
+@why Supplier risk includes your security suppliers. It also shows recovery at scale.
+@nist GV.SC-07
+@nist RC.RP-02
 
 **What happened.** On 19 July 2024 a faulty content update for CrowdStrike's Falcon endpoint security sensor caused Windows computers to crash and fail to restart. Microsoft estimated about 8.5 million devices were affected. Airlines, hospitals, banks and broadcasters were disrupted. It was **not** a cyber attack, but it was a major availability incident caused by a trusted security supplier.
 
@@ -192,6 +220,9 @@ Cybersecurity risk includes availability, not just attackers. Your Profile shoul
 => CSF 2.0 protects confidentiality, integrity and availability, and GV.SC covers risks from suppliers whatever their cause.
 
 ## Your turn: analyze a breach
+@learn How to apply the method to a breach of your choice.
+@why Writing your own analysis is the best interview preparation there is.
+@nist 15 | 5.1. Improving Risk Management Communication
 
 Pick any incident from the news this week (newsploit is a good source). In your notes panel, answer:
 

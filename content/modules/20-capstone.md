@@ -32,6 +32,9 @@ Capstone project
 :::
 
 ## The brief
+@learn The capstone task: build a Profile for ABC Technologies.
+@why It combines everything you've learned into one piece of portfolio work.
+@nist 11 | The steps shown in Fig. 3
 
 :::flow The capstone in five moves
 Scope | ABC's payments platform and its cloud hosting
@@ -55,10 +58,17 @@ What you know:
 - There is no written incident response plan.
 
 ## Step 1 and 2: scope and gather
+@learn How to scope the Profile and gather information.
+@why Bad scope is the main reason Profiles fail.
+@nist 12 | 1. Scope the Organizational Profile
+@nist 12 | 2. Gather the information needed
 
 Scope: **the payment platform and everything that supports it.** Write your scope and assumptions in the notes panel.
 
 ## Step 3: create the Current and Target Profile
+@learn How to rate the Current state and set Targets.
+@why This is where your risk judgement shows.
+@nist 12 | 3. Create the Organizational Profile
 
 Open the **Profile Builder**, pick "ABC Technologies capstone" and rate at least these Subcategories using the facts above: GV.PO-02, GV.SC-04, GV.SC-05, ID.AM-04, PR.AA-03, PR.DS-11, PR.PS-04, DE.CM-01, ID.IM-04, RS.MA-01, RC.RP-03.
 
@@ -69,6 +79,9 @@ Open the **Profile Builder**, pick "ABC Technologies capstone" and rate at least
 => "Tested" is part of the outcome. Untested backups only partly achieve it.
 
 ## Step 4: gaps and action plan
+@learn How to turn gaps into a prioritized action plan.
+@why Leadership funds action plans, not gap lists.
+@nist 12 | 4. Analyze the gaps
 
 Look at the Gaps view. Sort by priority and gap size. Write a short action plan: for each top gap, an owner, an action and a date. This is your POA&M.
 
@@ -79,6 +92,10 @@ Look at the Gaps view. Sort by priority and gap size. Write a short action plan:
 => An internet-facing admin panel without MFA is a high-likelihood, high-impact path to the crown jewels.
 
 ## Step 5: present it
+@learn How to present the Profile to leadership.
+@why GRC work only matters if decision makers understand it.
+@nist 12 | 5. Implement the action plan
+@nist 15 | 5.1. Improving Risk Management Communication
 
 Export the Profile as CSV and write a one-page summary for the CEO in plain business language: top 3 risks, what you propose, what it costs, what risk remains. That is GRC work.
 

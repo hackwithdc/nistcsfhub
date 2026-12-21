@@ -31,6 +31,9 @@ GRC interview
 :::
 
 ## How to answer GRC questions
+@learn A four-step structure for answering any GRC question.
+@why Interviewers judge structure as much as knowledge.
+@nist 7 | Communicate: Provide a common language
 
 :::flow Answer any GRC question in four moves
 Define | One clear line, in plain words
@@ -51,6 +54,10 @@ Interviewers are not testing whether you memorized 106 IDs. They want to see tha
 :::
 
 ## Foundation questions
+@learn Model answers to the questions most often asked about the CSF.
+@why These come up in almost every GRC interview.
+@nist 6 | 1. Cybersecurity Framework (CSF) Overview
+@nist 8 | The CSF Core Functions
 
 **Q: What is the NIST CSF, in one minute?**
 It is a voluntary framework from NIST that describes cybersecurity **outcomes** an organization should achieve, organized into six Functions (Govern, Identify, Protect, Detect, Respond, Recover), 22 Categories and 106 Subcategories. It does not tell you which tools or controls to use; you choose those and map them through Informative References. It also gives you Organizational Profiles to compare current and target state, and Tiers to describe how rigorous your risk governance and management are.
@@ -74,6 +81,9 @@ Not exactly. Tiers describe the rigor of risk governance and management, from Pa
 => Executives care about direction, priorities and communication, which is exactly what CSF Section 1 says it offers: understand and assess, prioritize, communicate.
 
 ## Scenario questions
+@learn How to handle scenario questions such as budget pushback or audit findings.
+@why Scenarios test judgement, which is what employers are hiring for.
+@nist 16 | The GOVERN Function supports organizational risk communication with executives
 
 **Q: You join a company with no security programme. Where do you start with the CSF?**
 Start with GOVERN and IDENTIFY: understand the mission and obligations (GV.OC), agree risk appetite with leadership (GV.RM), name an accountable owner (GV.RR), and build asset and supplier inventories (ID.AM, GV.SC-04). Then do a quick Current Profile on a limited scope, pick a Target with leadership, and fix the highest-risk gaps first, which usually include MFA, patching, backups and an incident response plan.
@@ -94,6 +104,9 @@ Completion is an activity, not an outcome. I would look at simulation click and 
 => An unknown asset is an ID.AM failure. You need ownership (GV.RR-02), risk assessment (ID.RA) and a process fix, not a silent deletion that could break a business service.
 
 ## Rapid-fire recall
+@learn Quick facts to recall under pressure.
+@why Fast, accurate recall makes you sound confident.
+@nist 8 | The CSF Core Functions
 
 Test yourself: cover the right column.
 

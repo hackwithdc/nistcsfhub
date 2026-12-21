@@ -46,6 +46,10 @@ The GOVERN Function (GV): strategy (GV.RM), roles (GV.RR), policy (GV.PO), overs
 :::
 
 ## What is governance?
+@learn What governance means in plain words, and how cybersecurity governance differs from cybersecurity management.
+@why GOVERN is the biggest change in CSF 2.0. Every other Function depends on it.
+@nist 8 | GOVERN (GV) — The organization
+@nist 9 | Figure 2 shows the CSF Functions as a wheel
 
 :::key
 **[[governance]]** is the system through which an organization sets direction, assigns decision-making authority, exercises oversight and ensures accountability, so it can achieve its objectives.
@@ -58,6 +62,10 @@ ABC has ₹10 lakh to spend. Sales wants advertising, IT wants better infrastruc
 :::
 
 ## The four pillars
+@learn The four pillars (direction, authority, oversight, accountability) you can use to test any governance setup.
+@why These four map straight onto GOVERN's Categories, so you'll recognize them in Appendix A.
+@nist GV.RM-01
+@nist GV.OV-01
 
 | Pillar | Meaning | Key question |
 | --- | --- | --- |
@@ -76,6 +84,10 @@ Without governance you see the same symptoms everywhere: teams fight over budget
 => Oversight is the monitoring part of governance. In CSF 2.0 it has its own Category, GV.OV.
 
 ## Who is responsible for governance?
+@learn Who does what in governance: board, executives, managers and staff.
+@why Exam and interview questions often ask who is accountable. The CSF puts that accountability on leadership.
+@nist GV.RR-01
+@nist 16 | The GOVERN Function supports organizational risk communication with executives
 
 :::stack Who does what in security governance
 Board of directors | Sets risk appetite, oversees, holds executives accountable
@@ -103,6 +115,10 @@ The board does not run day-to-day security. It asks the right questions and make
 => Risk appetite is a strategic decision about how much risk the organization will take to reach its objectives. It belongs to the top of the organization (GV.RM-02).
 
 ## Governance vs management
+@learn Where governance stops and management starts.
+@why Tiers rate governance and management separately, so you need to tell them apart.
+@nist 29 | characterize the rigor of an organization
+@nist 13 | Tiers should complement
 
 :::venn Governance and management overlap at the policy line
 Governance | sets direction, approves risk, oversees
@@ -118,6 +134,10 @@ Management | plans, runs and reports on the work
 | Example: "Phishing is a top risk. Reduce successful phishing by half this year." | Example: "Run monthly phishing simulations and targeted training." |
 
 ## Activity vs objective vs outcome
+@learn Why the CSF describes outcomes (what should be true) instead of activities (what to do).
+@why This is the key to reading the whole CSF. Every Subcategory is an outcome, not a task.
+@nist 8 | These outcomes are not a checklist of actions to perform
+@nist 6 | It does not prescribe outcomes nor how they may be achieved
 
 This difference matters a lot in GRC, because auditors and boards care about outcomes, not effort.
 
@@ -138,6 +158,10 @@ The CSF is written as **outcomes**, not activities. "Personnel are provided with
 => Completion proves the activity happened. You need evidence of the outcome, such as simulation results and real incident trends, to know whether the objective was met.
 
 ## Decision-making, escalation and risk acceptance
+@learn How a risk decision gets escalated and formally accepted.
+@why Accepting risk is a governance act. The CSF asks for clear risk appetite and tolerance so people know when to escalate.
+@nist GV.RM-02
+@nist GV.RM-04
 
 :::flow How a risk decision travels up
 Spot | An engineer finds an unpatched server that can't be fixed this month

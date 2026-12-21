@@ -42,6 +42,9 @@ For every Subcategory ask: *What does "done" look like here? Who owns it? What e
 :::
 
 ## How to read the document
+@learn A reading route through the official document, section by section.
+@why Reading the source text makes you credible in interviews and audits. This lesson tells you where to start.
+@nist 7 | The remainder of this document is structured as follows
 
 :::flow A reading route through CSWP 29
 Section 1 | Why the CSF exists and who it's for (15 min)
@@ -66,6 +69,10 @@ For each section, write down in your notes: (1) one sentence summary in your own
 :::
 
 ## Front matter: who it is for and what changed
+@learn Who the CSF is written for and what the front matter tells you.
+@why The audience statement shows the CSF is for anyone managing cyber risk, not just security teams.
+@nist 2 | Individuals responsible for developing and leading cybersecurity programs are the primary audience
+@nist 2 | Before version 2.0
 
 - **Abstract**: the CSF "offers a taxonomy of high-level cybersecurity outcomes that can be used by any organization — regardless of its size, sector, or maturity". It "does not prescribe how outcomes should be achieved."
 - **Audience**: mainly people who build and lead cybersecurity programmes, but also executives, boards, lawyers, HR, auditors, risk managers and policy makers.
@@ -79,6 +86,10 @@ For each section, write down in your notes: (1) one sentence summary in your own
 => The old title reflected its critical-infrastructure origins. CSF 2.0 is explicitly for all organizations.
 
 ## What changed from CSF 1.1 to 2.0
+@learn The main differences between CSF 1.1 and 2.0.
+@why Many organizations still use 1.1 mappings. Knowing what changed is a common interview question.
+@nist 5 | CSF 2.0 contains new features that highlight the importance of governance and supply chains
+@nist 20 | Subcategories that were relocated
 
 :::mindmap CSF 1.1 → 2.0: the big changes
 CSF 2.0 changes
@@ -122,6 +133,10 @@ The numbering gaps in 2.0 (for example ID.AM-06 and PR.DS-03 to PR.DS-09 do not 
 => GOVERN is the headline change. Mentioning the wider audience and supply chain shows you understand why it changed.
 
 ## Section 1: Overview
+@learn What Section 1 says the CSF is, and the four things it helps you do.
+@why Section 1 is the best summary of the whole framework.
+@nist 6 | This document is version 2.0
+@nist 6 | Understand and Assess
 
 Key points:
 
@@ -132,6 +147,10 @@ Key points:
 - It should be used with other frameworks and standards, not instead of them.
 
 ## Section 2: The Core
+@learn How Section 2 introduces the Core and the Functions wheel.
+@why Section 2 explains why the Functions should run at the same time, not one after another.
+@nist 8 | 2. Introduction to the CSF Core
+@nist 10 | The Functions should be addressed concurrently
 
 - The Core is outcomes arranged Function → Category → Subcategory (Fig. 1).
 - "These outcomes are not a checklist of actions to perform."
@@ -147,6 +166,10 @@ Key points:
 => "GOVERN, IDENTIFY, and PROTECT outcomes help prevent and prepare for incidents, while GOVERN, DETECT, RESPOND, and RECOVER outcomes help discover and manage incidents." Notice GOVERN is in both.
 
 ## Section 3: Profiles and Tiers
+@learn What Section 3 says about Profiles and Tiers.
+@why This section is the practical part: it tells you how to use the CSF.
+@nist 11 | 3.1. CSF Profiles
+@nist 12 | 3.2. CSF Tiers
 
 **Profiles (3.1).** Five steps to create and use an Organizational Profile (Fig. 3):
 
@@ -161,6 +184,9 @@ Key points:
 You will practise both in the Profile Builder and Tier check tools.
 
 ## Section 4: Online resources
+@learn What Section 4 says about Informative References, Implementation Examples and Quick-Start Guides.
+@why These resources turn outcomes into actions.
+@nist 14 | Implementation Examples provide notional examples
 
 - **Informative References**: mappings to standards, guidelines, regulations. Some are narrower than a Subcategory (one SP 800-53 control), some broader.
 - **Implementation Examples**: "notional examples of concise, action-oriented steps". Verbs include share, document, develop, perform, monitor, analyze, assess and exercise. They are not a required baseline.
@@ -169,6 +195,10 @@ You will practise both in the Profile Builder and Tier check tools.
 These live online so they can be updated more often than the document itself.
 
 ## Section 5: Communication and integration
+@learn How Section 5 links the CSF to executives, ERM, privacy and supply chain risk.
+@why This is where cyber risk meets business risk, which is the core of GRC work.
+@nist 15 | 5.1. Improving Risk Management Communication
+@nist 16 | 5.2. Improving Integration with Other Risk Management Programs
 
 - Ways to handle risk: **mitigate, transfer, avoid, accept** negative risks; **realize, share, enhance, accept** positive risks.
 - **5.1** Fig. 5: information flows between **executives** (priorities, risk appetite), **managers** (Profiles, action plans) and **practitioners** (implementation, KPIs and KRIs).
@@ -181,6 +211,10 @@ These live online so they can be updated more often than the document itself.
 => Practitioners implement controls and measure results, and report KPIs and KRIs to managers and executives.
 
 ## Appendices
+@learn What each appendix contains and when to use it.
+@why Appendix A (the Core) is the part you will use every day.
+@nist 20 | Appendix A. CSF Core
+@nist 31 | Appendix C. Glossary
 
 - **Appendix A**: the CSF Core. Table 1 lists all 22 Categories. Explore it in the Core Explorer, and study one Function per sitting with the GOVERN to RECOVER modules.
 - **Appendix B**: a "notional illustration" of the Tiers, split into Cybersecurity Risk **Governance** and Cybersecurity Risk **Management**.

@@ -47,6 +47,10 @@ ID · description · owner · likelihood · impact · score · response · due d
 :::
 
 ## The risk management cycle
+@learn The steps of risk management (frame, identify, assess, respond, monitor) and why they repeat.
+@why The CSF's Functions and the Profile steps both follow this cycle. Once you know it, the CSF becomes easy to navigate.
+@nist 5 | managing those risks must be a continuous process
+@nist 17 | SP 80037
 
 :::cycle Risk management never stops
 Frame | Set objectives, constraints and risk appetite
@@ -71,6 +75,10 @@ This cycle mirrors NIST's own Risk Management Framework thinking (SP 800-37, SP 
 :::
 
 ## Risk appetite and risk tolerance
+@learn The difference between appetite (how much risk overall) and tolerance (acceptable variation).
+@why GV.RM-02 asks for both to be set and communicated. Interviewers love this question.
+@nist GV.RM-02
+@nist 15 | risk appetite and tolerance
 
 | Term | Meaning | ABC example |
 | --- | --- | --- |
@@ -86,6 +94,10 @@ CSF 2.0 asks for both to be written down: GV.RM-02 says "Risk appetite and risk 
 => It is a specific, measurable limit around one objective, which is what tolerance means.
 
 ## Assessing risk: likelihood × impact
+@learn How to score a risk using likelihood and impact on a 5×5 scale.
+@why ID.RA-04 and ID.RA-05 ask you to understand likelihood and impact and to prioritize responses using them.
+@nist ID.RA-04
+@nist ID.RA-05
 
 :::heatmap ABC Technologies' top risks on a 5×5 heat map
 x: Likelihood (1 rare → 5 almost certain)
@@ -114,6 +126,10 @@ Whatever method you choose, use it consistently. GV.RM-06: "A standardized metho
 :::
 
 ## Responding to risk
+@learn The four ways to respond to a risk: mitigate, transfer, avoid, accept.
+@why ID.RA-06 asks that responses are chosen, prioritized and tracked. Choosing the wrong response wastes money.
+@nist ID.RA-06
+@nist 9 | Actions to reduce cybersecurity risk might benefit an organization in other ways
 
 :::mindmap Choosing a risk response
 Risk above appetite?
@@ -145,6 +161,9 @@ For **positive** risks (opportunities), the CSF lists realizing, sharing, enhanc
 => ABC removes the activity that created the risk. Some responsibility also moves to the payment provider.
 
 ## Putting numbers on risk: SLE, ARO and ALE
+@learn How to put a money figure on a risk, and use it to justify spending.
+@why Executives think in money. NIST's ERM guidance (the IR 8286 series) is about expressing cyber risk in business terms.
+@nist 17 | IR 8286A, Identifying and Estimating Cybersecurity Risk
 
 :::flow From one incident to a yearly cost
 Asset value (AV) | Payment server worth ₹50,00,000 to the business
@@ -181,6 +200,9 @@ Real numbers are uncertain, so many teams use ranges (best case, likely, worst c
 :::
 
 ## Common misconceptions
+@learn The beginner mistakes about risk that interviewers and auditors spot quickly.
+@why Avoiding these keeps your answers precise, which is most of what GRC work is.
+@nist 8 | These outcomes are not a checklist of actions to perform
 
 | Misconception | Reality |
 | --- | --- |
@@ -191,6 +213,9 @@ Real numbers are uncertain, so many teams use ranges (best case, likely, worst c
 | Risk assessment is done once a year | Risk changes continuously; reassess when threats, systems or the business change |
 
 ## The risk register
+@learn What a risk register is, its columns, and how it is used.
+@why The CSF names the risk register as an action-plan format in Profile step 4.
+@nist 12 | 4. Analyze the gaps between the Current and Target Profiles
 
 A [[risk register]] is the living list of an organization's risks. Each row usually records:
 
@@ -213,5 +238,9 @@ CSF 2.0 names the risk register as one way to track the action plan that closes 
 => Without an owner, risks drift. Ownership is accountability in practice.
 
 ## Continuous, not one-off
+@learn Why risk management is never 'done'.
+@why CSF 2.0 builds improvement into the Core (ID.IM) and says Profiles should be repeated.
+@nist ID.IM-01
+@nist 12 | Given the importance of continual improvement
 
 Risks change as threats, technology and the business change. CSF 2.0's Preface puts it plainly: managing cybersecurity risk "must be a continuous process". That is why ID.IM (Improvement) and GV.OV (Oversight) exist.

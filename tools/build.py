@@ -285,6 +285,81 @@ def md_to_html(md, checks):
     return "".join(out)
 
 
+
+# ---------------------------------------------------------------- official NIST text
+NIST = json.loads((CONTENT / "nist-text.json").read_text(encoding="utf-8"))
+DOC_KEYS = [("Preface", "Preface"), ("1.", "1"), ("2.", "2"), ("3.", "3"), ("4.", "4"), ("5.", "5"),
+            ("Appendix A", "A"), ("Appendix B", "B"), ("Appendix C", "C")]
+HEAD_RE = re.compile(r"^(Preface|Abstract|[1-5]\.(\d\.)? [A-Z][^.]{3,80}|Appendix [A-C]\. [A-Za-z ]+|(GOVERN|IDENTIFY|PROTECT|DETECT|RESPOND|RECOVER) \([A-Z]{2}\))")
+SECTIONS = {}  # (page, para) -> (section path, strip key)
+_path = ["Front matter"]
+for _pg in NIST:
+    for _i, _para in enumerate(_pg["paras"]):
+        _h = HEAD_RE.match(_para)
+        if _h and len(_para) < 120 or (_h and _h.group(3)):
+            title = _h.group(0) if _h.group(3) else _para
+            if re.match(r"^[1-5]\.\d\.", title):
+                _path = [_path[0], title]
+            elif _h.group(3):
+                _path = [_path[0], title]
+            else:
+                _path = [title]
+        key = next((k for pre, k in DOC_KEYS if _path[0].startswith(pre)), "Preface")
+        SECTIONS[(_pg["page"], _i)] = (" › ".join(_path), key)
+
+
+def norm(t):
+    return t.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+
+
+def nist_ref(ref, core_text):
+    ref = ref.strip()
+    if "|" in ref:
+        page, _, phrase = ref.partition("|")
+        page, phrase = int(page.strip()), phrase.strip()
+        pg = next((x for x in NIST if x["page"] == page), None)
+        for i, para in enumerate(pg["paras"] if pg else []):
+            if norm(phrase) in norm(para):
+                sec, key = SECTIONS[(page, i)]
+                return {"page": page, "para": i, "text": para, "hl": phrase, "sec": sec, "key": key}
+        problems.append(f"NIST phrase not found on page {page}: {phrase}")
+        return None
+    if ref in core_text:
+        for pg in NIST:
+            for i, para in enumerate(pg["paras"]):
+                if pg["page"] >= 20 and ((ref + ":") if "-" in ref else f"({ref}):") in para:
+                    sec, key = SECTIONS[(pg["page"], i)]
+                    return {"page": pg["page"], "para": i, "text": f"{ref}: {core_text[ref]}", "hl": "", "sec": sec, "key": key, "core": ref}
+    problems.append(f"NIST reference not found: {ref}")
+    return None
+
+
+CORE_TEXT = {}
+for _f in json.loads((CONTENT / "csf-core.json").read_text(encoding="utf-8")):
+    for _c in _f["categories"]:
+        CORE_TEXT[_c["id"]] = f"{_c['name']}: {_c['desc']}"
+        for _s in _c["subcategories"]:
+            CORE_TEXT[_s["id"]] = _s["text"]
+
+
+def lesson_meta(body):
+    meta = {"learn": "", "why": "", "nist": []}
+    lines = body.split("\n")
+    k = 0
+    while k < len(lines) and (not lines[k].strip() or lines[k].startswith("@")):
+        l = lines[k].strip()
+        if l.startswith("@learn "):
+            meta["learn"] = inline(l[7:])
+        elif l.startswith("@why "):
+            meta["why"] = inline(l[5:])
+        elif l.startswith("@nist "):
+            r = nist_ref(l[6:], CORE_TEXT)
+            if r:
+                meta["nist"].append(r)
+        k += 1
+    return meta, "\n".join(lines[k:])
+
+
 def parse_module(path):
     text = path.read_text(encoding="utf-8")
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
@@ -307,7 +382,10 @@ def parse_module(path):
     for chunk in chunks[1:]:
         title, _, body = chunk.partition("\n")
         checks = []
-        lessons.append({"title": title.strip(), "html": md_to_html(body, checks), "checks": checks})
+        lm, body = lesson_meta(body)
+        if not lm["learn"]:
+            problems.append(f"{path.name}: lesson '{title.strip()}' has no @learn line")
+        lessons.append({"title": title.strip(), "html": md_to_html(body, checks), "checks": checks, **lm})
     return {
         "id": meta["id"], "title": meta["title"], "level": meta["level"],
         "minutes": int(meta.get("minutes", 20)), "summary": meta.get("summary", ""),
@@ -356,7 +434,11 @@ def core_lessons(fn, core, notes, guide, rng):
             "why": f"{right['id']}: {right['text']}.",
         }
         body += '<div class="check" data-i="0"></div>'
-        lessons.append({"title": f"{cat['id']} · {cat['name']}", "html": body, "checks": [check], "cat": cat["id"]})
+        plain0 = re.split(r"(?<=[.!?])\s", n["plain"])[0] if n["plain"] else ""
+        lessons.append({"title": f"{cat['id']} · {cat['name']}", "html": body, "checks": [check], "cat": cat["id"],
+                        "learn": inline(f"What {cat['name']} ({cat['id']}) asks an organization to achieve, all {len(cat['subcategories'])} outcomes one by one, and what an auditor would check for each."),
+                        "why": inline(f"It is one of the {len(fn['categories'])} Categories of {fn['name'].upper()}. {plain0}"),
+                        "nist": [r for r in [nist_ref(cat["id"], CORE_TEXT)] + [nist_ref(x["id"], CORE_TEXT) for x in cat["subcategories"][:2]] if r]})
     return lessons
 
 
@@ -365,6 +447,12 @@ def main():
     core = load("csf-core.json")
     notes = load("core-notes.json")
     glossary = load("glossary.json")
+    plus = load("glossary-plus.json")
+    for g in glossary:
+        if g["term"] in plus:
+            g.update({k: plus[g["term"]][k] for k in ("plain", "example", "why", "confuse")})
+        else:
+            problems.append(f"glossary-plus.json has no study notes for '{g['term']}'")
     guide = {}
     for gp in sorted((CONTENT / "subcategory-guide").glob("*.json")):
         guide.update(json.loads(gp.read_text(encoding="utf-8")))
@@ -407,11 +495,25 @@ def main():
                 if term.lower() not in names:
                     problems.append(f"module {mod['id']}: [[{term}]] is not in glossary.json")
 
+    pod = load("podcast.json")
+    for ep in pod["episodes"]:
+        ep["notes_html"] = md_to_html(ep.get("notes", ""), []) if ep.get("notes") else ""
+        ep["transcript_html"] = md_to_html(ep.get("transcript", ""), []) if ep.get("transcript") else ""
+        ep["nist"] = [r for r in (nist_ref(x, CORE_TEXT) for x in ep.get("nist", [])) if r]
+        for ref in ep.get("lessons", []):
+            mid, _, li = ref.partition("/")
+            m = next((x for x in modules if x["id"] == mid), None)
+            if not m or not li.isdigit() or int(li) >= len(m["lessons"]):
+                problems.append(f"podcast {ep['id']}: lesson {ref} does not exist")
+        if ep["series"] not in {x["id"] for x in pod["series"]}:
+            problems.append(f"podcast {ep['id']}: unknown series {ep['series']}")
     data = {
         "core": core,
         "guide": guide,
         "modules": modules,
         "glossary": glossary,
+        "nist": NIST,
+        "podcast": pod,
         "tiers": load("tiers.json")["tiers"],
         "resources": load("resources.json"),
         "news": load("news.json"),
