@@ -45,6 +45,9 @@ If it isn't written down, it didn't happen. Good evidence is **dated, specific, 
 :::
 
 ## What GRC means
+@learn What governance, risk and compliance mean together, and how the CSF fits.
+@why GRC roles use the CSF as a common language between executives, managers and practitioners.
+@nist 7 | Communicate: Provide a common language
 
 :::venn GRC: three disciplines, one system
 Governance | direction and accountability
@@ -64,6 +67,10 @@ Compliance | meeting rules and proving it
 :::
 
 ## Compliance is not the same as security
+@learn Why passing an audit is not the same as being secure.
+@why The CSF is voluntary and risk-based, which is a different mindset from checklist compliance.
+@nist GV.OC-03
+@nist 7 | The CSF should be used in conjunction with other resources
 
 Compliance shows you meet a defined requirement. Security is about actually managing risk. You can be compliant and still be breached, and you can be secure in ways no regulation asks for. Good GRC uses compliance as a floor, and risk to decide what more is needed.
 
@@ -74,6 +81,9 @@ Compliance shows you meet a defined requirement. Security is about actually mana
 => Audits check specific requirements at a point in time. Risk changes continuously.
 
 ## Frameworks, standards, regulations, policies
+@learn The difference between laws, standards, frameworks and internal policies.
+@why CSF Informative References map the CSF to standards such as ISO/IEC 27001 and SP 800-53. You need this vocabulary to use them.
+@nist 14 | Informative References are mappings
 
 :::stack From outside rules to daily steps
 Laws and regulations | Must follow: DPDP Act, RBI, CERT-In directions
@@ -103,6 +113,10 @@ The NIST CSF is **voluntary guidance** that describes outcomes. It "does not pre
 => The CSF is outcome-based and voluntary, and is designed for organizations of any size, sector or country.
 
 ## The three lines model
+@learn How the first, second and third lines split risk ownership, oversight and assurance.
+@why It shows who in an organization would own, monitor and audit each CSF outcome.
+@nist GV.RR-02
+@nist GV.OV-01
 
 :::stack The three lines model
 Governing body (board) | Accountable to stakeholders; oversees everything below
@@ -120,6 +134,9 @@ Many organizations organize GRC roles in three lines:
 | Third line | Internal audit | Independent assurance to the board |
 
 ## Evidence: the language of GRC
+@learn What counts as good evidence and why GRC runs on it.
+@why For every CSF outcome you will be asked to prove it. Evidence is how.
+@nist 12 | 3. Create the Organizational Profile
 
 GRC runs on evidence. A policy, a configuration screenshot, a training record, a log, a risk register entry, a test report. When you study a CSF Subcategory, always ask: **"What evidence would show this outcome is achieved?"** That habit is what turns reading the CSF into doing GRC.
 
@@ -134,5 +151,8 @@ Outcome GV.PO-01: "Policy for managing cybersecurity risks is established based 
 => The deck proves content exists; completion and behaviour data show the outcome.
 
 ## Where you go from here
+@learn How the foundations connect to the CSF modules ahead.
+@why You now have the vocabulary the CSF assumes. From here on we read NIST's own text.
+@nist 6 | 1. Cybersecurity Framework (CSF) Overview
 
 You now have the foundations: organizations, governance, risk, risk management, cybersecurity and GRC. Next you learn the CSF's own vocabulary, then read the document itself, then go deep into each Function.

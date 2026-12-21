@@ -35,6 +35,11 @@ A Profile is the Core tailored to **you**: the Current Profile is today, the Tar
 :::
 
 ## Current, Target and Community Profiles
+@learn The three kinds of Profile and how they relate.
+@why A Profile is the CSF's main working tool. GRC analysts spend a lot of time building them.
+@nist 11 | 1. A Current Profile specifies
+@nist 11 | 2. A Target Profile specifies
+@nist 31 | CSF Community Profile
 
 :::flow From today to the target
 Community Profile (optional) | Sector baseline, e.g. for manufacturing or a ransomware threat
@@ -61,6 +66,10 @@ Every Organizational Profile includes one or both of Current and Target.
 => It is a shared baseline for a sector. A member hospital can use it as the basis for its own Target Profile.
 
 ## The five steps
+@learn NIST's five steps for creating and using a Profile.
+@why Following NIST's own steps makes your work defensible in audits and interviews.
+@nist 12 | 1. Scope the Organizational Profile
+@nist 12 | 4. Analyze the gaps
 
 :::cycle Creating and using a Profile
 Scope | What the Profile covers
@@ -87,6 +96,9 @@ A Profile is a communication tool too. A Current Profile can show partners and c
 => Step 4 compares Current and Target and turns the differences into a prioritized plan.
 
 ## Practise: build a Profile
+@learn How to use the Profile builder to practise.
+@why Doing it once by hand makes the concept stick.
+@nist 12 | 3. Create the Organizational Profile
 
 Open the **Profile Builder** (top menu). For each Subcategory you can record:
 

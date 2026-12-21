@@ -1,0 +1,483 @@
+{
+ "_about": "Study notes that deepen each glossary entry. plain = the idea in everyday words; example = ABC Technologies or real-world example; why = why a GRC person cares; confuse = a term people mix it up with, and the difference. All nistcsfhub writing, not NIST text.",
+ "CSF Category": {
+  "plain": "A folder of related outcomes inside a Function. GOVERN has 6 Categories, the whole Core has 22.",
+  "example": "PR.AA (Identity Management, Authentication, and Access Control) groups six outcomes about who can access what.",
+  "why": "Audits, Profiles and reports are often summarized at Category level because 106 rows are too many for executives.",
+  "confuse": "Subcategory: the specific outcome inside a Category, such as PR.AA-05."
+ },
+ "CSF Community Profile": {
+  "plain": "A ready-made Target Profile written for a whole sector or for one shared threat, which organizations can adopt or adapt.",
+  "example": "A manufacturing Community Profile might mark OT network segmentation as high priority for every factory.",
+  "why": "It saves effort and shows what peers and regulators consider reasonable.",
+  "confuse": "Organizational Profile: written for one specific organization."
+ },
+ "CSF Core": {
+  "plain": "The list of all 106 outcomes, grouped into 6 Functions and 22 Categories. It is the 'what good looks like' catalogue.",
+  "example": "Appendix A of the CSF document is the Core.",
+  "why": "Every Profile, gap analysis and mapping is built from the Core.",
+  "confuse": "A control catalogue like SP 800-53, which lists specific controls (how). The Core lists outcomes (what)."
+ },
+ "CSF Current Profile": {
+  "plain": "An honest snapshot of which outcomes you achieve today, and how well.",
+  "example": "ABC rates PR.AA-03 (authentication) as 'partially achieved: MFA on email, not on the admin portal'.",
+  "why": "You can't plan improvements without knowing your starting point.",
+  "confuse": "Target Profile: where you want to be, not where you are."
+ },
+ "CSF Function": {
+  "plain": "The top level of the Core. Six verbs that describe what a security programme does: GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, RECOVER.",
+  "example": "Monitoring login logs for strange behaviour sits under DETECT.",
+  "why": "Functions are how executives and boards understand the programme at a glance.",
+  "confuse": "Phases: Functions are not steps done one after another. NIST says they run concurrently."
+ },
+ "CSF Implementation Example": {
+  "plain": "A short, practical illustration of one way to achieve an outcome. An idea, not a requirement.",
+  "example": "For PR.AA-03 an example might be 'Require multifactor authentication for remote access'.",
+  "why": "It turns abstract outcomes into actions you can plan and budget.",
+  "confuse": "Informative Reference: a mapping to another standard, not an action."
+ },
+ "CSF Informative Reference": {
+  "plain": "A link from a CSF outcome to the matching part of another standard or framework.",
+  "example": "PR.AA-05 maps to access control requirements in ISO/IEC 27001 and SP 800-53.",
+  "why": "It lets an organization that already follows ISO 27001 reuse that work for the CSF.",
+  "confuse": "Implementation Example: a suggested action, not a mapping."
+ },
+ "CSF Organizational Profile": {
+  "plain": "Your organization's own version of the Core: which outcomes matter, how well you do them now, and where you want to be.",
+  "example": "ABC's Profile for its payments platform, with Current and Target ratings for each outcome.",
+  "why": "It is the main way the CSF is put to work and communicated.",
+  "confuse": "Community Profile: shared by many organizations, not tailored to one."
+ },
+ "CSF Quick Start Guide": {
+  "plain": "A short NIST guide on one topic, for one audience, such as small businesses or creating a Profile.",
+  "example": "The Small Business Quick-Start Guide explains the CSF in a few pages.",
+  "why": "They are the fastest way into a topic and are written for non-specialists.",
+  "confuse": "The CSF document itself (CSWP 29), which is the framework."
+ },
+ "CSF Subcategory": {
+  "plain": "One specific outcome, such as 'Data-at-rest is protected'. The Core has 106 of them.",
+  "example": "PR.DS-01 covers the confidentiality, integrity and availability of data at rest.",
+  "why": "Subcategories are the rows you rate in a Profile and test in an assessment.",
+  "confuse": "A control: a Subcategory says what should be true, a control is how you make it true."
+ },
+ "CSF Target Profile": {
+  "plain": "The outcomes you choose to achieve, with priorities, based on your risks, appetite and resources.",
+  "example": "ABC sets 'MFA everywhere for admins within 6 months' as a high-priority target for PR.AA-03.",
+  "why": "The gap between Current and Target becomes your action plan and budget request.",
+  "confuse": "'Everything at maximum': a good Target reflects risk appetite, not perfection."
+ },
+ "CSF Tier": {
+  "plain": "A label (1 Partial to 4 Adaptive) for how rigorous and organized your cyber risk governance and management are.",
+  "example": "ABC has approved policies but no organization-wide approach yet, which points to Tier 2.",
+  "why": "It sets a realistic tone for Targets and helps explain progress to leadership.",
+  "confuse": "A maturity score to maximize. NIST says to pick the Tier that fits your goals and risk."
+ },
+ "GOVERN": {
+  "plain": "Setting direction: strategy, risk appetite, roles, policy, oversight and supplier risk.",
+  "example": "The board approving a cyber risk appetite statement is a GOVERN outcome.",
+  "why": "New in 2.0 and at the centre: it informs how every other Function is done.",
+  "confuse": "Management activities like patching, which belong in PROTECT."
+ },
+ "IDENTIFY": {
+  "plain": "Understanding what you have and what could go wrong: assets, risks and improvements.",
+  "example": "Keeping an up-to-date inventory of all servers and SaaS apps (ID.AM).",
+  "why": "You can't protect or monitor what you don't know exists.",
+  "confuse": "DETECT: IDENTIFY understands risk in advance, DETECT finds attacks as they happen."
+ },
+ "PROTECT": {
+  "plain": "The safeguards: access control, training, data security, platform security and resilient infrastructure.",
+  "example": "Encrypting laptops and enforcing MFA.",
+  "why": "Most technical controls and most audit evidence live here.",
+  "confuse": "RESPOND: PROTECT prevents or limits harm beforehand, RESPOND acts after an incident is found."
+ },
+ "DETECT": {
+  "plain": "Finding and analysing possible attacks and compromises.",
+  "example": "A SOC analyst investigating an alert about logins from two countries in one hour.",
+  "why": "The faster you detect, the less damage an attacker can do.",
+  "confuse": "Monitoring for performance. DETECT is about security-relevant anomalies."
+ },
+ "RESPOND": {
+  "plain": "Acting on a detected incident: managing it, analysing it, communicating and containing it.",
+  "example": "Isolating an infected laptop and notifying CERT-In within the required time.",
+  "why": "Good response limits damage, cost and legal exposure.",
+  "confuse": "RECOVER: RESPOND stops the incident, RECOVER restores normal operations."
+ },
+ "RECOVER": {
+  "plain": "Restoring systems and operations after an incident, and communicating about it.",
+  "example": "Restoring the payments database from a verified backup, then confirming it works.",
+  "why": "Recovery speed decides how much the business actually loses.",
+  "confuse": "Backup: a backup is a tool. RECOVER is the whole planned process of using it."
+ },
+ "Organization": {
+  "plain": "People and resources organized to reach shared goals.",
+  "example": "ABC Technologies: a payments company with staff, systems, customers and investors.",
+  "why": "Security exists to protect the organization's objectives, so you need to understand them first.",
+  "confuse": "System: a system is one part an organization uses."
+ },
+ "Objective": {
+  "plain": "A specific result the organization is trying to achieve.",
+  "example": "'99.9% payment uptime this year.'",
+  "why": "Risk is defined by its effect on objectives.",
+  "confuse": "Activity: what you do to reach the objective."
+ },
+ "Stakeholder": {
+  "plain": "Anyone who cares about, or is affected by, what the organization does.",
+  "example": "Customers, the RBI, investors, employees and cloud suppliers are all stakeholders of ABC.",
+  "why": "Their expectations define what 'secure enough' means (GV.OC-02).",
+  "confuse": "Shareholder: shareholders are one kind of stakeholder."
+ },
+ "Authority": {
+  "plain": "The right to make a particular decision.",
+  "example": "Only the CISO may accept a high cyber risk.",
+  "why": "Risk decisions made without authority don't count and can't be defended.",
+  "confuse": "Responsibility: doing the work does not mean you may decide."
+ },
+ "Responsibility": {
+  "plain": "Being the person who does the task.",
+  "example": "The IT team is responsible for applying patches.",
+  "why": "Clear responsibility means work actually gets done.",
+  "confuse": "Accountability: answering for the result."
+ },
+ "Accountability": {
+  "plain": "Being the one person who answers for the result, whoever did the work.",
+  "example": "The Head of IT is accountable for patch compliance even if engineers apply the patches.",
+  "why": "Without one accountable owner, failures become everyone's and no one's fault.",
+  "confuse": "Responsibility: several people can be responsible, only one should be accountable."
+ },
+ "Delegation": {
+  "plain": "Handing a task or decision to someone else, within limits.",
+  "example": "The CISO delegates approval of low risks to security managers.",
+  "why": "It keeps decisions fast while keeping control.",
+  "confuse": "Abdication: you can delegate the work, not the accountability."
+ },
+ "Escalation": {
+  "plain": "Moving an issue up to someone with more authority.",
+  "example": "A risk scored 'high' goes from the manager to the CISO.",
+  "why": "It makes sure big risks reach people who can act on them.",
+  "confuse": "Complaint: escalation follows defined rules and thresholds."
+ },
+ "Policy": {
+  "plain": "A management-approved rule saying what must happen.",
+  "example": "'All remote access must use MFA.'",
+  "why": "Policies give controls their authority and auditors their yardstick.",
+  "confuse": "Procedure: the step-by-step how."
+ },
+ "Control": {
+  "plain": "Something that makes a requirement happen or reduces a risk.",
+  "example": "An automated rule that blocks logins without MFA.",
+  "why": "Controls are what you test, report on and fund.",
+  "confuse": "Outcome: the CSF describes outcomes, controls are how you achieve them."
+ },
+ "Segregation of duties": {
+  "plain": "Splitting a sensitive task so one person can't do it all alone.",
+  "example": "One person creates a supplier payment, another approves it.",
+  "why": "It stops fraud and mistakes going unnoticed.",
+  "confuse": "Least privilege: limiting access, not splitting tasks."
+ },
+ "Audit": {
+  "plain": "An independent check of whether things work as claimed, based on evidence.",
+  "example": "Internal audit testing whether quarterly access reviews really happened.",
+  "why": "Audits give leadership and regulators confidence.",
+  "confuse": "Assessment: a broader evaluation, often not independent."
+ },
+ "Compensating control": {
+  "plain": "A substitute control used when the normal one isn't possible.",
+  "example": "An old system can't use MFA, so it is isolated and monitored closely instead.",
+  "why": "Real environments always have exceptions. This is how you handle them responsibly.",
+  "confuse": "Risk acceptance: compensating controls still reduce risk."
+ },
+ "Governance": {
+  "plain": "How an organization sets direction, decides who decides, watches results and holds people to account.",
+  "example": "A board risk committee reviewing cyber metrics every quarter.",
+  "why": "It is the GOVERN Function, the centre of CSF 2.0.",
+  "confuse": "Management: running the day-to-day work within the direction governance sets."
+ },
+ "Oversight": {
+  "plain": "Checking that decisions are being carried out and are working, and stepping in if not.",
+  "example": "The board reviewing whether the security strategy reduced incidents (GV.OV).",
+  "why": "Strategies drift without it.",
+  "confuse": "Doing the work: oversight watches, it doesn't operate."
+ },
+ "CISO": {
+  "plain": "Chief Information Security Officer: the executive who leads the security programme.",
+  "example": "ABC's CISO reports cyber risk to the board every quarter.",
+  "why": "Who the CISO reports to shapes how independent and heard security is.",
+  "confuse": "CIO: runs IT. The CISO protects it."
+ },
+ "Risk acceptance": {
+  "plain": "A written decision by someone with authority to live with a risk.",
+  "example": "The CISO accepts an unpatched legacy server for 3 months, with an expiry date.",
+  "why": "Accepted risks must be visible, owned and reviewed, not forgotten.",
+  "confuse": "Ignoring a risk: acceptance is a recorded, informed decision."
+ },
+ "Risk": {
+  "plain": "The chance that something uncertain affects your objectives, and how much it would matter.",
+  "example": "Ransomware could stop ABC's payment service for days.",
+  "why": "The CSF exists to manage cybersecurity risk.",
+  "confuse": "Threat: a threat is one part of a risk."
+ },
+ "Asset": {
+  "plain": "Anything valuable to the organization.",
+  "example": "Customer data, payment servers, staff laptops, the brand.",
+  "why": "Risk assessment starts with knowing your assets (ID.AM).",
+  "confuse": "Only hardware: data, people and reputation are assets too."
+ },
+ "Threat": {
+  "plain": "Something or someone that could cause harm.",
+  "example": "A ransomware gang, a careless employee, a flood.",
+  "why": "Threats drive likelihood, so you need threat intelligence (ID.RA-02, ID.RA-03).",
+  "confuse": "Vulnerability: the weakness a threat uses."
+ },
+ "Vulnerability": {
+  "plain": "A weakness that could be exploited.",
+  "example": "An unpatched VPN server or a reused password.",
+  "why": "Finding and fixing vulnerabilities is one of the most direct ways to cut risk.",
+  "confuse": "Threat: the vulnerability is the open door, the threat is who walks through it."
+ },
+ "Likelihood": {
+  "plain": "How probable it is that the bad thing happens.",
+  "example": "Phishing against ABC staff is almost certain (5 out of 5).",
+  "why": "Half of every risk score.",
+  "confuse": "Impact: likelihood is how often, impact is how bad."
+ },
+ "Impact": {
+  "plain": "How much harm results if it happens.",
+  "example": "A 3-day payments outage would cost ABC lakhs of rupees and customer trust.",
+  "why": "The other half of every risk score, and the part executives understand best.",
+  "confuse": "Likelihood."
+ },
+ "Inherent risk": {
+  "plain": "The risk before you count any controls.",
+  "example": "An internet-facing database with no protection at all: very high.",
+  "why": "Shows how much your controls are doing for you.",
+  "confuse": "Residual risk: after controls."
+ },
+ "Residual risk": {
+  "plain": "The risk that's left after your controls.",
+  "example": "With MFA, patching and backups, ransomware risk drops from very high to medium.",
+  "why": "This is the risk you compare with your appetite and accept or reduce further.",
+  "confuse": "Inherent risk: before controls."
+ },
+ "Incident": {
+  "plain": "Something that actually or potentially harms the confidentiality, integrity or availability of systems or data, or breaks security policy.",
+  "example": "Attackers encrypting ABC's file servers.",
+  "why": "Declaring an incident starts RESPOND (DE.AE-08).",
+  "confuse": "Event: anything observable. Most events are harmless."
+ },
+ "Risk management": {
+  "plain": "The ongoing cycle of finding, judging, treating and watching risks.",
+  "example": "ABC's quarterly cycle of updating its risk register.",
+  "why": "The CSF is a tool for doing it well.",
+  "confuse": "Risk assessment: just one step of risk management."
+ },
+ "Risk appetite": {
+  "plain": "How much risk the organization is willing to take, in broad terms, to reach its goals.",
+  "example": "'Low appetite for customer data exposure, moderate appetite for launching new products.'",
+  "why": "Every 'is this acceptable?' decision refers back to it (GV.RM-02).",
+  "confuse": "Risk tolerance: the specific, measurable limits."
+ },
+ "Risk tolerance": {
+  "plain": "The specific, measurable limit of acceptable variation for one objective.",
+  "example": "'No more than 4 hours of payment downtime a year.'",
+  "why": "Turns appetite into numbers you can monitor and alert on.",
+  "confuse": "Risk appetite: the broad statement."
+ },
+ "Risk matrix": {
+  "plain": "A grid that combines likelihood and impact into one rating.",
+  "example": "A 5×5 heat map where ransomware sits at 4×5 = 20, critical.",
+  "why": "The most common way to compare and prioritize risks quickly.",
+  "confuse": "Risk register: the list of risks. The matrix is how you score them."
+ },
+ "Risk register": {
+  "plain": "The living list of risks, with scores, owners, responses and dates.",
+  "example": "Row R-07: ransomware, owner CISO, score 20, response: mitigate, due March.",
+  "why": "It's the main working document of risk management and a common action-plan format.",
+  "confuse": "Issue log: issues have already happened, risks might."
+ },
+ "Enterprise risk management": {
+  "plain": "Managing all kinds of risk (financial, legal, operational, cyber) in one joined-up way.",
+  "example": "ABC's board sees cyber risk next to currency and regulatory risk.",
+  "why": "CSF 2.0 Section 5 asks you to integrate cyber risk into ERM.",
+  "confuse": "Cyber risk management: one part of ERM."
+ },
+ "Confidentiality": {
+  "plain": "Only the right people can see the information.",
+  "example": "Encrypting customer card data.",
+  "why": "Breaches of confidentiality are what most data protection laws punish.",
+  "confuse": "Privacy: about how personal data is used, not just who sees it."
+ },
+ "Integrity": {
+  "plain": "Information is correct and hasn't been changed without permission.",
+  "example": "A payment amount can't be altered between the app and the bank.",
+  "why": "Fraud and tampering attack integrity.",
+  "confuse": "Accuracy of input: integrity is about unauthorized change."
+ },
+ "Availability": {
+  "plain": "Systems and data work when people need them.",
+  "example": "The payments API stays up during festival sales.",
+  "why": "Ransomware and outages attack availability, often the most visible harm.",
+  "confuse": "Performance: slow is not the same as unavailable."
+ },
+ "CIA triad": {
+  "plain": "Confidentiality, integrity and availability: the three goals of security.",
+  "example": "Encryption (C), hashing (I), backups (A).",
+  "why": "A quick way to classify any risk or control.",
+  "confuse": "Parkerian hexad: an extended model that adds possession, authenticity and utility. Interviews mostly expect the triad."
+ },
+ "Authentication": {
+  "plain": "Proving you are who you claim to be.",
+  "example": "A password plus a phone prompt.",
+  "why": "Stolen credentials are one of the most common ways in (PR.AA-03).",
+  "confuse": "Authorization: what you're allowed to do after you've proved who you are."
+ },
+ "MFA": {
+  "plain": "Logging in with two or more different kinds of proof: something you know, have or are.",
+  "example": "Password + authenticator app code.",
+  "why": "It blocks most attacks that use stolen passwords. Colonial Pipeline lacked it on one account.",
+  "confuse": "Two passwords: both are 'something you know', so that's not MFA."
+ },
+ "Least privilege": {
+  "plain": "Give people and systems only the access they need, for only as long as they need it.",
+  "example": "Support staff can read tickets but not approve refunds.",
+  "why": "Limits the damage from a compromised account (PR.AA-05).",
+  "confuse": "Segregation of duties: splitting tasks, not limiting access."
+ },
+ "Phishing": {
+  "plain": "Fake messages that trick people into clicking, sharing passwords or paying.",
+  "example": "An 'urgent invoice' email with a malicious link.",
+  "why": "The most common first step in attacks, hence awareness training (PR.AT).",
+  "confuse": "Spam: unwanted but not necessarily malicious."
+ },
+ "Ransomware": {
+  "plain": "Malware that locks or steals data and demands payment.",
+  "example": "NotPetya-style attacks that wipe systems across a company.",
+  "why": "One of the highest-impact threats for most organizations.",
+  "confuse": "A data breach: ransomware may or may not involve data theft."
+ },
+ "Indicator of compromise": {
+  "plain": "A clue that a system may have been breached.",
+  "example": "A known-malicious IP address in firewall logs.",
+  "why": "DETECT relies on spotting these quickly.",
+  "confuse": "Vulnerability: a weakness, not evidence of an attack."
+ },
+ "GRC": {
+  "plain": "Governance, risk and compliance run as one joined-up system.",
+  "example": "One platform where policies, risks, controls and audit findings are linked.",
+  "why": "It's the job family this site prepares you for.",
+  "confuse": "Compliance only: GRC is wider and risk-driven."
+ },
+ "Compliance": {
+  "plain": "Meeting the rules you must or have agreed to follow, and proving it.",
+  "example": "Showing RBI that ABC meets its cybersecurity directions.",
+  "why": "Non-compliance brings fines and lost licences.",
+  "confuse": "Security: you can be compliant and still be breached."
+ },
+ "Framework": {
+  "plain": "Flexible, structured guidance for organizing work, which you adapt rather than follow word for word.",
+  "example": "NIST CSF 2.0, COBIT.",
+  "why": "Gives a common structure and language.",
+  "confuse": "Standard: usually stricter requirements you can be certified against, like ISO 27001."
+ },
+ "POA&M": {
+  "plain": "Plan of Action and Milestones: a list of fixes with owners, dates and steps.",
+  "example": "'Enable MFA for admin portal: owner IT lead, due 30 June, status in progress.'",
+  "why": "NIST names it as an action-plan format for closing Profile gaps.",
+  "confuse": "Risk register: lists risks. A POA&M lists fixes."
+ },
+ "Gap analysis": {
+  "plain": "Comparing where you are (Current Profile) with where you want to be (Target Profile).",
+  "example": "PR.AA-03 is 'partial' now and 'full' in the Target, so that's a gap.",
+  "why": "It turns a Profile into a prioritized plan.",
+  "confuse": "Audit: an audit tests compliance, a gap analysis plans improvement."
+ },
+ "C-SCRM": {
+  "plain": "Cybersecurity supply chain risk management: managing the risk that comes from suppliers, products and services you rely on.",
+  "example": "Checking a cloud provider's security before signing, and requiring breach notification in the contract.",
+  "why": "SolarWinds, Target and CrowdStrike all show supplier risk. GV.SC has 10 outcomes on it.",
+  "confuse": "Procurement: buying things. C-SCRM manages the risk of what you buy."
+ },
+ "KPI and KRI": {
+  "plain": "KPIs show how well you're doing. KRIs warn that risk is rising.",
+  "example": "KPI: 95% of laptops patched in 14 days. KRI: critical vulnerabilities older than 30 days.",
+  "why": "Oversight (GV.OV) runs on metrics like these.",
+  "confuse": "Each other: performance measures versus early warnings."
+ },
+ "Business impact analysis": {
+  "plain": "Working out which processes matter most and how long the business can survive without each one.",
+  "example": "ABC's BIA says payments can be down at most 4 hours, HR payroll 3 days.",
+  "why": "It sets recovery priorities, RTOs and RPOs, and feeds Profiles.",
+  "confuse": "Risk assessment: BIA looks at the effect of disruption, not at threats."
+ },
+ "RTO": {
+  "plain": "Recovery time objective: the maximum time a system may be down before the harm is unacceptable.",
+  "example": "RTO for payments = 4 hours.",
+  "why": "Drives how much you invest in redundancy and recovery (RC.RP).",
+  "confuse": "RPO: about lost data, not downtime."
+ },
+ "RPO": {
+  "plain": "Recovery point objective: the maximum amount of data, measured in time, you can afford to lose.",
+  "example": "RPO of 15 minutes means backups or replication at least every 15 minutes.",
+  "why": "Decides backup frequency.",
+  "confuse": "RTO: how long you're down."
+ },
+ "SLE, ARO and ALE": {
+  "plain": "Single loss expectancy (cost of one incident), annual rate of occurrence (how many a year) and annual loss expectancy (SLE × ARO).",
+  "example": "SLE ₹10 lakh × ARO 0.5 = ALE ₹5 lakh a year.",
+  "why": "Turns risk into money, which helps justify spending.",
+  "confuse": "Exact predictions: they are estimates to compare options."
+ },
+ "Security posture": {
+  "plain": "The overall strength of an organization's security at a point in time.",
+  "example": "A Current Profile is a description of your posture.",
+  "why": "NIST defines Profiles in terms of 'cybersecurity posture'.",
+  "confuse": "Compliance status: posture is broader."
+ },
+ "Outcome": {
+  "plain": "A statement of what should be true, without saying how to make it true.",
+  "example": "'Data-at-rest is protected' (PR.DS-01).",
+  "why": "The whole CSF Core is made of outcomes, which is why it fits any organization.",
+  "confuse": "Control or activity: the how."
+ },
+ "Threat intelligence": {
+  "plain": "Information about who is attacking, how, and what to look for.",
+  "example": "A CERT-In advisory about a new VPN exploit being used in India.",
+  "why": "Feeds likelihood and detection (ID.RA-02).",
+  "confuse": "Raw logs: intelligence is analysed, relevant information."
+ },
+ "Defence in depth": {
+  "plain": "Several layers of controls, so one failure doesn't lead to a breach.",
+  "example": "Email filter, then training, then MFA, then EDR, then backups.",
+  "why": "No single control is perfect.",
+  "confuse": "Buying many tools: the layers must cover different failure points."
+ },
+ "Encryption": {
+  "plain": "Scrambling data so only someone with the key can read it.",
+  "example": "TLS for data in transit, disk encryption for laptops.",
+  "why": "Core protection for confidentiality (PR.DS-01, PR.DS-02).",
+  "confuse": "Hashing: one-way, used for integrity and passwords."
+ },
+ "Patch management": {
+  "plain": "Finding, testing and installing software updates that fix vulnerabilities, on time.",
+  "example": "Critical patches within 7 days, others within 30.",
+  "why": "Equifax was breached through a patch that was available but not applied.",
+  "confuse": "Vulnerability management: wider, including scanning and prioritizing."
+ },
+ "SIEM": {
+  "plain": "Security information and event management: a system that collects logs from everywhere and raises alerts.",
+  "example": "Splunk or Microsoft Sentinel alerting on impossible-travel logins.",
+  "why": "Central to DETECT (DE.CM, DE.AE).",
+  "confuse": "EDR: protects and monitors individual devices."
+ },
+ "Incident response plan": {
+  "plain": "A written, tested plan for who does what when an incident happens.",
+  "example": "Roles, contacts, severity levels, regulator deadlines, communication templates.",
+  "why": "RS.MA-01 asks that the plan is executed once an incident is declared.",
+  "confuse": "Business continuity plan: keeps the business running through any disruption."
+ },
+ "Third party": {
+  "plain": "Any outside organization you rely on: suppliers, vendors, cloud providers, partners.",
+  "example": "ABC's cloud host, payment gateway and outsourced support desk.",
+  "why": "Their weaknesses become yours (GV.SC).",
+  "confuse": "Fourth party: your suppliers' suppliers."
+ }
+}

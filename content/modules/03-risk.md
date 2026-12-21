@@ -36,6 +36,9 @@ Unpatched server (vulnerability) + ransomware gang (threat) + payment database (
 :::
 
 ## What is risk?
+@learn What risk means, and why it exists before anything goes wrong.
+@why The CSF is a risk management framework. Every outcome exists to manage cybersecurity risk.
+@nist 2 | provides guidance to industry, government agencies, and other organizations to manage cybersecurity risks
 
 :::key
 **[[risk]]** is the possibility that an uncertain event affects the achievement of organizational objectives.
@@ -56,6 +59,9 @@ Risk does not mean something bad has already happened. It means it **could** hap
 => Risk exists before an incident. If it only existed afterwards, there would be nothing to manage.
 
 ## Risk vs incident
+@learn The difference between a risk (could happen) and an incident (did happen), and which Functions handle each.
+@why It explains the shape of the CSF: GOVERN, IDENTIFY and PROTECT manage risk; DETECT, RESPOND and RECOVER deal with incidents.
+@nist 10 | Actions that support GOVERN, IDENTIFY, PROTECT, and DETECT should all happen continuously
 
 | Situation | What it is |
 | --- | --- |
@@ -66,6 +72,11 @@ Risk does not mean something bad has already happened. It means it **could** hap
 This maps straight onto the CSF: GOVERN and IDENTIFY deal with understanding risk, PROTECT reduces it, DETECT spots when it turns into an event, RESPOND and RECOVER deal with the incident.
 
 ## The building blocks
+@learn The parts of every risk: asset, threat, vulnerability, likelihood and impact.
+@why ID.RA in the CSF asks for exactly these, one by one: vulnerabilities, threats, likelihood, impact.
+@nist ID.RA-01
+@nist ID.RA-03
+@nist ID.RA-04
 
 :::flow How a risk becomes damage
 Threat | Ransomware gang looking for easy targets
@@ -99,6 +110,10 @@ A simple way to remember it: **risk is about a threat exploiting a vulnerability
 => A threat is the source of potential harm.
 
 ## Controls reduce risk, they do not remove it
+@learn Why controls lower risk but never make it zero, and what residual risk is.
+@why Your Target Profile is about acceptable risk, not zero risk. Expecting zero risk is the most common beginner mistake.
+@nist ID.RA-06
+@nist 9 | PROTECT (PR) — Safeguards
 
 :::stack Inherent risk shrinks to residual risk, never to zero
 Inherent risk | Before any controls: high
@@ -126,6 +141,9 @@ No system is risk-free. The goal of risk management is not to guarantee nothing 
 => Controls lower likelihood or impact. What remains is residual risk, which leadership must judge against its risk tolerance.
 
 ## Risk is not only a cyber problem
+@learn How cyber risk connects to financial, legal, operational and reputational risk.
+@why CSF 2.0 says cyber risk should be managed alongside the organization's other risks.
+@nist 5 | Ideally, the CSF will be used to address cybersecurity risks alongside other risks
 
 Risk can hit financial, operational, legal, reputational, supply chain, privacy and safety objectives. That is why CSF 2.0 says cybersecurity risk should be managed **alongside** other enterprise risks (GV.RM-03), and why a cyber incident is a business problem.
 

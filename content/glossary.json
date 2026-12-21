@@ -1,70 +1,605 @@
 [
-  {"term": "CSF Category", "aka": ["Category"], "def": "A group of related cybersecurity outcomes that collectively comprise a CSF Function.", "source": "nist", "module": "07"},
-  {"term": "CSF Community Profile", "aka": ["Community Profile"], "def": "A baseline of CSF outcomes that is created and published to address shared interests and goals among a number of organizations. A Community Profile is typically developed for a particular sector, subsector, technology, threat type, or other use case. An organization can use a Community Profile as the basis for its own Target Profile.", "source": "nist", "module": "15"},
-  {"term": "CSF Core", "aka": ["Core"], "def": "A taxonomy of high-level cybersecurity outcomes that can help any organization manage its cybersecurity risks. Its components are a hierarchy of Functions, Categories, and Subcategories that detail each outcome.", "source": "nist", "module": "07"},
-  {"term": "CSF Current Profile", "aka": ["Current Profile"], "def": "A part of an Organizational Profile that specifies the Core outcomes that an organization is currently achieving (or attempting to achieve) and characterizes how or to what extent each outcome is being achieved.", "source": "nist", "module": "15"},
-  {"term": "CSF Function", "aka": ["Function"], "def": "The highest level of organization for cybersecurity outcomes. There are six CSF Functions: Govern, Identify, Protect, Detect, Respond, and Recover.", "source": "nist", "module": "07"},
-  {"term": "CSF Implementation Example", "aka": ["Implementation Example"], "def": "A concise, action-oriented, notional illustration of a way to help achieve a CSF Core outcome.", "source": "nist", "module": "17"},
-  {"term": "CSF Informative Reference", "aka": ["Informative Reference"], "def": "A mapping that indicates a relationship between a CSF Core outcome and an existing standard, guideline, regulation, or other content.", "source": "nist", "module": "17"},
-  {"term": "CSF Organizational Profile", "aka": ["Organizational Profile", "Profile"], "def": "A mechanism for describing an organization's current and/or target cybersecurity posture in terms of the CSF Core's outcomes.", "source": "nist", "module": "15"},
-  {"term": "CSF Quick Start Guide", "aka": ["Quick Start Guide", "QSG"], "def": "A supplementary resource that gives brief, actionable guidance on specific CSF-related topics.", "source": "nist", "module": "17"},
-  {"term": "CSF Subcategory", "aka": ["Subcategory"], "def": "A group of more specific outcomes of technical and management cybersecurity activities that comprise a CSF Category.", "source": "nist", "module": "07"},
-  {"term": "CSF Target Profile", "aka": ["Target Profile"], "def": "A part of an Organizational Profile that specifies the desired Core outcomes that an organization has selected and prioritized for achieving its cybersecurity risk management objectives.", "source": "nist", "module": "15"},
-  {"term": "CSF Tier", "aka": ["Tier"], "def": "A characterization of the rigor of an organization's cybersecurity risk governance and management practices. There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).", "source": "nist", "module": "16"},
-  {"term": "GOVERN", "aka": ["GV"], "def": "The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored.", "source": "nist-core", "module": "09"},
-  {"term": "IDENTIFY", "aka": ["ID"], "def": "The organization's current cybersecurity risks are understood.", "source": "nist-core", "module": "10"},
-  {"term": "PROTECT", "aka": ["PR"], "def": "Safeguards to manage the organization's cybersecurity risks are used.", "source": "nist-core", "module": "11"},
-  {"term": "DETECT", "aka": ["DE"], "def": "Possible cybersecurity attacks and compromises are found and analyzed.", "source": "nist-core", "module": "12"},
-  {"term": "RESPOND", "aka": ["RS"], "def": "Actions regarding a detected cybersecurity incident are taken.", "source": "nist-core", "module": "13"},
-  {"term": "RECOVER", "aka": ["RC"], "def": "Assets and operations affected by a cybersecurity incident are restored.", "source": "nist-core", "module": "14"},
-
-  {"term": "Organization", "def": "A group of people who work together, using shared resources, responsibilities and processes, to achieve common objectives.", "source": "np", "module": "01"},
-  {"term": "Objective", "def": "A result an organization wants to achieve, such as growing revenue or keeping customer trust.", "source": "np", "module": "01"},
-  {"term": "Stakeholder", "def": "Any person, group or organization that can affect, be affected by, or believes it is affected by an organization's decisions or activities.", "source": "np", "module": "01"},
-  {"term": "Authority", "def": "Permission or power to make a decision.", "source": "np", "module": "01"},
-  {"term": "Responsibility", "def": "The duty to perform an assigned task or function.", "source": "np", "module": "01"},
-  {"term": "Accountability", "def": "The obligation to explain and answer for decisions and outcomes. It can not be delegated away.", "source": "np", "module": "01"},
-  {"term": "Delegation", "def": "Giving authority or a task to someone else within defined limits.", "source": "np", "module": "01"},
-  {"term": "Escalation", "def": "Taking an issue to a higher authority when it needs more attention or a bigger decision.", "source": "np", "module": "01"},
-  {"term": "Policy", "def": "A statement of what an organization expects or requires people to do.", "source": "np", "module": "01"},
-  {"term": "Control", "def": "A measure designed to make sure requirements are followed or risks are managed. Controls can be preventive, detective or corrective.", "source": "np", "module": "01"},
-  {"term": "Segregation of duties", "aka": ["SoD", "separation of duties"], "def": "Splitting a task between people so no single person controls it from start to finish.", "source": "np", "module": "01"},
-  {"term": "Audit", "def": "An independent, systematic examination of records, evidence and activities to evaluate whether requirements are followed and controls work.", "source": "np", "module": "01"},
-  {"term": "Compensating control", "def": "An alternative measure that reduces risk when the preferred measure is not feasible yet.", "source": "np", "module": "01"},
-  {"term": "Governance", "def": "The system through which an organization sets direction, assigns decision-making authority, exercises oversight and ensures accountability so it can achieve its objectives.", "source": "np", "module": "02"},
-  {"term": "Oversight", "def": "Watching whether decisions are carried out and working, and acting on what you find.", "source": "np", "module": "02"},
-  {"term": "CISO", "aka": ["Chief Information Security Officer"], "def": "The executive who leads the cybersecurity programme, advises leadership on cyber risk and reports on performance.", "source": "np", "module": "02"},
-  {"term": "Risk acceptance", "def": "A documented decision, by someone with the authority to make it, to knowingly live with a risk that is within tolerance.", "source": "np", "module": "02"},
-  {"term": "Risk", "def": "The possibility that an uncertain event affects the achievement of organizational objectives.", "source": "np", "module": "03"},
-  {"term": "Asset", "def": "Anything of value to the organization: data, hardware, software, systems, facilities, services, people (the CSF's own list in ID.AM).", "source": "np", "module": "03"},
-  {"term": "Threat", "def": "Anything that could cause harm by exploiting a vulnerability: attackers, insiders, natural events, failures.", "source": "np", "module": "03"},
-  {"term": "Vulnerability", "def": "A weakness that a threat could exploit.", "source": "np", "module": "03"},
-  {"term": "Likelihood", "def": "How probable it is that a threat exploits a vulnerability.", "source": "np", "module": "03"},
-  {"term": "Impact", "def": "How much harm would result if the risk happened.", "source": "np", "module": "03"},
-  {"term": "Inherent risk", "def": "The level of risk before considering the controls in place. CSF 2.0 uses the term in ID.RA-05.", "source": "np", "module": "03"},
-  {"term": "Residual risk", "def": "The risk that remains after controls are applied.", "source": "np", "module": "03"},
-  {"term": "Incident", "def": "An occurrence that actually or potentially jeopardizes the confidentiality, integrity or availability of information or systems, or violates security policy.", "source": "np", "module": "05"},
-  {"term": "Risk management", "def": "The continuous process of identifying, assessing, responding to and monitoring risks so they stay within what the organization will accept.", "source": "np", "module": "04"},
-  {"term": "Risk appetite", "def": "The broad amount and type of risk an organization is willing to pursue or retain to achieve its objectives.", "source": "np", "module": "04"},
-  {"term": "Risk tolerance", "def": "The acceptable variation around a specific objective, often expressed as a measurable limit.", "source": "np", "module": "04"},
-  {"term": "Risk matrix", "def": "A grid that combines likelihood and impact ratings into an overall risk level.", "source": "np", "module": "04"},
-  {"term": "Risk register", "def": "The living list of an organization's risks, with ratings, owners, responses and status.", "source": "np", "module": "04"},
-  {"term": "Enterprise risk management", "aka": ["ERM"], "def": "Managing all of an organization's risks (financial, operational, cyber, legal and more) together as one portfolio.", "source": "np", "module": "17"},
-  {"term": "Confidentiality", "def": "Only authorized people, processes and devices can access the information.", "source": "np", "module": "05"},
-  {"term": "Integrity", "def": "Information is accurate and complete and has not been changed without authorization.", "source": "np", "module": "05"},
-  {"term": "Availability", "def": "Information and systems are accessible and usable when needed.", "source": "np", "module": "05"},
-  {"term": "CIA triad", "def": "Confidentiality, integrity and availability: the three core properties security protects.", "source": "np", "module": "05"},
-  {"term": "Authentication", "def": "Proving that a user, service or device is who or what it claims to be.", "source": "np", "module": "05"},
-  {"term": "MFA", "aka": ["multi-factor authentication"], "def": "Authentication that needs two or more different kinds of factor: something you know, have, or are.", "source": "np", "module": "05"},
-  {"term": "Least privilege", "def": "Giving users and systems only the access they need to do their job, and no more. Named in PR.AA-05.", "source": "np", "module": "05"},
-  {"term": "Phishing", "def": "A fraudulent message designed to trick someone into clicking a link, opening a file, paying or revealing credentials.", "source": "np", "module": "05"},
-  {"term": "Ransomware", "def": "Malware that encrypts or steals data and demands payment to restore or not leak it.", "source": "np", "module": "05"},
-  {"term": "Indicator of compromise", "aka": ["IoC"], "def": "Evidence suggesting a system may have been breached, such as a known malicious IP address or file hash.", "source": "np", "module": "05"},
-  {"term": "GRC", "aka": ["Governance, Risk and Compliance"], "def": "An integrated approach that aligns governance, risk management and compliance so an organization reaches its objectives, deals with uncertainty and acts with integrity.", "source": "np", "module": "06"},
-  {"term": "Compliance", "def": "Meeting the laws, regulations, contracts, standards and internal policies that apply to the organization.", "source": "np", "module": "06"},
-  {"term": "Framework", "def": "Structured, adaptable guidance for organizing an activity. The NIST CSF is a framework, not a certifiable standard.", "source": "np", "module": "06"},
-  {"term": "POA&M", "aka": ["Plan of Action and Milestones"], "def": "A plan listing what will be done to fix weaknesses, who will do it and by when. CSF 2.0 names it as one form of Profile action plan.", "source": "np", "module": "15"},
-  {"term": "Gap analysis", "def": "Comparing a Current Profile with a Target Profile to identify what is missing.", "source": "np", "module": "15"},
-  {"term": "C-SCRM", "aka": ["Cybersecurity supply chain risk management"], "def": "A systematic process for managing exposure to cybersecurity risk throughout supply chains (CSF 2.0 Section 5.2). Covered by GV.SC.", "source": "np", "module": "17"},
-  {"term": "KPI and KRI", "aka": ["KPI", "KRI"], "def": "Key performance indicators measure how well activities perform; key risk indicators signal changes in risk. Practitioners provide both to managers and executives (CSF 2.0 Section 5.1).", "source": "np", "module": "08"}
+ {
+  "term": "CSF Category",
+  "aka": [
+   "Category"
+  ],
+  "def": "A group of related cybersecurity outcomes that collectively comprise a CSF Function.",
+  "source": "nist",
+  "module": "07"
+ },
+ {
+  "term": "CSF Community Profile",
+  "aka": [
+   "Community Profile"
+  ],
+  "def": "A baseline of CSF outcomes that is created and published to address shared interests and goals among a number of organizations. A Community Profile is typically developed for a particular sector, subsector, technology, threat type, or other use case. An organization can use a Community Profile as the basis for its own Target Profile.",
+  "source": "nist",
+  "module": "15"
+ },
+ {
+  "term": "CSF Core",
+  "aka": [
+   "Core"
+  ],
+  "def": "A taxonomy of high-level cybersecurity outcomes that can help any organization manage its cybersecurity risks. Its components are a hierarchy of Functions, Categories, and Subcategories that detail each outcome.",
+  "source": "nist",
+  "module": "07"
+ },
+ {
+  "term": "CSF Current Profile",
+  "aka": [
+   "Current Profile"
+  ],
+  "def": "A part of an Organizational Profile that specifies the Core outcomes that an organization is currently achieving (or attempting to achieve) and characterizes how or to what extent each outcome is being achieved.",
+  "source": "nist",
+  "module": "15"
+ },
+ {
+  "term": "CSF Function",
+  "aka": [
+   "Function"
+  ],
+  "def": "The highest level of organization for cybersecurity outcomes. There are six CSF Functions: Govern, Identify, Protect, Detect, Respond, and Recover.",
+  "source": "nist",
+  "module": "07"
+ },
+ {
+  "term": "CSF Implementation Example",
+  "aka": [
+   "Implementation Example"
+  ],
+  "def": "A concise, action-oriented, notional illustration of a way to help achieve a CSF Core outcome.",
+  "source": "nist",
+  "module": "17"
+ },
+ {
+  "term": "CSF Informative Reference",
+  "aka": [
+   "Informative Reference"
+  ],
+  "def": "A mapping that indicates a relationship between a CSF Core outcome and an existing standard, guideline, regulation, or other content.",
+  "source": "nist",
+  "module": "17"
+ },
+ {
+  "term": "CSF Organizational Profile",
+  "aka": [
+   "Organizational Profile",
+   "Profile"
+  ],
+  "def": "A mechanism for describing an organization's current and/or target cybersecurity posture in terms of the CSF Core's outcomes.",
+  "source": "nist",
+  "module": "15"
+ },
+ {
+  "term": "CSF Quick Start Guide",
+  "aka": [
+   "Quick Start Guide",
+   "QSG"
+  ],
+  "def": "A supplementary resource that gives brief, actionable guidance on specific CSF-related topics.",
+  "source": "nist",
+  "module": "17"
+ },
+ {
+  "term": "CSF Subcategory",
+  "aka": [
+   "Subcategory"
+  ],
+  "def": "A group of more specific outcomes of technical and management cybersecurity activities that comprise a CSF Category.",
+  "source": "nist",
+  "module": "07"
+ },
+ {
+  "term": "CSF Target Profile",
+  "aka": [
+   "Target Profile"
+  ],
+  "def": "A part of an Organizational Profile that specifies the desired Core outcomes that an organization has selected and prioritized for achieving its cybersecurity risk management objectives.",
+  "source": "nist",
+  "module": "15"
+ },
+ {
+  "term": "CSF Tier",
+  "aka": [
+   "Tier"
+  ],
+  "def": "A characterization of the rigor of an organization's cybersecurity risk governance and management practices. There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+  "source": "nist",
+  "module": "16"
+ },
+ {
+  "term": "GOVERN",
+  "aka": [
+   "GV"
+  ],
+  "def": "The organization's cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored.",
+  "source": "nist-core",
+  "module": "09"
+ },
+ {
+  "term": "IDENTIFY",
+  "aka": [
+   "ID"
+  ],
+  "def": "The organization's current cybersecurity risks are understood.",
+  "source": "nist-core",
+  "module": "10"
+ },
+ {
+  "term": "PROTECT",
+  "aka": [
+   "PR"
+  ],
+  "def": "Safeguards to manage the organization's cybersecurity risks are used.",
+  "source": "nist-core",
+  "module": "11"
+ },
+ {
+  "term": "DETECT",
+  "aka": [
+   "DE"
+  ],
+  "def": "Possible cybersecurity attacks and compromises are found and analyzed.",
+  "source": "nist-core",
+  "module": "12"
+ },
+ {
+  "term": "RESPOND",
+  "aka": [
+   "RS"
+  ],
+  "def": "Actions regarding a detected cybersecurity incident are taken.",
+  "source": "nist-core",
+  "module": "13"
+ },
+ {
+  "term": "RECOVER",
+  "aka": [
+   "RC"
+  ],
+  "def": "Assets and operations affected by a cybersecurity incident are restored.",
+  "source": "nist-core",
+  "module": "14"
+ },
+ {
+  "term": "Organization",
+  "def": "A group of people who work together, using shared resources, responsibilities and processes, to achieve common objectives.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Objective",
+  "def": "A result an organization wants to achieve, such as growing revenue or keeping customer trust.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Stakeholder",
+  "def": "Any person, group or organization that can affect, be affected by, or believes it is affected by an organization's decisions or activities.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Authority",
+  "def": "Permission or power to make a decision.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Responsibility",
+  "def": "The duty to perform an assigned task or function.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Accountability",
+  "def": "The obligation to explain and answer for decisions and outcomes. It can not be delegated away.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Delegation",
+  "def": "Giving authority or a task to someone else within defined limits.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Escalation",
+  "def": "Taking an issue to a higher authority when it needs more attention or a bigger decision.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Policy",
+  "def": "A statement of what an organization expects or requires people to do.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Control",
+  "def": "A measure designed to make sure requirements are followed or risks are managed. Controls can be preventive, detective or corrective.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Segregation of duties",
+  "aka": [
+   "SoD",
+   "separation of duties"
+  ],
+  "def": "Splitting a task between people so no single person controls it from start to finish.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Audit",
+  "def": "An independent, systematic examination of records, evidence and activities to evaluate whether requirements are followed and controls work.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Compensating control",
+  "def": "An alternative measure that reduces risk when the preferred measure is not feasible yet.",
+  "source": "np",
+  "module": "01"
+ },
+ {
+  "term": "Governance",
+  "def": "The system through which an organization sets direction, assigns decision-making authority, exercises oversight and ensures accountability so it can achieve its objectives.",
+  "source": "np",
+  "module": "02"
+ },
+ {
+  "term": "Oversight",
+  "def": "Watching whether decisions are carried out and working, and acting on what you find.",
+  "source": "np",
+  "module": "02"
+ },
+ {
+  "term": "CISO",
+  "aka": [
+   "Chief Information Security Officer"
+  ],
+  "def": "The executive who leads the cybersecurity programme, advises leadership on cyber risk and reports on performance.",
+  "source": "np",
+  "module": "02"
+ },
+ {
+  "term": "Risk acceptance",
+  "def": "A documented decision, by someone with the authority to make it, to knowingly live with a risk that is within tolerance.",
+  "source": "np",
+  "module": "02"
+ },
+ {
+  "term": "Risk",
+  "def": "The possibility that an uncertain event affects the achievement of organizational objectives.",
+  "source": "np",
+  "module": "03"
+ },
+ {
+  "term": "Asset",
+  "def": "Anything of value to the organization: data, hardware, software, systems, facilities, services, people (the CSF's own list in ID.AM).",
+  "source": "np",
+  "module": "03"
+ },
+ {
+  "term": "Threat",
+  "def": "Anything that could cause harm by exploiting a vulnerability: attackers, insiders, natural events, failures.",
+  "source": "np",
+  "module": "03"
+ },
+ {
+  "term": "Vulnerability",
+  "def": "A weakness that a threat could exploit.",
+  "source": "np",
+  "module": "03"
+ },
+ {
+  "term": "Likelihood",
+  "def": "How probable it is that a threat exploits a vulnerability.",
+  "source": "np",
+  "module": "03"
+ },
+ {
+  "term": "Impact",
+  "def": "How much harm would result if the risk happened.",
+  "source": "np",
+  "module": "03"
+ },
+ {
+  "term": "Inherent risk",
+  "def": "The level of risk before considering the controls in place. CSF 2.0 uses the term in ID.RA-05.",
+  "source": "np",
+  "module": "03"
+ },
+ {
+  "term": "Residual risk",
+  "def": "The risk that remains after controls are applied.",
+  "source": "np",
+  "module": "03"
+ },
+ {
+  "term": "Incident",
+  "def": "An occurrence that actually or potentially jeopardizes the confidentiality, integrity or availability of information or systems, or violates security policy.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "Risk management",
+  "def": "The continuous process of identifying, assessing, responding to and monitoring risks so they stay within what the organization will accept.",
+  "source": "np",
+  "module": "04"
+ },
+ {
+  "term": "Risk appetite",
+  "def": "The broad amount and type of risk an organization is willing to pursue or retain to achieve its objectives.",
+  "source": "np",
+  "module": "04"
+ },
+ {
+  "term": "Risk tolerance",
+  "def": "The acceptable variation around a specific objective, often expressed as a measurable limit.",
+  "source": "np",
+  "module": "04"
+ },
+ {
+  "term": "Risk matrix",
+  "def": "A grid that combines likelihood and impact ratings into an overall risk level.",
+  "source": "np",
+  "module": "04"
+ },
+ {
+  "term": "Risk register",
+  "def": "The living list of an organization's risks, with ratings, owners, responses and status.",
+  "source": "np",
+  "module": "04"
+ },
+ {
+  "term": "Enterprise risk management",
+  "aka": [
+   "ERM"
+  ],
+  "def": "Managing all of an organization's risks (financial, operational, cyber, legal and more) together as one portfolio.",
+  "source": "np",
+  "module": "17"
+ },
+ {
+  "term": "Confidentiality",
+  "def": "Only authorized people, processes and devices can access the information.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "Integrity",
+  "def": "Information is accurate and complete and has not been changed without authorization.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "Availability",
+  "def": "Information and systems are accessible and usable when needed.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "CIA triad",
+  "def": "Confidentiality, integrity and availability: the three core properties security protects.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "Authentication",
+  "def": "Proving that a user, service or device is who or what it claims to be.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "MFA",
+  "aka": [
+   "multi-factor authentication"
+  ],
+  "def": "Authentication that needs two or more different kinds of factor: something you know, have, or are.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "Least privilege",
+  "def": "Giving users and systems only the access they need to do their job, and no more. Named in PR.AA-05.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "Phishing",
+  "def": "A fraudulent message designed to trick someone into clicking a link, opening a file, paying or revealing credentials.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "Ransomware",
+  "def": "Malware that encrypts or steals data and demands payment to restore or not leak it.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "Indicator of compromise",
+  "aka": [
+   "IoC"
+  ],
+  "def": "Evidence suggesting a system may have been breached, such as a known malicious IP address or file hash.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "GRC",
+  "aka": [
+   "Governance, Risk and Compliance"
+  ],
+  "def": "An integrated approach that aligns governance, risk management and compliance so an organization reaches its objectives, deals with uncertainty and acts with integrity.",
+  "source": "np",
+  "module": "06"
+ },
+ {
+  "term": "Compliance",
+  "def": "Meeting the laws, regulations, contracts, standards and internal policies that apply to the organization.",
+  "source": "np",
+  "module": "06"
+ },
+ {
+  "term": "Framework",
+  "def": "Structured, adaptable guidance for organizing an activity. The NIST CSF is a framework, not a certifiable standard.",
+  "source": "np",
+  "module": "06"
+ },
+ {
+  "term": "POA&M",
+  "aka": [
+   "Plan of Action and Milestones"
+  ],
+  "def": "A plan listing what will be done to fix weaknesses, who will do it and by when. CSF 2.0 names it as one form of Profile action plan.",
+  "source": "np",
+  "module": "15"
+ },
+ {
+  "term": "Gap analysis",
+  "def": "Comparing a Current Profile with a Target Profile to identify what is missing.",
+  "source": "np",
+  "module": "15"
+ },
+ {
+  "term": "C-SCRM",
+  "aka": [
+   "Cybersecurity supply chain risk management"
+  ],
+  "def": "A systematic process for managing exposure to cybersecurity risk throughout supply chains (CSF 2.0 Section 5.2). Covered by GV.SC.",
+  "source": "np",
+  "module": "17"
+ },
+ {
+  "term": "KPI and KRI",
+  "aka": [
+   "KPI",
+   "KRI"
+  ],
+  "def": "Key performance indicators measure how well activities perform; key risk indicators signal changes in risk. Practitioners provide both to managers and executives (CSF 2.0 Section 5.1).",
+  "source": "np",
+  "module": "08"
+ },
+ {
+  "term": "Business impact analysis",
+  "aka": [
+   "BIA"
+  ],
+  "def": "Working out which processes matter most and how long the business can survive without each one.",
+  "source": "np",
+  "module": "04"
+ },
+ {
+  "term": "RTO",
+  "aka": [
+   "recovery time objective"
+  ],
+  "def": "Recovery time objective: the maximum time a system may be down before the harm is unacceptable.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "RPO",
+  "aka": [
+   "recovery point objective"
+  ],
+  "def": "Recovery point objective: the maximum amount of data, measured in time, you can afford to lose.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "SLE, ARO and ALE",
+  "aka": [
+   "ALE",
+   "SLE",
+   "ARO",
+   "annual loss expectancy"
+  ],
+  "def": "Single loss expectancy (cost of one incident), annual rate of occurrence (how many a year) and annual loss expectancy (SLE × ARO).",
+  "source": "np",
+  "module": "04"
+ },
+ {
+  "term": "Security posture",
+  "aka": [
+   "cybersecurity posture",
+   "posture"
+  ],
+  "def": "The overall strength of an organization's security at a point in time.",
+  "source": "np",
+  "module": "15"
+ },
+ {
+  "term": "Outcome",
+  "aka": [
+   "outcomes"
+  ],
+  "def": "A statement of what should be true, without saying how to make it true.",
+  "source": "np",
+  "module": "02"
+ },
+ {
+  "term": "Threat intelligence",
+  "aka": [
+   "cyber threat intelligence"
+  ],
+  "def": "Information about who is attacking, how, and what to look for.",
+  "source": "np",
+  "module": "10"
+ },
+ {
+  "term": "Defence in depth",
+  "aka": [
+   "defense in depth"
+  ],
+  "def": "Several layers of controls, so one failure doesn't lead to a breach.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "Encryption",
+  "def": "Scrambling data so only someone with the key can read it.",
+  "source": "np",
+  "module": "05"
+ },
+ {
+  "term": "Patch management",
+  "aka": [
+   "patching"
+  ],
+  "def": "Finding, testing and installing software updates that fix vulnerabilities, on time.",
+  "source": "np",
+  "module": "11"
+ },
+ {
+  "term": "SIEM",
+  "def": "Security information and event management: a system that collects logs from everywhere and raises alerts.",
+  "source": "np",
+  "module": "12"
+ },
+ {
+  "term": "Incident response plan",
+  "aka": [
+   "IR plan"
+  ],
+  "def": "A written, tested plan for who does what when an incident happens.",
+  "source": "np",
+  "module": "13"
+ },
+ {
+  "term": "Third party",
+  "aka": [
+   "third parties",
+   "supplier"
+  ],
+  "def": "Any outside organization you rely on: suppliers, vendors, cloud providers, partners.",
+  "source": "np",
+  "module": "09"
+ }
 ]

@@ -38,6 +38,9 @@ Every concept is shown on one made-up company, **ABC Technologies**, so you can 
 | **2 · CSF essentials** | 07 NIST CSF 2.0 Terminology · 08 NIST CSF 2.0 Document Study |
 | **3 · The CSF Core** | 09 GOVERN · 10 IDENTIFY · 11 PROTECT · 12 DETECT · 13 RESPOND · 14 RECOVER |
 | **4 · Applying the CSF** | 15 Organizational Profiles · 16 CSF Tiers · 17 Online Resources and Integration · 18 Real Incidents Through the CSF Lens · 19 GRC Interview and Exam Prep · 20 Capstone: Profile ABC Technologies |
+| 📍 **Where you are, what and why** | Every lesson opens with its place in the course and in the NIST document, what you'll learn and why it matters |
+| 📘 **The official text beside every concept** | Exact NIST passages at the end of each lesson, an in-app page reader, and the official PDF opened at the right page |
+| 🎧 **Podcast** | "CSF in 10 minutes" and "Breach Through the CSF" episodes with show notes and transcripts, read aloud until recordings are added |
 | 🧠 **Mind maps and diagrams** | An interactive CSF wheel, a mind map and one-page summary for every module, and 60 flows, cycles, layers and heat maps inside the lessons |
 | 🎮 **Mindful games** | Zen sort, memory match and incident-flow mini games, one click from the floating button |
 | 📈 **Progress tracker** | Completion ring, study calendar, clickable Core heatmap, quiz bests and badges |
@@ -95,3 +98,5 @@ Created by **[hackwithdc](https://github.com/hackwithdc)**, a GRC learner who hi
 Code: [MIT](LICENSE). Lesson text written for nistcsfhub: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Text quoted from NIST CSWP 29 is a U.S. government work; see [NIST's copyright statement](https://www.nist.gov/oism/copyrights).
 
 <sub>Nothing here is legal or professional advice.</sub>
+
+The official NIST CSWP 29 PDF in `assets/nist-csf-2.0.pdf` is a U.S. Government work published by NIST, included unchanged for study; see https://doi.org/10.6028/NIST.CSWP.29.

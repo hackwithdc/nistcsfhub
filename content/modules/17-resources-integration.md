@@ -32,6 +32,10 @@ Informative References are mappings, not requirements. Implementation Examples a
 :::
 
 ## The CSF portfolio
+@learn The online resources that make up the CSF portfolio.
+@why Informative References and Implementation Examples are what you open when someone asks how to achieve an outcome.
+@nist 14 | Informative References are mappings
+@nist 14 | Implementation Examples provide notional examples
 
 The Preface calls the CSF plus its supplementary resources a "CSF portfolio". The document is updated rarely, for stability. The online resources are updated more often and offered in machine-readable formats.
 
@@ -49,6 +53,10 @@ nistcsfhub's ABC Technologies scenarios are our own practice illustrations. They
 :::
 
 ## Integrating with enterprise risk management (ERM)
+@learn How cyber risk rolls up into enterprise risk management.
+@why Boards manage risk as a whole. Cyber risk has to fit into that picture to get attention and money.
+@nist 16 | 5.2. Improving Integration with Other Risk Management Programs
+@nist 17 | 8286, Integrating Cybersecurity and Enterprise Risk Management
 
 :::flow How cyber risk reaches the board
 System and team risk registers | Detailed cyber risks with owners
@@ -61,6 +69,11 @@ Back down as direction | Updated priorities flow into GOVERN
 Executives think in enterprise risk. CSF 2.0 helps translate cybersecurity language into that general risk language. NIST resources named in Section 5.2 include the ERM Quick-Start Guide, IR 8286 and 8286A–D, SP 800-221 and SP 800-221A.
 
 ## Integrating with other risk programmes
+@learn How the CSF connects to privacy, supply chain and emerging technology risk.
+@why Real organizations run several risk programmes at once. The CSF is meant to plug into them.
+@nist 17 | Privacy risks: While cybersecurity and privacy are independent disciplines
+@nist 18 | Supply chain risks
+@nist 19 | Risks from emerging technologies
 
 | Programme | NIST resource named in CSF 2.0 |
 | --- | --- |

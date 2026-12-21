@@ -52,6 +52,10 @@ PROTECT (PR) holds most safeguards. DETECT (DE), RESPOND (RS) and RECOVER (RC) c
 :::
 
 ## The CIA triad
+@learn Confidentiality, integrity and availability: the three goals every security control serves.
+@why The CSF itself refers to the confidentiality, integrity and availability of data, for example in PR.DS.
+@nist PR.DS-01
+@nist 18 | loss of the confidentiality, integrity, and availability of individuals
 
 :::venn The CIA triad: security is the overlap
 Confidentiality | only authorized people can read it
@@ -79,6 +83,11 @@ The CSF uses this language directly. PR.DS-01, PR.DS-02 and PR.DS-10 protect "th
 => The data still exists but cannot be used. Modern ransomware often also steals data, which hits confidentiality too.
 
 ## Data states
+@learn How data at rest, in transit and in use need different protection.
+@why PR.DS has one outcome for each data state, so this maps one-to-one.
+@nist PR.DS-01
+@nist PR.DS-02
+@nist PR.DS-10
 
 :::flow Data moves through three states, each needing its own protection
 At rest | Stored on disks, databases, backups → disk and database encryption, access control
@@ -93,6 +102,11 @@ In use | Being processed in memory → access control, endpoint protection, scre
 | In use | Being processed in memory | Access control, isolation, confidential computing |
 
 ## Identity, authentication and access
+@learn How identity, authentication, authorization and accounting work together.
+@why PR.AA is one of the most audited Categories. Stolen credentials cause a large share of breaches.
+@nist PR.AA-01
+@nist PR.AA-03
+@nist PR.AA-05
 
 :::flow IAAA: from login to audit trail
 Identify | "I am priya@abc.in"
@@ -118,6 +132,10 @@ This is the PR.AA Category: "Access to physical and logical assets is limited to
 => Access should match the job. Extra rights increase the damage a mistake or a stolen account can do.
 
 ## Common attacks, in one line each
+@learn The common attacks you'll meet in case studies and risk registers.
+@why You can't assess likelihood (ID.RA-03) without knowing what threats look like.
+@nist ID.RA-03
+@nist DE.CM-01
 
 | Attack | What happens |
 | --- | --- |
@@ -130,6 +148,10 @@ This is the PR.AA Category: "Access to physical and logical assets is limited to
 | DDoS | Traffic floods a service until it is unavailable |
 
 ## Controls: two ways to classify them
+@learn How to classify controls by purpose (preventive, detective, corrective) and by type (administrative, technical, physical).
+@why The CSF's Functions line up with these purposes: PROTECT prevents, DETECT detects, RESPOND and RECOVER correct.
+@nist 9 | PROTECT (PR) — Safeguards
+@nist 9 | DETECT (DE) — Possible cybersecurity attacks
 
 Every control can be described by **what kind** it is and **what it does**. Interviewers and exams love this grid.
 
@@ -152,6 +174,10 @@ The CSF Functions line up roughly with control purpose: PROTECT is mostly preven
 => It is physical, and it helps you notice (detect) what happened. Only a visible camera might also deter.
 
 ## Defence in depth
+@learn Why you layer controls so no single failure lets an attacker through.
+@why CSF outcomes span people, platforms, networks and data so that you build layers by design.
+@nist PR.IR-01
+@nist PR.PS-01
 
 :::stack Defence in depth: an attacker must beat every layer
 Policies, training and governance | People know the rules and spot phishing
@@ -165,6 +191,11 @@ Data | Encryption, backups, least privilege
 No single control is enough. Layer them so one failure does not mean total failure: awareness training, email filtering, MFA, patching, endpoint protection, logging and monitoring, backups, an incident plan. The CSF's six Functions are, in a sense, defence in depth for the whole organization.
 
 ## Events, incidents and the response lifecycle
+@learn The difference between an event, an adverse event and an incident, and the response lifecycle.
+@why DETECT, RESPOND and RECOVER follow this lifecycle closely.
+@nist DE.AE-08
+@nist RS.MA-01
+@nist 9 | RECOVER (RC) — Assets and operations
 
 :::cycle The incident response lifecycle
 Prepare | Plans, tools, contacts, training
@@ -190,6 +221,10 @@ The response lifecycle (from NIST's incident response guidance) is roughly: **pr
 => It is DE.AE-08. Deciding that something *is* an incident is the end of detection and the trigger for response.
 
 ## Backups and resilience
+@learn Why backups, tested restores and resilience are what save organizations in practice.
+@why PR.DS-11 and RC.RP-03 are often the difference between a bad week and bankruptcy.
+@nist PR.DS-11
+@nist RC.RP-03
 
 :::stack The 3-2-1 backup rule
 3 copies | The live data plus two backups

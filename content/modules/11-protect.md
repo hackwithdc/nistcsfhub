@@ -24,6 +24,9 @@ Access reviews · MFA coverage report · training completion records · encrypti
 :::
 
 ## What PROTECT covers
+@learn What PROTECT covers: identity, training, data, platforms and infrastructure.
+@why Most technical security controls live in PROTECT, so it's where most audit evidence comes from.
+@nist 9 | PROTECT (PR) — Safeguards
 
 :::stack PROTECT's five layers of safeguards
 Identity and access (PR.AA) | Who gets in, proven and limited

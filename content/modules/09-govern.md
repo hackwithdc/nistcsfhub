@@ -28,6 +28,10 @@ GOVERN is new in 2.0 and sits in the **centre** of the wheel because it informs 
 :::
 
 ## Why GOVERN is new and central
+@learn What GOVERN covers, why it is new in 2.0, and why it sits at the centre of the wheel.
+@why GOVERN decides the direction for all the other Functions. Questions about CSF 2.0 almost always start here.
+@nist 8 | GOVERN (GV) — The organization
+@nist 9 | Figure 2 shows the CSF Functions as a wheel
 
 :::flow GOVERN turns business goals into security direction
 Mission and context (GV.OC) | What ABC must protect and for whom

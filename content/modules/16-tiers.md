@@ -19,6 +19,10 @@ NIST says organizations should pick a Tier that meets their goals and reduces ri
 :::
 
 ## What Tiers are, and are not
+@learn What Tiers describe, and why they are not a maturity score.
+@why Misusing Tiers is a classic mistake. NIST is explicit about it.
+@nist 12 | Tiers characterize the rigor
+@nist 13 | Tiers should complement
 
 :::stack The four Tiers
 Tier 4 · Adaptive | Adapts using lessons and predictive indicators; part of the culture
@@ -32,6 +36,10 @@ Tiers "characterize the rigor of an organization's cybersecurity risk governance
 Appendix B splits each Tier into **Cybersecurity Risk Governance** (GOVERN) and **Cybersecurity Risk Management** (the other five Functions).
 
 ## The four Tiers in short
+@learn The four Tiers side by side, for governance and for management.
+@why You'll use these descriptions to set a realistic Target Profile.
+@nist 29 | Application of the organizational cybersecurity risk strategy is managed in an ad hoc manner
+@nist 29 | The organization’s risk management practices are formally approved and expressed as policy
 
 | Tier | Governance, in short | Management, in short |
 | --- | --- | --- |
@@ -55,5 +63,8 @@ The table paraphrases Appendix B. Read the full wording in the official PDF or i
 => Section 3.2 ties progression to risk, mandates and cost-effectiveness.
 
 ## Practise: the Tier check
+@learn How to place an organization in a Tier from evidence.
+@why Placing an organization in a Tier is a real consulting task.
+@nist 29 | Notional Illustration of the CSF Tiers
 
 Open **Tools → Tier check**. Answer a few statements about how an organization works and see which Tier description fits best, for governance and management separately. Try it for ABC Technologies, then for an organization you know.
