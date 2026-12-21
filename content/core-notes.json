@@ -1,5 +1,5 @@
 {
-  "_about": "Plain-language explanations and ABC Technologies practice scenarios for each CSF 2.0 Category. Written by nistploit contributors, NOT official NIST text. Official text lives in csf-core.json, parsed from NIST CSWP 29 Appendix A.",
+  "_about": "Plain-language explanations and ABC Technologies practice scenarios for each CSF 2.0 Category. Written by nistcsfhub contributors, NOT official NIST text. Official text lives in csf-core.json, parsed from NIST CSWP 29 Appendix A.",
   "GV.OC": {
     "plain": "Know why you exist and who you answer to before you decide how much security you need: your mission, stakeholders, laws and contracts, and what others depend on you for (and you on them).",
     "scenario": "ABC writes a one-page context statement: mission (secure online payments for small shops), key stakeholders (customers, card processor, investors, CERT-In and data protection obligations), contracts with security clauses, and its dependency on one cloud provider.",

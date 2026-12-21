@@ -1,20 +1,20 @@
 <p align="center">
-  <a href="https://hackwithdc.github.io/nistploit/"><img src="assets/banner.svg" alt="nistploit: learn the NIST Cybersecurity Framework 2.0 by doing" width="100%"></a>
+  <a href="https://hackwithdc.github.io/nistcsfhub/"><img src="assets/banner.svg" alt="nistcsfhub: learn the NIST Cybersecurity Framework 2.0 by doing" width="100%"></a>
 </p>
 
 <p align="center">
-  <a href="https://hackwithdc.github.io/nistploit/"><img alt="Start learning" src="https://img.shields.io/badge/start-learning-00e5ff?style=for-the-badge"></a>
+  <a href="https://hackwithdc.github.io/nistcsfhub/"><img alt="Start learning" src="https://img.shields.io/badge/start-learning-00e5ff?style=for-the-badge"></a>
   <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"><img alt="Official CSF 2.0 PDF" src="https://img.shields.io/badge/official-CSF%202.0%20PDF-111111?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555?style=for-the-badge"></a>
 </p>
 
 ---
 
-## What is nistploit?
+## What is nistcsfhub?
 
-**nistploit** is a free, interactive way to learn the **NIST Cybersecurity Framework (CSF) 2.0**.
+**nistcsfhub** is a free, interactive way to learn the **NIST Cybersecurity Framework (CSF) 2.0**.
 
-The CSF is short, but it is dense and written for people who already know what governance, risk management and GRC are. Most beginners open the PDF, hit words like *risk tolerance*, *Organizational Profile* or *GV.SC-07*, and stall. nistploit fixes that by teaching the prerequisites first, then walking through the official document, then making you **use** it.
+The CSF is short, but it is dense and written for people who already know what governance, risk management and GRC are. Most beginners open the PDF, hit words like *risk tolerance*, *Organizational Profile* or *GV.SC-07*, and stall. nistcsfhub fixes that by teaching the prerequisites first, then walking through the official document, then making you **use** it.
 
 | | |
 |---|---|
@@ -41,9 +41,9 @@ Every concept is shown on one made-up company, **ABC Technologies**, so you can 
 
 - The CSF Core text (Appendix A), the Tier statements (Appendix B) and the 12 glossary definitions (Appendix C) are **quoted from the official document**, [NIST CSWP 29](https://doi.org/10.6028/NIST.CSWP.29) (February 26, 2024). The build checks that the Core still has exactly 6 Functions, 22 Categories and 106 Subcategories.
 - Lessons, plain-language explanations and the ABC Technologies scenarios are **our own teaching material**, and are labelled that way on the site. They are not NIST's Implementation Examples; for those, use the [CSF 2.0 Reference Tool](https://csrc.nist.gov/projects/cybersecurity-framework/filters#/csf/filters).
-- nistploit is not affiliated with or endorsed by NIST.
+- nistcsfhub is not affiliated with or endorsed by NIST.
 
-Found a mistake? [Open an issue](https://github.com/hackwithdc/nistploit/issues).
+Found a mistake? [Open an issue](https://github.com/hackwithdc/nistcsfhub/issues).
 
 ## Your data
 
@@ -85,6 +85,6 @@ Created by **[hackwithdc](https://github.com/hackwithdc)**, a GRC learner who hi
 
 ## License
 
-Code: [MIT](LICENSE). Lesson text written for nistploit: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Text quoted from NIST CSWP 29 is a U.S. government work; see [NIST's copyright statement](https://www.nist.gov/oism/copyrights).
+Code: [MIT](LICENSE). Lesson text written for nistcsfhub: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Text quoted from NIST CSWP 29 is a U.S. government work; see [NIST's copyright statement](https://www.nist.gov/oism/copyrights).
 
 <sub>Nothing here is legal or professional advice.</sub>

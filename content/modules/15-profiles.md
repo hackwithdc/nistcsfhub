@@ -54,5 +54,5 @@ Open the **Profile Builder** (top menu). For each Subcategory you can record:
 The builder then shows the gap per Function and Category, a prioritized gap list (your draft action plan) and lets you export everything as CSV or JSON.
 
 :::note
-The 0–3 scale is a nistploit practice convention. NIST does not prescribe a scoring scale for Profiles; organizations choose what information each Profile includes (step 3).
+The 0–3 scale is a nistcsfhub practice convention. NIST does not prescribe a scoring scale for Profiles; organizations choose what information each Profile includes (step 3).
 :::

@@ -50,7 +50,7 @@ Cybersecurity is never the goal on its own. It exists to protect the organizatio
 :::
 
 :::example ABC Technologies
-Throughout nistploit we follow one made-up company, **ABC Technologies**, a mid-sized software company with an online payment portal, about 200 staff, a cloud hosting provider and customers who trust it with their data. Every concept is shown on this same company so you can see how the pieces connect.
+Throughout nistcsfhub we follow one made-up company, **ABC Technologies**, a mid-sized software company with an online payment portal, about 200 staff, a cloud hosting provider and customers who trust it with their data. Every concept is shown on this same company so you can see how the pieces connect.
 :::
 
 ?? Which of these is an objective rather than an activity?
