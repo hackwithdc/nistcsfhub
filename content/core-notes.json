@@ -1,0 +1,113 @@
+{
+  "_about": "Plain-language explanations and ABC Technologies practice scenarios for each CSF 2.0 Category. Written by nistploit contributors, NOT official NIST text. Official text lives in csf-core.json, parsed from NIST CSWP 29 Appendix A.",
+  "GV.OC": {
+    "plain": "Know why you exist and who you answer to before you decide how much security you need: your mission, stakeholders, laws and contracts, and what others depend on you for (and you on them).",
+    "scenario": "ABC writes a one-page context statement: mission (secure online payments for small shops), key stakeholders (customers, card processor, investors, CERT-In and data protection obligations), contracts with security clauses, and its dependency on one cloud provider.",
+    "evidence": ["Mission statement linked in the security strategy", "Stakeholder and obligations register", "List of critical services customers rely on"]
+  },
+  "GV.RM": {
+    "plain": "Decide, as an organization, how you will think about risk: objectives, appetite and tolerance, how cyber risk feeds into enterprise risk, one standard scoring method, and room for opportunities.",
+    "scenario": "The board approves a risk appetite statement: 'very low appetite for customer data exposure, moderate appetite for product speed'. The CISO adopts a 5x5 likelihood-impact method used by every team, and cyber risks appear in the quarterly enterprise risk report.",
+    "evidence": ["Board-approved risk appetite and tolerance statements", "Risk methodology document", "Enterprise risk report that includes cyber risks"]
+  },
+  "GV.RR": {
+    "plain": "Make clear who is responsible and accountable for cybersecurity, give them enough resources, and build security into how people are hired, managed and leave.",
+    "scenario": "ABC's CEO formally owns cyber risk, the CISO has a written mandate and budget, every system has a named owner, and HR runs background checks and removes access on the last working day.",
+    "evidence": ["RACI chart for security", "CISO job description and reporting line", "Joiner-mover-leaver HR procedure"]
+  },
+  "GV.PO": {
+    "plain": "Write down the rules, base them on your context and strategy, communicate and enforce them, and keep them up to date as things change.",
+    "scenario": "ABC's Information Security Policy is approved by the CEO, acknowledged by all staff on joining and every year, and reviewed annually or after any major incident.",
+    "evidence": ["Approved policy with version history", "Staff acknowledgement records", "Policy review log"]
+  },
+  "GV.OV": {
+    "plain": "Look at the results of the security programme and use them to adjust the strategy. Governance without feedback is guessing.",
+    "scenario": "Each quarter the CISO presents metrics (patch times, phishing click rates, incident trends) to the leadership team, which adjusts priorities and budget based on them.",
+    "evidence": ["Quarterly security reports to leadership", "Minutes showing decisions taken", "Strategy updates traced to review findings"]
+  },
+  "GV.SC": {
+    "plain": "Your suppliers are part of your attack surface. Run a programme to know them, rank them by criticality, put security in contracts, check them before and during the relationship, include them in incident plans, and handle the end of the relationship.",
+    "scenario": "ABC lists all 40 suppliers, marks the cloud host and payment gateway as critical, adds breach notification clauses to their contracts, reviews their security reports yearly, and revokes access when a contract ends.",
+    "evidence": ["Supplier inventory with criticality ratings", "Contract security clauses", "Supplier assessments and offboarding checklist"]
+  },
+  "ID.AM": {
+    "plain": "Keep up-to-date inventories of hardware, software, services, data and data flows, and rank them by how much they matter.",
+    "scenario": "ABC runs an automated asset inventory, tags the customer database and payment portal as 'critical', keeps a network diagram showing data flows to the card processor, and tracks end-of-life dates.",
+    "evidence": ["Hardware and software inventories", "Data inventory and classification", "Current network and data-flow diagrams"]
+  },
+  "ID.RA": {
+    "plain": "Find vulnerabilities and threats, estimate likelihood and impact, decide responses, manage changes and exceptions, handle vulnerability reports from outsiders, and check suppliers and products before you buy.",
+    "scenario": "ABC scans monthly, subscribes to CERT-In advisories and threat feeds, scores each risk in the register, publishes a security.txt for vulnerability disclosure, and assesses new vendors before signing.",
+    "evidence": ["Vulnerability scan reports", "Risk register with ratings and owners", "Vulnerability disclosure process", "Pre-purchase supplier assessments"]
+  },
+  "ID.IM": {
+    "plain": "Learn and improve from audits, tests, exercises and daily operations, and keep incident response and other plans current.",
+    "scenario": "After a tabletop ransomware exercise with its cloud provider, ABC records six lessons and updates its incident response plan within 30 days.",
+    "evidence": ["Lessons-learned register", "Exercise reports", "Version history of the incident response plan"]
+  },
+  "PR.AA": {
+    "plain": "Only the right people, services and devices get in, proven appropriately for the risk, with just the access they need, including physical access.",
+    "scenario": "ABC uses single sign-on with MFA for all staff, reviews admin rights every quarter, separates the people who request and approve payments, and badges control access to the server room.",
+    "evidence": ["Identity provider configuration with MFA", "Quarterly access review records", "Physical access logs"]
+  },
+  "PR.AT": {
+    "plain": "Everyone gets security awareness for their everyday work, and people in specialist roles get the deeper training their job needs.",
+    "scenario": "All staff do onboarding and annual awareness training plus monthly phishing simulations; developers get secure coding training; finance staff get payment-fraud training.",
+    "evidence": ["Training completion records", "Phishing simulation trends", "Role-based training plan"]
+  },
+  "PR.DS": {
+    "plain": "Protect the confidentiality, integrity and availability of data wherever it is (stored, moving, being used) and keep tested backups.",
+    "scenario": "ABC encrypts the customer database at rest, forces TLS everywhere, restricts who can query production data, and restores a backup to a test system every month to prove it works.",
+    "evidence": ["Encryption settings", "TLS configuration", "Backup logs and restore test results"]
+  },
+  "PR.PS": {
+    "plain": "Keep platforms (hardware, software, services) securely configured, patched and supported, log what happens, block unauthorized software, and build software securely.",
+    "scenario": "ABC uses hardened configuration baselines, patches critical flaws within 14 days, sends logs to a central system, allow-lists software on servers, and runs code scanning in its build pipeline.",
+    "evidence": ["Configuration baselines", "Patch compliance reports", "Central logging coverage", "Secure development policy and pipeline scan results"]
+  },
+  "PR.IR": {
+    "plain": "Design infrastructure so it resists attack and failure: segmented networks, protection from environmental threats, resilience mechanisms and enough capacity.",
+    "scenario": "ABC separates the payment environment from the office network, runs in two cloud availability zones, protects against DDoS, and monitors capacity before peak sale days.",
+    "evidence": ["Network segmentation design", "Resilience and failover architecture", "Capacity monitoring dashboards"]
+  },
+  "DE.CM": {
+    "plain": "Watch networks, the physical environment, user activity, suppliers' services and your systems for signs that something is wrong.",
+    "scenario": "ABC's SIEM collects logs from the firewall, identity provider, endpoints and cloud; alerts fire on impossible-travel logins and on unusual activity from its managed service provider's accounts.",
+    "evidence": ["Monitoring coverage map", "Alert rules", "Monitoring of third-party access"]
+  },
+  "DE.AE": {
+    "plain": "Make sense of alerts: analyze them, correlate sources, estimate impact and scope, share with the right people and tools, use threat intelligence, and declare an incident when criteria are met.",
+    "scenario": "An analyst correlates an impossible-travel login with a mass download, checks threat intelligence on the IP, estimates that 5,000 records may be affected, and declares an incident using ABC's written criteria.",
+    "evidence": ["Triage playbooks", "Written incident declaration criteria", "Case records showing correlation and analysis"]
+  },
+  "RS.MA": {
+    "plain": "Run the incident: execute the plan with third parties, triage and validate reports, categorize and prioritize, escalate, and decide when to start recovery.",
+    "scenario": "ABC's incident commander opens the plan, calls the cloud provider and forensics retainer, rates the incident 'high', escalates to the CEO, and later applies the recovery criteria.",
+    "evidence": ["Incident response plan", "Incident tickets with severity and timeline", "Escalation matrix"]
+  },
+  "RS.AN": {
+    "plain": "Investigate what happened and why (root cause), keep reliable records and evidence, and estimate how big the incident is.",
+    "scenario": "Investigators find the root cause (a reused password without MFA on a legacy admin page), preserve logs with hashes, and confirm the number of affected records.",
+    "evidence": ["Investigation report with root cause", "Evidence handling and chain-of-custody records", "Impact estimate"]
+  },
+  "RS.CO": {
+    "plain": "Notify and share information with internal and external stakeholders as laws, contracts and policy require.",
+    "scenario": "ABC informs its board, notifies CERT-In and the card processor within required timelines, and sends customers a clear notice.",
+    "evidence": ["Notification templates and contact lists", "Records of notifications sent and when", "Regulatory timeline checklist"]
+  },
+  "RS.MI": {
+    "plain": "Stop the incident from spreading (contain) and remove its cause (eradicate).",
+    "scenario": "ABC disables the compromised account and blocks the attacker's IPs (contain), then removes the web shell, rotates credentials and closes the legacy admin page (eradicate).",
+    "evidence": ["Containment and eradication steps in the incident record", "Credential rotation logs"]
+  },
+  "RC.RP": {
+    "plain": "Carry out recovery: start it from the response process, choose and order recovery actions, check backups are clean, set post-incident norms, verify restored systems, and formally end recovery with documentation.",
+    "scenario": "ABC restores the database from a verified clean backup, brings the payment portal back first because it is mission-critical, confirms integrity, and the incident commander signs off the end of recovery.",
+    "evidence": ["Recovery plan and runbooks", "Backup integrity checks", "Recovery sign-off and final incident report"]
+  },
+  "RC.CO": {
+    "plain": "Keep internal and external stakeholders updated on recovery progress, and use approved channels and messages for public updates.",
+    "scenario": "ABC posts approved status-page updates every two hours and briefs key customers directly until service is fully restored.",
+    "evidence": ["Communication plan with approvers", "Status page history", "Stakeholder briefing records"]
+  }
+}

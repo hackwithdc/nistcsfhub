@@ -1,0 +1,100 @@
+---
+id: 04
+title: Risk Management
+level: foundations
+minutes: 30
+summary: Knowing a risk exists is not enough. Risk management is the continuous cycle of finding, assessing, treating and monitoring risk against what the organization is willing to accept.
+---
+
+## The risk management cycle
+
+:::key
+**[[risk management]]** is the continuous process of identifying, assessing, responding to and monitoring risks so they stay within what the organization is willing to accept.
+:::
+
+1. **Frame**: set the context. What are our objectives, constraints and risk appetite?
+2. **Identify**: what could go wrong? Assets, threats, vulnerabilities.
+3. **Assess**: how likely is it and how bad would it be?
+4. **Respond**: what will we do about it?
+5. **Monitor**: is it changing? Are our responses working?
+
+:::note
+This cycle mirrors NIST's own Risk Management Framework thinking (SP 800-37, SP 800-30). CSF 2.0 Section 5.2 says the CSF can be integrated with those programmes.
+:::
+
+## Risk appetite and risk tolerance
+
+| Term | Meaning | ABC example |
+| --- | --- | --- |
+| [[risk appetite]] | The broad amount and type of risk an organization is willing to pursue or retain to meet its objectives | "We accept moderate risk to launch products quickly, but we have very low appetite for customer data exposure" |
+| [[risk tolerance]] | The acceptable variation around a specific objective, often measurable | "The payment portal may be down no more than 4 hours a year" |
+
+CSF 2.0 asks for both to be written down: GV.RM-02 says "Risk appetite and risk tolerance statements are established, communicated, and maintained."
+
+?? "No more than 4 hours of payment portal downtime per year" is best described as...
+- Risk appetite
++ Risk tolerance
+- Inherent risk
+=> It is a specific, measurable limit around one objective, which is what tolerance means.
+
+## Assessing risk: likelihood × impact
+
+A common way to assess risk is to rate likelihood and impact (for example 1 to 5 each) and combine them on a [[risk matrix]].
+
+| | Low impact | Medium impact | High impact |
+| --- | --- | --- | --- |
+| **High likelihood** | Medium | High | Critical |
+| **Medium likelihood** | Low | Medium | High |
+| **Low likelihood** | Low | Low | Medium |
+
+- **Qualitative** assessment uses words (low, medium, high). Quick and easy to discuss.
+- **Quantitative** assessment uses numbers and money (expected loss per year). More precise, needs good data.
+
+:::key
+Whatever method you choose, use it consistently. GV.RM-06: "A standardized method for calculating, documenting, categorizing, and prioritizing cybersecurity risks is established and communicated."
+:::
+
+## Responding to risk
+
+CSF 2.0 Section 5 lists the ways an organization can handle risk. For **negative** risks:
+
+| Response | Meaning | ABC example |
+| --- | --- | --- |
+| Mitigate | Reduce likelihood or impact with controls | Add MFA to the admin portal |
+| Transfer | Shift some of the impact to another party | Buy cyber insurance; contract terms with the hosting provider |
+| Avoid | Stop the activity that creates the risk | Stop storing full card numbers at all |
+| Accept | Knowingly live with it, within tolerance | Accept the risk of a low-value internal wiki outage |
+
+For **positive** risks (opportunities), the CSF lists realizing, sharing, enhancing or accepting them. GV.RM-07 asks for strategic opportunities to be part of cyber risk discussions.
+
+?? ABC decides to stop storing customer card numbers and use a payment provider's tokens instead. Which response is this?
+- Accept
++ Avoid (and partly transfer)
+- Ignore
+=> ABC removes the activity that created the risk. Some responsibility also moves to the payment provider.
+
+## The risk register
+
+A [[risk register]] is the living list of an organization's risks. Each row usually records:
+
+| Field | Example |
+| --- | --- |
+| Risk ID and description | R-012: Customer data exposed through unpatched web server |
+| Asset | Customer database |
+| Likelihood / Impact / Rating | 4 / 5 / Critical |
+| Owner | Head of IT |
+| Response | Mitigate: patch within 14 days, add WAF |
+| Residual rating | Medium |
+| Status and review date | In progress, review 30 June |
+
+CSF 2.0 names the risk register as one way to track the action plan that closes gaps between your Current and Target Profiles (Section 3.1, step 4).
+
+?? Why does each risk in a register need a named owner?
++ So someone is accountable for tracking and treating it
+- Because auditors like long tables
+- So the risk can be deleted later
+=> Without an owner, risks drift. Ownership is accountability in practice.
+
+## Continuous, not one-off
+
+Risks change as threats, technology and the business change. CSF 2.0's Preface puts it plainly: managing cybersecurity risk "must be a continuous process". That is why ID.IM (Improvement) and GV.OV (Oversight) exist.

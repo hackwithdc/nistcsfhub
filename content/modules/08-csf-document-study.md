@@ -1,0 +1,104 @@
+---
+id: 08
+title: NIST CSF 2.0 Document Study
+level: essentials
+minutes: 40
+summary: A guided, section-by-section reading of NIST CSWP 29. Keep the official PDF open next to this module and read along.
+---
+
+## How to read the document
+
+The official document is **NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0**, published **February 26, 2024**. It is short: 5 sections and 3 appendices. Read it in this order:
+
+1. Abstract, Audience, Preface (10 minutes)
+2. Section 1 Overview and Section 2 Core (20 minutes)
+3. Section 3 Profiles and Tiers (15 minutes)
+4. Sections 4 and 5 (15 minutes)
+5. Appendix A, one Function per sitting (use the Core modules here)
+6. Appendices B and C (10 minutes)
+
+:::note
+For each section, write down in your notes: (1) one sentence summary in your own words, (2) one new term, (3) one question. The notes panel on the right saves these in your browser.
+:::
+
+## Front matter: who it is for and what changed
+
+- **Abstract**: the CSF "offers a taxonomy of high-level cybersecurity outcomes that can be used by any organization — regardless of its size, sector, or maturity". It "does not prescribe how outcomes should be achieved."
+- **Audience**: mainly people who build and lead cybersecurity programmes, but also executives, boards, lawyers, HR, auditors, risk managers and policy makers.
+- **Note to Readers**: before 2.0 the CSF was called the "Framework for Improving Critical Infrastructure Cybersecurity". That title is dropped, because 2.0 is for everyone.
+- **Preface**: highlights what is new: emphasis on **governance** and **supply chains**, Quick Start Guides for smaller organizations, and online Implementation Examples and Informative References.
+
+?? What was the CSF called before version 2.0?
+- The Cyber Risk Management Standard
++ Framework for Improving Critical Infrastructure Cybersecurity
+- NIST SP 800-53
+=> The old title reflected its critical-infrastructure origins. CSF 2.0 is explicitly for all organizations.
+
+## Section 1: Overview
+
+Key points:
+
+- Three components: **Core**, **Organizational Profiles**, **Tiers**.
+- Supported by online resources: Informative References, Implementation Examples, Quick Start Guides, Community Profiles and Profile templates.
+- The CSF helps you **understand and assess**, **prioritize**, and **communicate**.
+- It is voluntary, but can also be adopted "through governmental policies and mandates", and is not country-specific.
+- It should be used with other frameworks and standards, not instead of them.
+
+## Section 2: The Core
+
+- The Core is outcomes arranged Function → Category → Subcategory (Fig. 1).
+- "These outcomes are not a checklist of actions to perform."
+- The order and size of Functions "does not imply the sequence or importance of achieving them."
+- Fig. 2 shows the wheel with GOVERN in the middle.
+- GOVERN, IDENTIFY, PROTECT and DETECT should happen **continuously**. RESPOND and RECOVER should be **ready at all times** and happen when incidents occur.
+- The Core applies to all ICT: IT, IoT, OT, cloud, mobile and AI.
+
+?? According to Section 2, which Functions help *prevent and prepare for* incidents?
++ GOVERN, IDENTIFY and PROTECT
+- DETECT, RESPOND and RECOVER
+- Only PROTECT
+=> "GOVERN, IDENTIFY, and PROTECT outcomes help prevent and prepare for incidents, while GOVERN, DETECT, RESPOND, and RECOVER outcomes help discover and manage incidents." Notice GOVERN is in both.
+
+## Section 3: Profiles and Tiers
+
+**Profiles (3.1).** Five steps to create and use an Organizational Profile (Fig. 3):
+
+1. Scope the Organizational Profile
+2. Gather the information needed
+3. Create the Organizational Profile
+4. Analyze the gaps between Current and Target, and create an action plan
+5. Implement the action plan, and update the Profile
+
+**Tiers (3.2).** Four Tiers, Partial → Risk Informed → Repeatable → Adaptive, describing "a progression from informal, ad hoc responses to approaches that are agile, risk-informed, and continuously improving." Tiers "should complement an organization's cybersecurity risk management methodology rather than replace it."
+
+You will practise both in the Profile Builder and Tier check tools.
+
+## Section 4: Online resources
+
+- **Informative References**: mappings to standards, guidelines, regulations. Some are narrower than a Subcategory (one SP 800-53 control), some broader.
+- **Implementation Examples**: "notional examples of concise, action-oriented steps". Verbs include share, document, develop, perform, monitor, analyze, assess and exercise. They are not a required baseline.
+- **Quick-Start Guides**: short guides for specific audiences and topics.
+
+These live online so they can be updated more often than the document itself.
+
+## Section 5: Communication and integration
+
+- Ways to handle risk: **mitigate, transfer, avoid, accept** negative risks; **realize, share, enhance, accept** positive risks.
+- **5.1** Fig. 5: information flows between **executives** (priorities, risk appetite), **managers** (Profiles, action plans) and **practitioners** (implementation, KPIs and KRIs).
+- **5.2** Integration with ERM (NIST IR 8286 series, SP 800-221), RMF (SP 800-37, SP 800-30, SP 800-53), privacy (NIST Privacy Framework), supply chain (SP 800-161r1) and emerging technology such as AI (AI RMF).
+
+?? In Fig. 5, who mainly provides key performance and key risk indicators upward?
+- Executives
+- Regulators
++ Practitioners
+=> Practitioners implement controls and measure results, and report KPIs and KRIs to managers and executives.
+
+## Appendices
+
+- **Appendix A**: the CSF Core. Table 1 lists all 22 Categories. Explore it in the Core Explorer, and study one Function per sitting with the GOVERN to RECOVER modules.
+- **Appendix B**: a "notional illustration" of the Tiers, split into Cybersecurity Risk **Governance** and Cybersecurity Risk **Management**.
+- **Appendix C**: the glossary. All 12 terms are in the nistploit Glossary, marked as NIST definitions.
+
+:::key
+After this module you have read the whole CSF 2.0 document. Everything from here is going deeper: one Function at a time, then applying it with Profiles and Tiers.
+:::

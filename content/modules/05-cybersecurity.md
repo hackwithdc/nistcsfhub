@@ -1,0 +1,90 @@
+---
+id: 05
+title: Cybersecurity Fundamentals
+level: foundations
+minutes: 30
+summary: The core ideas the CSF assumes you already know: the CIA triad, identity and access, defence in depth, the incident lifecycle and the vocabulary of attacks.
+---
+
+## The CIA triad
+
+Almost every security goal protects one of three properties of information:
+
+| Property | Meaning | If it fails at ABC |
+| --- | --- | --- |
+| [[confidentiality]] | Only authorized people can see it | Customer data leaks online |
+| [[integrity]] | It is accurate and has not been changed without authorization | An attacker changes bank details on invoices |
+| [[availability]] | It is there when needed | The payment portal is down for a day |
+
+:::key
+The CSF uses this language directly. PR.DS-01, PR.DS-02 and PR.DS-10 protect "the confidentiality, integrity, and availability" of data at rest, in transit and in use.
+:::
+
+?? Ransomware encrypts ABC's file server so staff cannot open files. Which property is most directly hit?
+- Confidentiality
+- Integrity
++ Availability
+=> The data still exists but cannot be used. Modern ransomware often also steals data, which hits confidentiality too.
+
+## Data states
+
+| State | Meaning | Typical protection |
+| --- | --- | --- |
+| At rest | Stored on disk, in a database, on backup | Encryption, access control |
+| In transit | Moving across a network | TLS, VPN |
+| In use | Being processed in memory | Access control, isolation, confidential computing |
+
+## Identity, authentication and access
+
+| Term | Meaning |
+| --- | --- |
+| Identification | Claiming who you are (a username) |
+| [[authentication]] | Proving it (password, token, fingerprint) |
+| Authorization | What you are allowed to do once proven |
+| [[MFA]] | Using two or more different factors: something you know, have or are |
+| [[least privilege]] | Give only the access needed to do the job |
+
+This is the PR.AA Category: "Access to physical and logical assets is limited to authorized users, services, and hardware". PR.AA-05 names least privilege and separation of duties.
+
+?? A finance clerk has admin rights on every server "just in case". Which principle is broken?
++ Least privilege
+- Availability
+- Non-repudiation
+=> Access should match the job. Extra rights increase the damage a mistake or a stolen account can do.
+
+## Common attacks, in one line each
+
+| Attack | What happens |
+| --- | --- |
+| [[phishing]] | A fake message tricks someone into clicking, paying or giving credentials |
+| [[ransomware]] | Malware encrypts or steals data and demands payment |
+| Credential stuffing | Leaked passwords from one site are tried on others |
+| Exploiting a vulnerability | Attackers use a known flaw in unpatched software |
+| Supply chain attack | Attackers compromise a supplier to reach its customers |
+| Insider threat | Someone with legitimate access misuses it, on purpose or by accident |
+| DDoS | Traffic floods a service until it is unavailable |
+
+## Defence in depth
+
+No single control is enough. Layer them so one failure does not mean total failure: awareness training, email filtering, MFA, patching, endpoint protection, logging and monitoring, backups, an incident plan. The CSF's six Functions are, in a sense, defence in depth for the whole organization.
+
+## Events, incidents and the response lifecycle
+
+| Term | Meaning |
+| --- | --- |
+| Event | Anything observable that happens (a login, an alert) |
+| Adverse event | An event with a possible negative effect |
+| [[incident]] | An occurrence that actually or potentially jeopardizes the CIA of information or systems, or violates policy |
+| [[indicator of compromise]] | Evidence that a system may have been breached (strange IP, known malware hash) |
+
+The response lifecycle (from NIST's incident response guidance) is roughly: **prepare → detect and analyze → contain, eradicate and recover → learn lessons**. In CSF 2.0 these map to DETECT (DE), RESPOND (RS) and RECOVER (RC), with preparation spread across GOVERN, IDENTIFY and PROTECT.
+
+?? In CSF 2.0, the outcome "Incidents are declared when adverse events meet the defined incident criteria" belongs to which Function?
+- RESPOND
++ DETECT
+- RECOVER
+=> It is DE.AE-08. Deciding that something *is* an incident is the end of detection and the trigger for response.
+
+## Backups and resilience
+
+Backups are useless unless they are protected and tested. CSF 2.0 says it twice: PR.DS-11 "Backups of data are created, protected, maintained, and tested" and RC.RP-03 "The integrity of backups and other restoration assets is verified before using them for restoration."
