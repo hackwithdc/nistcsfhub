@@ -23,6 +23,10 @@ NIST says organizations should pick a Tier that meets their goals and reduces ri
 @why Misusing Tiers is a classic mistake. NIST is explicit about it.
 @nist 12 | Tiers characterize the rigor
 @nist 13 | Tiers should complement
+@intro Tiers are one of the most misunderstood parts of the CSF. This lesson explains what they measure, and why they are not a maturity score you must max out.
+@relate Section 3.2 (PDF page 13) introduces Tiers, and Appendix B (PDF pages 29 to 30) describes each one. NIST says Tiers "characterize the rigor" of risk practices and "should complement an organization's cybersecurity risk management methodology rather than replace it".
+
+### The four Tiers as a ladder
 
 :::stack The four Tiers
 Tier 4 · Adaptive | Adapts using lessons and predictive indicators; part of the culture
@@ -31,15 +35,40 @@ Tier 2 · Risk Informed | Management approved; awareness but no organization-wid
 Tier 1 · Partial | Ad hoc, reactive, limited awareness
 :::
 
+?? Which Tier describes an ad hoc, reactive approach?
++ Tier 1 Partial
+- Tier 2 Risk Informed
+- Tier 4 Adaptive
+=> Tier 1 is case by case, with limited awareness of risk.
+
+### What Tiers measure, and what they don't
+
 Tiers "characterize the rigor of an organization's cybersecurity risk governance and management practices". They can inform your Current and Target Profiles. They are not a score for individual Subcategories, and NIST says they "should complement an organization's cybersecurity risk management methodology rather than replace it."
 
+?? Can you give a Tier score to a single Subcategory such as PR.AA-01?
+- Yes, every Subcategory has its own Tier
++ No, Tiers describe overall risk governance and management practices
+=> Use the Profile to rate individual outcomes; Tiers describe the overall approach.
+
+### Two columns: governance and management
+
 Appendix B splits each Tier into **Cybersecurity Risk Governance** (GOVERN) and **Cybersecurity Risk Management** (the other five Functions).
+
+?? Appendix B's "Cybersecurity Risk Governance" column relates mainly to which Function?
++ GOVERN
+- PROTECT
+- RECOVER
+=> The management column relates to the other five Functions.
 
 ## The four Tiers in short
 @learn The four Tiers side by side, for governance and for management.
 @why You'll use these descriptions to set a realistic Target Profile.
 @nist 29 | Application of the organizational cybersecurity risk strategy is managed in an ad hoc manner
 @nist 29 | The organization’s risk management practices are formally approved and expressed as policy
+@intro Here are the four Tiers side by side, so you can see how an organization changes as it moves up.
+@relate This table paraphrases Appendix B (PDF pages 29 to 30). Section 3.2 says organizations should choose Tiers that help them reach their goals and that "progression to higher Tiers is encouraged when risks or mandates are greater or when a cost-benefit analysis indicates" it.
+
+### Side by side
 
 | Tier | Governance, in short | Management, in short |
 | --- | --- | --- |
@@ -56,6 +85,8 @@ The table paraphrases Appendix B. Read the full wording in the official PDF or i
 - Tier 3 Repeatable
 => That exact phrase is the Tier 2 governance description in Appendix B.
 
+### Higher is not always better
+
 ?? Must every organization aim for Tier 4?
 - Yes
 + No. Move up when risks or mandates are greater or a cost-benefit analysis supports it
@@ -66,5 +97,15 @@ The table paraphrases Appendix B. Read the full wording in the official PDF or i
 @learn How to place an organization in a Tier from evidence.
 @why Placing an organization in a Tier is a real consulting task.
 @nist 29 | Notional Illustration of the CSF Tiers
+@intro Now apply the Tiers to a real organization. The Tier check asks a few questions and suggests which Tier descriptions fit best.
+@relate This practises choosing a Tier, as described in Section 3.2. The tool quotes Appendix B word for word, so you're comparing the organization against NIST's own descriptions.
+
+### How the Tier check works
 
 Open **Tools → Tier check**. Answer a few statements about how an organization works and see which Tier description fits best, for governance and management separately. Try it for ABC Technologies, then for an organization you know.
+
+?? Why does the Tier check rate governance and management separately?
++ Because an organization can be more rigorous in one than the other
+- Because NIST requires two different Tier numbers in every report
+- It doesn't matter, they are always the same
+=> For example, a startup may have good technical practices (management) but no formal policy (governance).

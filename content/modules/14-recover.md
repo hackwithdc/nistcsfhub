@@ -27,6 +27,10 @@ Recovery plan with priorities · RTO and RPO targets · backup integrity checks 
 @learn What RECOVER covers: running the recovery plan and communicating.
 @why Recovery is a business capability. The Maersk case study shows why.
 @nist 9 | RECOVER (RC) — Assets and operations
+@intro RECOVER brings the organization back to normal after an incident, safely and in the right order, and keeps people informed while it happens.
+@relate RECOVER is the last Function in Appendix A (PDF page 28). Section 2 says it "supports the timely restoration of normal operations to reduce the effects of cybersecurity incidents and enable appropriate communication during recovery efforts".
+
+### Recovering step by step
 
 :::flow Recovering from an incident
 Start the plan (RC.RP-01) | Once triggered by RESPOND
@@ -36,6 +40,14 @@ Restore and check | Confirm systems are clean and working
 Declare the end | Document and close the incident
 Communicate (RC.CO) | Tell stakeholders and the public what happened
 :::
+
+?? When is the recovery plan started?
+- Before any incident, every morning
++ Once it is triggered from the incident response process
+- Only after the lessons-learned meeting
+=> RC.RP-01: the recovery portion of the plan is executed once initiated from the response process.
+
+### What NIST says, and why it's more than backups
 
 NIST: "RECOVER supports the timely restoration of normal operations to reduce the effects of cybersecurity incidents and enable appropriate communication during recovery efforts."
 

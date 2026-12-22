@@ -343,7 +343,7 @@ for _f in json.loads((CONTENT / "csf-core.json").read_text(encoding="utf-8")):
 
 
 def lesson_meta(body):
-    meta = {"learn": "", "why": "", "nist": []}
+    meta = {"learn": "", "why": "", "intro": "", "relate": "", "nist": []}
     lines = body.split("\n")
     k = 0
     while k < len(lines) and (not lines[k].strip() or lines[k].startswith("@")):
@@ -352,12 +352,65 @@ def lesson_meta(body):
             meta["learn"] = inline(l[7:])
         elif l.startswith("@why "):
             meta["why"] = inline(l[5:])
+        elif l.startswith("@intro "):
+            meta["intro"] = inline(l[7:])
+        elif l.startswith("@relate "):
+            meta["relate"] = inline(l[8:])
         elif l.startswith("@nist "):
             r = nist_ref(l[6:], CORE_TEXT)
             if r:
                 meta["nist"].append(r)
         k += 1
     return meta, "\n".join(lines[k:])
+
+
+CHECK_RE = re.compile(r'<div class="check" data-i="\d+"></div>')
+
+
+def qs_block(found):
+    if not found:
+        return ""
+    n = len(found)
+    return (f'<div class="qs"><p class="qs-h">✍️ Check your understanding · {n} question{"s" if n > 1 else ""}</p>'
+            + "".join(found) + "</div>")
+
+
+def objective_html(lm):
+    if not lm.get("learn"):
+        return ""
+    why = f'<p class="obj-why"><b>Why it matters:</b> {lm["why"]}</p>' if lm.get("why") else ""
+    return f'<section class="objective"><span class="sec-k">🎯 Objective</span><p>By the end of this lesson you can explain {lm["learn"][0].lower() + lm["learn"][1:] if lm["learn"][1:2].islower() else lm["learn"]}</p>{why}</section>'
+
+
+def structured(body, checks, lm, where, strict=True):
+    """Introduction -> Objective -> Topic 1..n, each topic ending with its own questions."""
+    parts = re.split(r"^### (.+)$", body, flags=re.M)
+    pre, topics = parts[0], list(zip(parts[1::2], parts[2::2]))
+    pre_html = md_to_html(pre, checks) if pre.strip() else ""
+    pre_q = CHECK_RE.findall(pre_html)
+    pre_html = CHECK_RE.sub("", pre_html)
+    intro = (f'<p class="lead-in">{lm["intro"]}</p>' if lm.get("intro") else "") + pre_html
+    out = [f'<section class="intro"><span class="sec-k">👋 Introduction</span>{intro}</section>' if intro.strip() else ""]
+    out.append(objective_html(lm))
+    titles = []
+    if strict and not topics:
+        problems.append(f"{where}: no '### ' topics")
+    if strict and not lm.get("intro"):
+        problems.append(f"{where}: no @intro line")
+    for k, (t, md) in enumerate(topics):
+        h = md_to_html(md, checks)
+        found = CHECK_RE.findall(h)
+        if k == 0:
+            found = pre_q + found
+        h = CHECK_RE.sub("", h)
+        if strict and not (1 <= len(found) <= 3):
+            problems.append(f"{where}: topic '{t.strip()}' has {len(found)} questions (want 1-3)")
+        titles.append(t.strip())
+        out.append(f'<section class="topic" id="topic-{k + 1}"><div class="topic-h"><span>Topic {k + 1} of {len(topics)}</span><h3>{inline(t.strip())}</h3></div>'
+                   f'<div class="topic-b">{h}</div>{qs_block(found)}</section>')
+    if not topics and pre_q:
+        out.append(qs_block(pre_q))
+    return "".join(out), titles
 
 
 def parse_module(path):
@@ -385,7 +438,8 @@ def parse_module(path):
         lm, body = lesson_meta(body)
         if not lm["learn"]:
             problems.append(f"{path.name}: lesson '{title.strip()}' has no @learn line")
-        lessons.append({"title": title.strip(), "html": md_to_html(body, checks), "checks": checks, **lm})
+        html_, topics = structured(body, checks, lm, f"{path.name}: lesson '{title.strip()}'")
+        lessons.append({"title": title.strip(), "html": html_, "topics": topics, "checks": checks, **lm})
     return {
         "id": meta["id"], "title": meta["title"], "level": meta["level"],
         "minutes": int(meta.get("minutes", 20)), "summary": meta.get("summary", ""),
@@ -411,34 +465,61 @@ def core_lessons(fn, core, notes, guide, rng):
                f'<p><b>Evidence:</b> {"; ".join(inline(e) for e in guide[s["id"]][2])}</p>' if s["id"] in guide else "")
             + '</div>'
             for s in cat["subcategories"])
-        body = (
-            f'<blockquote class="nist"><span class="src">NIST CSF 2.0 · Appendix A</span>'
-            f'<b>{html.escape(cat["name"])} ({cat["id"]})</b>: {html.escape(cat["desc"])}</blockquote>'
-            f'<h3>In simple words</h3><p>{inline(n["plain"])}</p>'
-            f'<h3>The {len(cat["subcategories"])} outcomes, one by one</h3>'
-            f'<p class="fine">Bold line = official NIST text. "In plain words", "Ask" (the question an auditor or assessor would ask) and "Evidence" are nistcsfhub study notes.</p>'
-            f'<div class="scards">{rows}</div>'
-            f'<aside class="call example"><b>Example: ABC Technologies</b><p>{inline(n["scenario"])}</p></aside>'
-            f'<h3>Evidence you could look for</h3><ul>' + "".join(f"<li>{inline(e)}</li>" for e in n["evidence"]) + "</ul>"
-            f'<p class="fine">The explanation, scenario and evidence ideas are nistcsfhub practice material, not NIST text. '
-            f'See NIST\'s official Implementation Examples in the CSF 2.0 Reference Tool.</p>'
-        )
-        right = rng.choice(cat["subcategories"])
-        wrong = rng.sample([s for cid, s in all_subs if cid != cat["id"]], 2)
-        opts = [right] + wrong
-        rng.shuffle(opts)
-        check = {
-            "q": f"Which outcome belongs to {cat['name']} ({cat['id']})?",
-            "options": [o["text"] for o in opts],
-            "answer": opts.index(right),
-            "why": f"{right['id']}: {right['text']}.",
-        }
-        body += '<div class="check" data-i="0"></div>'
+        cat_subs = cat["subcategories"]
+        same_fn = [x for c in fn["categories"] for x in c["subcategories"] if c["id"] != cat["id"]]
+        other_fn = [s for cid, s in all_subs if not cid.startswith(fn["id"])]
+        checks = []
+
+        def add_check(q, right, wrongs, text, why):
+            opts = [right] + wrongs
+            rng.shuffle(opts)
+            checks.append({"q": q, "options": [text(o) for o in opts], "answer": opts.index(right), "why": why})
+            return f'<div class="check" data-i="{len(checks) - 1}"></div>'
+
+        # Topic 1: what NIST asks for
+        right = rng.choice(cat_subs)
+        q1 = add_check(f"Which outcome belongs to {cat['name']} ({cat['id']})?", right,
+                       rng.sample([s for cid, s in all_subs if cid != cat["id"]], 2),
+                       lambda o: o["text"], f"{right['id']}: {right['text']}.")
+        t1 = (f'<blockquote class="nist"><span class="src">NIST CSF 2.0 · Appendix A</span>'
+              f'<b>{html.escape(cat["name"])} ({cat["id"]})</b>: {html.escape(cat["desc"])}</blockquote>'
+              f'<p>This Category has <b>{len(cat_subs)} outcomes</b>. Read each official line, then the study notes under it: '
+              f'"In plain words" explains it, "Ask" is the question an auditor would ask, "Evidence" is what would prove it.</p>'
+              f'<div class="scards">{rows}</div>')
+        # Topic 2: what it looks like in practice
+        pick = rng.choice([x for x in cat_subs if x["id"] in guide])
+        pool = [x for x in cat_subs if x is not pick] if len(cat_subs) >= 3 else same_fn
+        q2 = add_check(f'Which outcome is this, in plain words: "{re.split(r"(?<=[.!?])\s", guide[pick["id"]][0])[0]}"', pick,
+                       rng.sample(pool, 2), lambda o: f'{o["id"]}: {o["text"]}', f'{pick["id"]}: {pick["text"]}.')
+        t2 = (f'<aside class="call example"><b>Example: ABC Technologies</b><p>{inline(n["scenario"])}</p></aside>'
+              f'<p>Notice how the example is about <b>results</b> (what is true at ABC), not about which tool ABC bought. '
+              f'That is how every CSF outcome is written.</p>')
+        # Topic 3: evidence
+        ev_sub = rng.choice([x for x in cat_subs if x["id"] in guide and guide[x["id"]][2]])
+        wrong_ev = [x for x in rng.sample([o for o in other_fn if o["id"] in guide and guide[o["id"]][2]], 2)]
+        right_ev = {"id": ev_sub["id"], "ev": guide[ev_sub["id"]][2][0]}
+        q3 = add_check(f"Which would be the best evidence for {ev_sub['id']} ({ev_sub['text'][:70]}{'…' if len(ev_sub['text']) > 70 else ''})?",
+                       right_ev, [{"id": o["id"], "ev": guide[o["id"]][2][0]} for o in wrong_ev],
+                       lambda o: o["ev"], f"It directly shows {ev_sub['id']} is achieved. The other options are evidence for outcomes in other Functions.")
+        t3 = ('<p>In an assessment you are asked to <b>prove</b> outcomes, not describe them. These are typical things to look for:</p><ul>'
+              + "".join(f"<li>{inline(e)}</li>" for e in n["evidence"]) + "</ul>"
+              f'<p class="fine">The explanation, scenario and evidence ideas are nistcsfhub practice material, not NIST text. '
+              f'See NIST\'s official Implementation Examples in the CSF 2.0 Reference Tool.</p>')
+        md_topics = [("What NIST asks for", t1, q1), ("What it looks like in practice", t2, q2), ("Evidence an auditor would ask for", t3, q3)]
         plain0 = re.split(r"(?<=[.!?])\s", n["plain"])[0] if n["plain"] else ""
-        lessons.append({"title": f"{cat['id']} · {cat['name']}", "html": body, "checks": [check], "cat": cat["id"],
-                        "learn": inline(f"What {cat['name']} ({cat['id']}) asks an organization to achieve, all {len(cat['subcategories'])} outcomes one by one, and what an auditor would check for each."),
-                        "why": inline(f"It is one of the {len(fn['categories'])} Categories of {fn['name'].upper()}. {plain0}"),
-                        "nist": [r for r in [nist_ref(cat["id"], CORE_TEXT)] + [nist_ref(x["id"], CORE_TEXT) for x in cat["subcategories"][:2]] if r]})
+        lm = {"learn": inline(f"What {cat['name']} ({cat['id']}) asks an organization to achieve, all {len(cat_subs)} outcomes one by one, and what an auditor would check for each."),
+              "why": inline(f"It is one of the {len(fn['categories'])} Categories of {fn['name'].upper()}, and each of its {len(cat_subs)} outcomes is something you may have to rate in a Profile or prove to an auditor."),
+              "intro": inline(n["plain"]),
+              "relate": inline(f"You are inside Appendix A, the CSF Core: Function {fn['name'].upper()} ({fn['id']}), Category {cat['id']}. "
+                               f"{fn['name'].upper()} has {len(fn['categories'])} Categories; this one holds {len(cat_subs)} of the 106 outcomes. "
+                               f"Each outcome ID ({cat_subs[0]['id']}, {cat_subs[1]['id'] if len(cat_subs) > 1 else ''}…) is what you would rate in a Current and Target Profile."),
+              "nist": [r for r in [nist_ref(cat["id"], CORE_TEXT)] + [nist_ref(x["id"], CORE_TEXT) for x in cat_subs] if r]}
+        parts = [f'<section class="intro"><span class="sec-k">👋 Introduction</span><p class="lead-in">{lm["intro"]}</p></section>', objective_html(lm)]
+        for k, (t, h, q) in enumerate(md_topics):
+            parts.append(f'<section class="topic" id="topic-{k + 1}"><div class="topic-h"><span>Topic {k + 1} of 3</span><h3>{t}</h3></div>'
+                         f'<div class="topic-b">{h}</div>{qs_block([q])}</section>')
+        lessons.append({"title": f"{cat['id']} · {cat['name']}", "html": "".join(parts), "checks": checks, "cat": cat["id"],
+                        "topics": [t for t, _, _ in md_topics], **lm})
     return lessons
 
 
