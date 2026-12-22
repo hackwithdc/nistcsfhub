@@ -103,31 +103,119 @@ This cycle mirrors NIST's own Risk Management Framework thinking (SP 800-37, SP 
 @why GV.RM-02 asks for both to be set and communicated. Interviewers love this question.
 @nist GV.RM-02
 @nist 15 | risk appetite and tolerance
-@intro Two terms that sound alike, and one of the most common interview questions. This lesson separates the broad willingness to take risk from the measurable limits.
+@intro These two words sound alike and confuse almost everyone at first. This lesson starts with your own money, then moves to a company step by step, with a simple picture at the end.
 @relate GV.RM-02 says "Risk appetite and risk tolerance statements are established, communicated, and maintained." Section 5 of the CSF adds that understanding appetite and tolerance "as outlined in GOVERN" is what lets an organization prioritize its cybersecurity activities. Your Target Profile should reflect them.
 
-### Appetite vs tolerance
+### First, an everyday example
 
-| Term | Meaning | ABC example |
-| --- | --- | --- |
-| [[risk appetite]] | The broad amount and type of risk an organization is willing to pursue or retain to meet its objectives | "We accept moderate risk to launch products quickly, but we have very low appetite for customer data exposure" |
-| [[risk tolerance]] | The acceptable variation around a specific objective, often measurable | "The payment portal may be down no more than 4 hours a year" |
+Forget companies for a minute. Think about your own money.
 
-?? "We have very low appetite for customer data exposure" is a statement of...
+:::example Your savings
+**Your appetite (the big rule):** "I am happy to take *some* risk with my long-term savings to grow them. But I take *almost no* risk with my emergency money."
+
+**Your tolerance (the exact limits):** "If my mutual fund falls by up to 10%, that's OK, I'll wait. If it falls by more than 10%, I stop and rethink. My emergency money stays in the bank: losing even ₹1 is not OK."
+:::
+
+See the difference?
+
+- **Appetite** is your general attitude: *how much risk do I want to take, and on what?* It's words, not exact numbers.
+- **Tolerance** is the exact line you won't cross: *how far can things go before I act?* It's usually a number.
+
+:::key
+Memory trick: **Appetite = how hungry you are for risk. Tolerance = how far you can stretch before it hurts.**
+:::
+
+?? "I'm OK with a little risk to grow my savings" is an example of...
 + Risk appetite
 - Risk tolerance
-- Residual risk
-=> It is broad and qualitative. A tolerance would put a number on it.
+=> It's a general attitude in words, with no exact limit.
 
-### What the CSF asks for
-
-CSF 2.0 asks for both to be written down: GV.RM-02 says "Risk appetite and risk tolerance statements are established, communicated, and maintained."
-
-?? "No more than 4 hours of payment portal downtime per year" is best described as...
+?? "If my investment drops more than 10%, I will sell" is an example of...
 - Risk appetite
 + Risk tolerance
-- Inherent risk
-=> It is a specific, measurable limit around one objective, which is what tolerance means.
+=> It's an exact, measurable line that triggers action.
+
+### Risk appetite in a business
+
+Now the same idea for an organization. **Risk appetite** is the amount and type of risk an organization is willing to take to reach its goals. The board and senior leaders decide it.
+
+An organization doesn't have one appetite for everything. It has a different appetite for different kinds of risk:
+
+| Kind of risk | ABC's appetite | Why |
+| --- | --- | --- |
+| Launching new features quickly | **High** | Speed wins customers |
+| Trying new marketing tools | **Medium** | Some failures are fine |
+| Customer card and personal data exposure | **Very low** | A leak hurts customers, breaks the law and destroys trust |
+| Payment portal being down | **Low** | Shops can't take payments |
+
+?? Who usually decides an organization's risk appetite?
++ The board and senior leaders
+- Any employee
+- The firewall vendor
+=> Appetite is a governance decision, which is why it sits in GOVERN.
+
+### Risk tolerance: turning appetite into numbers
+
+"Very low appetite for downtime" is a good start, but an engineer can't measure "very low". So each appetite is turned into **tolerances**: exact limits that people can measure and check.
+
+| ABC's appetite (words) | ABC's tolerance (numbers) |
+| --- | --- |
+| Very low appetite for customer data exposure | Zero confirmed customer records exposed. Any suspected exposure goes to the CEO within 1 hour |
+| Low appetite for payment portal downtime | No more than 4 hours of downtime a year, and no single outage longer than 30 minutes |
+| Low appetite for unpatched systems | Critical security patches applied within 7 days |
+| Medium appetite for supplier risk | New critical suppliers checked before signing; others within 90 days |
+
+?? ABC's tolerance for critical patches is 7 days. A critical patch has waited 12 days. What should happen?
+- Nothing, 12 days is close enough
++ It is outside tolerance, so it must be reported and acted on
+- Change the tolerance to 14 days so it fits
+=> Crossing a tolerance is the signal to escalate and fix. Quietly moving the line defeats the purpose.
+
+### Picture it as zones
+
+:::stack Where is the risk right now?
+Red: outside tolerance | Stop. Escalate to leaders and act now
+Amber: near the limit | Allowed, but watch closely and plan a fix
+Green: inside appetite | Normal. Carry on and keep monitoring
+:::
+
+Every time ABC measures something, such as patch time, downtime or exposed records, it checks which zone it's in. Green is fine. Amber is a warning. Red means the risk is bigger than leaders agreed to accept.
+
+?? A measurement is in the red zone. What does that mean?
++ The risk is bigger than leaders agreed to accept, so it must be escalated
+- Everything is fine
+- The tolerance was wrong and should be deleted
+=> Red means outside tolerance: time to tell leaders and act.
+
+### Where the CSF uses them
+
+The CSF puts appetite and tolerance inside GOVERN, in the Risk Management Strategy Category:
+
+:::nist 21
+GV.RM-02: ==Risk appetite and risk tolerance statements== are established, communicated, and maintained
+:::
+
+That means three things: **write them down** (established), **tell people** (communicated), and **keep them up to date** (maintained).
+
+Section 5 explains why they matter:
+
+:::nist 15
+With an understanding of stakeholder expectations and ==risk appetite and tolerance== (as outlined in GOVERN), an organization can ==prioritize cybersecurity activities== to make informed decisions about cybersecurity expenditures and actions.
+:::
+
+In simple words: once you know how much risk is OK, you know **what to fix first and how much to spend**. Your Target Profile should match your appetite: a very low appetite for data exposure means high-priority targets for outcomes like PR.DS-01 (data at rest is protected).
+
+?? What three things does GV.RM-02 ask for?
++ Appetite and tolerance statements are established, communicated and maintained
+- Buy insurance, hire staff, install firewalls
+- Appetite only, tolerance is optional
+=> Write them down, tell people, keep them up to date.
+
+?? Why do appetite and tolerance help an organization prioritize?
++ They show which risks are too big and must be fixed first
+- They list every product to buy
+- They replace the risk register
+=> Section 5: they let you make informed decisions about spending and actions.
 
 ## Assessing risk: likelihood × impact
 @learn How to score a risk using likelihood and impact on a 5×5 scale.
