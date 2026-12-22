@@ -629,6 +629,26 @@
     }
     return paras.map(docPara).join("");
   };
+  /* ---------------- reading timer for the document page ---------------- */
+  let docTimer = null, lastAct = Date.now(), tickN = 0;
+  const fmtT = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h} h ${m} min` : m ? `${m} min ${String(x).padStart(2, "0")} s` : `${x} s`; };
+  const docTotal = () => Object.values(S.docTime || {}).reduce((a, b) => a + b, 0);
+  ["scroll", "mousemove", "keydown", "touchstart", "click", "wheel"].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
+  function stopDocTimer() { if (docTimer) { clearInterval(docTimer); docTimer = null; save(); } }
+  function startDocTimer(k) {
+    stopDocTimer(); S.docTime = S.docTime || {}; lastAct = Date.now();
+    docTimer = setInterval(() => {
+      if (!location.hash.startsWith("#/csf")) return stopDocTimer();
+      const active = !document.hidden && document.hasFocus() && Date.now() - lastAct < 90000;
+      const st = $("#rtstate");
+      if (active) { S.docTime[k] = (S.docTime[k] || 0) + 1; if (++tickN % 5 === 0) save(); }
+      if (st) { st.textContent = active ? "● reading" : "❚❚ paused"; st.className = active ? "on" : ""; }
+      const a = $("#rtsec"), b = $("#rttot"), c = $(`.doctoc a[href="#/csf/${k}"] .tsec`);
+      if (a) a.textContent = fmtT(S.docTime[k]); if (b) b.textContent = fmtT(docTotal()); if (c) c.textContent = "⏱ " + fmtT(S.docTime[k]);
+    }, 1000);
+  }
+  addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+  addEventListener("pagehide", save);
   views.csf = (k) => {
     const i = Math.max(0, DOCSECS.findIndex(s => s.k === k)); const sec = DOCSECS[i];
     S.docRead = S.docRead || {}; const nRead = DOCSECS.filter(s => S.docRead[s.k]).length;
@@ -637,10 +657,11 @@
       <p class="lede">The whole official text, section by section, with NIST's own figures. The words are NIST's, exactly as published. Hard English words are underlined: tap one for a simple meaning.</p>
       <div class="docwrap">
         <nav class="panel doctoc" aria-label="Sections of the document"><p class="kicker">${nRead}/${DOCSECS.length} sections read</p>${bar(Math.round(nRead / DOCSECS.length * 100))}
-          ${DOCSECS.map((s, j) => `<a href="#/csf/${s.k}" ${j === i ? 'aria-current="page"' : ""} class="${S.docRead[s.k] ? "ok" : ""}"><i>${S.docRead[s.k] ? "✓" : ""}</i><span><b>${esc(s.t)}</b><small>${esc(s.sub)}</small></span></a>`).join("")}
+          <p class="rttotal">⏱ Total reading time <b id="rttot">${fmtT(docTotal())}</b></p>
+          ${DOCSECS.map((s, j) => `<a href="#/csf/${s.k}" ${j === i ? 'aria-current="page"' : ""} class="${S.docRead[s.k] ? "ok" : ""}"><i>${S.docRead[s.k] ? "✓" : ""}</i><span><b>${esc(s.t)}</b><small>${esc(s.sub)}</small><small class="tsec">${(S.docTime || {})[s.k] ? "⏱ " + fmtT(S.docTime[s.k]) : ""}</small></span></a>`).join("")}
           <p class="fine" style="margin:12px 0 0"><a href="${PDF}" target="_blank" rel="noopener">Open the original PDF ↗</a></p></nav>
         <article class="panel docread">
-          <div class="doctools">${hwToggle()}<button type="button" class="btn sm" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn sm" data-fs="1" aria-label="Bigger text">A+</button><a class="btn sm" href="${PDF}#page=${sec.pages[0]}" target="_blank" rel="noopener">PDF p.${sec.pages[0]} ↗</a></div>
+          <div class="doctools"><span class="rtimer" title="Counts only while this page is open and you are reading. It pauses when you switch tabs or stop for 90 seconds.">⏱ This section <b id="rtsec">${fmtT((S.docTime || {})[sec.k])}</b> <span id="rtstate">● reading</span></span>${hwToggle()}<button type="button" class="btn sm" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn sm" data-fs="1" aria-label="Bigger text">A+</button><a class="btn sm" href="${PDF}#page=${sec.pages[0]}" target="_blank" rel="noopener">PDF p.${sec.pages[0]} ↗</a></div>
           <p class="kicker">Section ${i + 1} of ${DOCSECS.length}</p><h2 class="h2" style="margin-top:4px">${esc(sec.t)}</h2>
           <div class="docbody" style="font-size:${size}px">${sec.pages.map(pg => `<div class="dpage" id="p${pg}"><span class="dpn">PDF page ${pg}</span>${docPage(pg)}</div>`).join("")}</div>
           <p class="fine">Text taken from the official PDF so it is easy to read and search. Some tables are simplified; the PDF is the authoritative version.</p>
@@ -648,7 +669,7 @@
             <button class="btn ${S.docRead[sec.k] ? "" : "pri"}" id="docdone" type="button">${S.docRead[sec.k] ? "✓ Read · undo" : "Mark as read"}</button>
             ${i < DOCSECS.length - 1 ? `<a class="btn" href="#/csf/${DOCSECS[i + 1].k}">${esc(DOCSECS[i + 1].t)} ›</a>` : "<span></span>"}</div>
         </article></div>`;
-    markWords($(".docbody", app));
+    markWords($(".docbody", app)); startDocTimer(sec.k);
     $$("[data-fs]", app).forEach(b => b.addEventListener("click", () => { S.docSize = Math.max(14, Math.min(22, (S.docSize || 17) + +b.dataset.fs)); save(); $(".docbody", app).style.fontSize = S.docSize + "px"; }));
     $("#docdone").addEventListener("click", () => { if (S.docRead[sec.k]) delete S.docRead[sec.k]; else { S.docRead[sec.k] = Date.now(); touch(); } save(); route(); });
     const anchor = (location.hash.split("#")[2] || ""); if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }), 40);
