@@ -628,3 +628,10 @@ details.ns-block:not([open])>summary::after{content:" ▸"}
 .dgl div{padding:10px 0;border-bottom:1px solid var(--line)}
 .dgl dt{font-weight:700;color:var(--hot)}
 .dgl dd{margin:4px 0 0}
+.rttotal{margin:10px 0 6px;font-size:13px;color:var(--soft)}
+.rttotal b{color:var(--ink);font-family:var(--mono)}
+.doctoc .tsec{color:var(--hot);font-family:var(--mono);font-size:11px}
+.rtimer{margin-right:auto;align-self:center;font-size:13px;color:var(--soft)}
+.rtimer b{font-family:var(--mono);color:var(--ink)}
+#rtstate{font:600 11px var(--mono);margin-left:6px;color:var(--soft)}
+#rtstate.on{color:var(--ok)}
