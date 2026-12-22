@@ -487,6 +487,45 @@
       ${groups.map(g => `<section class="sect"><h2 class="h2">${esc(g)}</h2><div class="grid g2">${D.resources.filter(r => r.group === g).map(r => `<a class="panel pad" style="text-decoration:none;display:block" href="${esc(r.url)}" target="_blank" rel="noopener"><b>${esc(r.title)} ↗</b><p class="fine" style="margin:6px 0 0">${esc(r.note)}</p></a>`).join("")}</div></section>`).join("")}
       <section class="sect panel pad"><h2 class="h2">How to cite the CSF</h2><p class="mono" style="font-size:14px">National Institute of Standards and Technology (2024) The NIST Cybersecurity Framework (CSF) 2.0. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 29. https://doi.org/10.6028/NIST.CSWP.29</p></section>`;
   };
+  /* ---------------- community: people, papers, videos ---------------- */
+  const COM = D.community || { people: [], papers: [], videos: [] };
+  const comLesson = ref => {
+    if (!ref) return "";
+    const [mid, li] = ref.split("/"); const m = D.modules.find(x => x.id === mid); const l = m && m.lessons[+li];
+    return l ? `<a class="chip" href="#/m/${mid}/${li}">📖 Module ${esc(mid)} · ${esc(l.title)}</a>` : "";
+  };
+  const comHead = (kicker, title, lede) => `<p class="kicker">${kicker}</p><h1 class="h1">${title}</h1><p class="lede">${lede}</p>
+    <div class="row comtabs" role="navigation" aria-label="Learn from others">
+      <a class="btn ${location.hash.startsWith("#/people") ? "pri" : ""}" href="#/people">👥 GRC people</a>
+      <a class="btn ${location.hash.startsWith("#/papers") ? "pri" : ""}" href="#/papers">📄 Free papers</a>
+      <a class="btn ${location.hash.startsWith("#/videos") ? "pri" : ""}" href="#/videos">▶ Videos</a></div>`;
+  const comFoot = () => `<p class="fine sect">Links checked ${esc(COM.checked || "")}. Not affiliated with anyone listed; they're here for their public work. Spotted a broken link or know someone great? <a href="https://github.com/hackwithdc/nistcsfhub/issues" target="_blank" rel="noopener">Open an issue</a>.</p>`;
+  const initials = n => n.replace(/,.*$/, "").split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+  views.people = () => {
+    app.innerHTML = comHead("Learn from others", "GRC people to follow", "Practitioners whose public work teaches GRC well. Each card says what they're known for and which part of this course their work helps with.")
+      + `<div class="grid g2 sect people">${COM.people.map(p => `<article class="panel pad person">
+          <div class="ph"><span class="av">${esc(initials(p.name))}</span><div><h3>${esc(p.name)}</h3><div>${p.tags.map(t => `<span class="chip">${esc(t)}</span>`).join(" ")}</div></div></div>
+          <p>${esc(p.known_for)}</p>
+          <p class="fine"><b>Learn from them:</b> ${esc(p.learn)}</p>
+          <div class="row">${p.links.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}</div>
+        </article>`).join("")}</div>` + comFoot();
+  };
+  views.papers = () => {
+    const groups = [...new Set(COM.papers.map(p => p.group))];
+    app.innerHTML = comHead("Learn from others", "Free GRC research papers", "Reports, papers and laws that are free to read. Each one says why it's worth your time and links to the lesson it goes with.")
+      + groups.map(g => `<section class="sect"><h2 class="h2">${esc(g)}</h2><div class="grid g2">${COM.papers.filter(p => p.group === g).map(p => `<article class="panel pad paper">
+          <span class="chip hot">${esc(p.year)}</span> <span class="fine">${esc(p.by)}</span>
+          <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)} ↗</a></h3>
+          <p>${esc(p.why)}</p>${comLesson(p.lesson)}</article>`).join("")}</div></section>`).join("") + comFoot();
+  };
+  views.videos = () => {
+    const groups = [...new Set(COM.videos.map(v => v.group))];
+    app.innerHTML = comHead("Learn from others", "GRC videos", "Hand-picked videos on YouTube. Click a picture to watch it on YouTube.")
+      + groups.map(g => `<section class="sect"><h2 class="h2">${esc(g)}</h2><div class="grid g3 vids">${COM.videos.filter(v => v.group === g).map(v => `<a class="panel vid" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">
+          <span class="thumb"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg"><span class="play" aria-hidden="true">▶</span></span>
+          <span class="vb"><b>${esc(v.title)}</b>${v.channel ? `<span class="fine">${esc(v.channel)}</span>` : ""}<span class="fine">${esc(v.why)}</span><span class="chip">Watch on YouTube ↗</span></span></a>`).join("")}</div></section>`).join("") + comFoot();
+    $$(".vid img").forEach(img => img.addEventListener("error", () => img.closest(".thumb").classList.add("noimg")));
+  };
   views.notfound = () => { app.innerHTML = `<div class="empty"><h1 class="h2">404 · page not found</h1><p><a href="#/">Go home</a></p></div>`; };
 
   /* ---------------- modal (search + games) ---------------- */

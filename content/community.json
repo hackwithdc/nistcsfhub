@@ -1,0 +1,78 @@
+{
+  "checked": "2026-12-22",
+  "people": [
+    {
+      "name": "Jack Jones",
+      "known_for": "Created FAIR (Factor Analysis of Information Risk), the best-known method for putting money figures on cyber risk. Chairman of the FAIR Institute and a former CISO at Nationwide and Huntington Bank.",
+      "learn": "Risk quantification: the ideas behind module 04's SLE and ALE, taken much further.",
+      "tags": ["Risk quantification", "FAIR"],
+      "links": [{"label": "RSAC profile", "url": "https://www.rsaconference.com/experts/Jack%20Jones"}]
+    },
+    {
+      "name": "Phil Venables",
+      "known_for": "Long-time security and risk leader, co-founder and board member of the Center for Internet Security (CIS). His blog is full of essays on security governance, risk and how boards think about cyber.",
+      "learn": "How senior leaders connect cybersecurity to business risk (GOVERN, modules 02 and 17).",
+      "tags": ["Governance", "Board-level risk"],
+      "links": [{"label": "Blog", "url": "https://www.philvenables.com/"}]
+    },
+    {
+      "name": "Gerald Auger, PhD",
+      "known_for": "Runs Simply Cyber, a YouTube channel and podcast that helps people break into cybersecurity, with a lot of GRC career content, including GRC interview questions and answers.",
+      "learn": "GRC careers and interview prep (module 19).",
+      "tags": ["Careers", "YouTube"],
+      "links": [{"label": "YouTube", "url": "https://www.youtube.com/@simplycyber"}, {"label": "Simply Cyber", "url": "https://simplycyber.io"}]
+    },
+    {
+      "name": "Ayoub Fandi",
+      "known_for": "Security assurance automation lead at GitLab, creator of the GRC Engineer newsletter and podcast, and co-author of the GRC Engineering Manifesto.",
+      "learn": "Modern, automated GRC: turning compliance evidence into code.",
+      "tags": ["GRC engineering", "Newsletter"],
+      "links": [{"label": "GRC Engineer newsletter", "url": "https://substack.com/@grcengineer"}]
+    },
+    {
+      "name": "AJ Yawn",
+      "known_for": "Cloud security and compliance practitioner, founder of ByteChek, and SANS instructor who has taught continuous compliance automation.",
+      "learn": "Cloud compliance and GRC engineering in practice.",
+      "tags": ["Cloud compliance", "GRC engineering"],
+      "links": [{"label": "SANS profile", "url": "https://www.sans.org/profiles/aj-yawn/"}]
+    },
+    {
+      "name": "Kip Boyle",
+      "known_for": "Virtual CISO, host of the Cyber Risk Management Podcast, and teacher of popular online courses on implementing the NIST Cybersecurity Framework.",
+      "learn": "Applying the CSF in real organizations (modules 15 to 17).",
+      "tags": ["NIST CSF", "Podcast"],
+      "links": [{"label": "LinkedIn", "url": "https://linkedin.com/in/kipboyle"}, {"label": "Podcast", "url": "https://podcasts.apple.com/us/podcast/cyber-risk-management-podcast/id1405392039"}]
+    },
+    {
+      "name": "Douglas Hubbard",
+      "known_for": "Co-author, with Richard Seiersen, of How to Measure Anything in Cybersecurity Risk (2nd edition), the classic book on measuring cyber risk with numbers instead of colours.",
+      "learn": "Why heat maps can mislead, and how to estimate risk better (module 04).",
+      "tags": ["Risk measurement", "Book"],
+      "links": [{"label": "The book", "url": "https://www.oreilly.com/library/view/how-to-measure/9781119892304/"}]
+    }
+  ],
+  "papers": [
+    {"group": "Governance and risk models", "title": "The IIA's Three Lines Model: An update of the Three Lines of Defense", "by": "The Institute of Internal Auditors", "year": "2020", "url": "https://www.theiia.org/en/content/position-papers/2020/the-iias-three-lines-model-an-update-of-the-three-lines-of-defense", "why": "The short position paper behind the three lines model taught in module 06. Read it to see who owns risk and who gives assurance.", "lesson": "06/3"},
+    {"group": "Governance and risk models", "title": "Managing Cyber Risk in a Digital Age", "by": "COSO and Deloitte", "year": "2019", "url": "https://www.coso.org/managing-cyber-risk", "why": "Applies the COSO enterprise risk management framework to cyber risk. Great for seeing how cyber fits into ERM.", "lesson": "17/1"},
+    {"group": "Governance and risk models", "title": "NIST IR 8286r1: Integrating Cybersecurity and Enterprise Risk Management (ERM)", "by": "NIST", "year": "2025", "url": "https://csrc.nist.gov/pubs/ir/8286/r1/final", "why": "The NIST report CSF 2.0 points to for linking cyber risk registers to enterprise risk. Pairs with module 17.", "lesson": "17/1"},
+    {"group": "Threat and breach research", "title": "2026 Data Breach Investigations Report (DBIR)", "by": "Verizon", "year": "2026", "url": "https://www.verizon.com/business/resources/reports/dbir/", "why": "The most-cited yearly study of how breaches actually happen. Use its numbers to justify risk ratings.", "lesson": "18/0"},
+    {"group": "Threat and breach research", "title": "ENISA Threat Landscape 2025", "by": "European Union Agency for Cybersecurity (ENISA)", "year": "2025", "url": "https://www.enisa.europa.eu/publications/enisa-threat-landscape-2025", "why": "The EU's yearly review of the main threats, including supply chain attacks. Useful input for ID.RA risk assessments.", "lesson": "18/0"},
+    {"group": "Threat and breach research", "title": "Cost of a Data Breach Report 2025", "by": "IBM", "year": "2025", "url": "https://www.ibm.com/think/x-force/2025-cost-of-a-data-breach-navigating-ai", "why": "Average breach costs by country and industry, including India. Handy for the money side of risk (module 04). The full PDF asks for a free sign-up.", "lesson": "04/4"},
+    {"group": "Leadership and surveys", "title": "Global Cybersecurity Outlook 2026", "by": "World Economic Forum", "year": "2026", "url": "https://www.weforum.org/publications/global-cybersecurity-outlook-2026/", "why": "What executives worldwide worry about, from AI to cyber-enabled fraud. Good for board-level context.", "lesson": "17/1"},
+    {"group": "Leadership and surveys", "title": "Cyber security breaches survey 2025/2026", "by": "UK Government (DSIT)", "year": "2026", "url": "https://www.gov.uk/government/statistics/cyber-security-breaches-survey-20252026", "why": "Official statistics on how organizations manage cyber risk, including board involvement and supplier risk.", "lesson": "09/0"},
+    {"group": "Laws and baselines", "title": "The Digital Personal Data Protection Act, 2023", "by": "Government of India", "year": "2023", "url": "https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf", "why": "India's data protection law, a real legal requirement that GV.OC-03 asks you to understand and manage.", "lesson": "06/2"},
+    {"group": "Laws and baselines", "title": "Cross-Sector Cybersecurity Performance Goals (CPGs)", "by": "CISA", "year": "2023", "url": "https://www.cisa.gov/cross-sector-cybersecurity-performance-goals", "why": "A short list of high-impact baseline practices, mapped to the CSF. Shows what a practical baseline looks like.", "lesson": "15/0"}
+  ],
+  "videos": [
+    {"group": "NIST CSF 2.0", "id": "pPPiaGU12Og", "title": "The NIST Cybersecurity Framework (CSF) 2.0", "channel": "NIST", "why": "NIST's own short introduction. Watch it before module 07."},
+    {"group": "NIST CSF 2.0", "id": "DpeL-PbQG8s", "title": "NIST CSF 2.0 for Small Business, Explained in 10 Minutes", "channel": "", "why": "A quick, practical walk through the CSF for a small organization."},
+    {"group": "NIST CSF 2.0", "id": "ty0giFH6Qp0", "title": "Mastering NIST CSF 2.0 - The New Govern Function", "channel": "", "why": "A deeper look at GOVERN, the biggest change in CSF 2.0 (module 09)."},
+    {"group": "NIST CSF 2.0", "id": "pR4w85wbr58", "title": "NIST CSF 2.0 Govern Function: Building Real Cyber Governance", "channel": "", "why": "How GOVERN works in a real organization."},
+    {"group": "NIST CSF 2.0", "id": "11ir2ZLc_Lg", "title": "NIST CSF 2.0 Roles and Responsibilities (GV.RR): What Auditors Test", "channel": "", "why": "One Category through an auditor's eyes, like the evidence lists in this course."},
+    {"group": "GRC careers", "id": "JDTYzb675-o", "title": "How to be a GRC Analyst", "channel": "", "why": "What the GRC analyst role is and how to get there."},
+    {"group": "GRC careers", "id": "7RA58hIJHRM", "title": "GRC Analyst: What the Job Is REALLY Like (From a Former CISO)", "channel": "", "why": "An honest view of day-to-day GRC work."},
+    {"group": "GRC careers", "id": "EEQossgd2FQ", "title": "MOST Honest \"Day in the Life\" GRC Cyber Analyst", "channel": "", "why": "A day in the life of a GRC analyst."},
+    {"group": "GRC careers", "id": "p6E1PQtQIow", "title": "Complete GRC Entry-Level Interview Questions and Answers", "channel": "", "why": "A long interview-prep session. Pairs with module 19."},
+    {"group": "GRC careers", "id": "3KCTCqaPzQQ", "title": "All The GRC Analyst Job Answers YOU Want", "channel": "", "why": "Common questions about getting a GRC job, answered."}
+  ]
+}
