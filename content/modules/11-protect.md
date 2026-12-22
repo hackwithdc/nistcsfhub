@@ -27,6 +27,10 @@ Access reviews · MFA coverage report · training completion records · encrypti
 @learn What PROTECT covers: identity, training, data, platforms and infrastructure.
 @why Most technical security controls live in PROTECT, so it's where most audit evidence comes from.
 @nist 9 | PROTECT (PR) — Safeguards
+@intro PROTECT is where most security controls live: access, training, data protection, platforms and infrastructure. See the five Categories as layers before going into each.
+@relate PROTECT is the third Function in Appendix A (PDF page 24). Section 2 says it secures assets "to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to increase the likelihood and impact of taking advantage of opportunities".
+
+### Five layers of safeguards
 
 :::stack PROTECT's five layers of safeguards
 Identity and access (PR.AA) | Who gets in, proven and limited
@@ -36,7 +40,23 @@ Platforms (PR.PS) | Configuration, patching, logging, secure software
 Infrastructure (PR.IR) | Segmentation, resilience, capacity
 :::
 
+?? Security awareness training for staff belongs to which PROTECT Category?
+- PR.AA
++ PR.AT Awareness and Training
+- PR.PS
+=> PR.AT covers both general awareness and specialized role training.
+
+### What NIST says PROTECT covers
+
 NIST: "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events". It covers "identity management, authentication, and access control; awareness and training; data security; platform security ... and the resilience of technology infrastructure."
+
+?? What does PROTECT do, in NIST's words?
++ Secures assets to prevent or lower the likelihood and impact of adverse events
+- Finds attacks after they happen
+- Restores systems after an incident
+=> Finding attacks is DETECT; restoring is RECOVER.
+
+### How it connects
 
 :::key
 Module 05 (CIA triad, least privilege, MFA, backups, defence in depth) is the background for this Function.

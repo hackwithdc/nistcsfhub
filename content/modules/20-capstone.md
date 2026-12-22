@@ -35,6 +35,10 @@ Capstone project
 @learn The capstone task: build a Profile for ABC Technologies.
 @why It combines everything you've learned into one piece of portfolio work.
 @nist 11 | The steps shown in Fig. 3
+@intro This capstone puts everything together. You'll build a real Profile for ABC Technologies and present it to the CEO, the same way a GRC analyst would.
+@relate The capstone follows the five steps of Fig. 3 in Section 3.1 (PDF page 12): scope, gather, create, analyze gaps, implement. You use the Core outcomes from Appendix A as the rows of your Profile.
+
+### The capstone in five moves
 
 :::flow The capstone in five moves
 Scope | ABC's payments platform and its cloud hosting
@@ -43,6 +47,14 @@ Profile | Current and Target in the Profile builder
 Gaps and plan | Rank by risk, write a POA&M
 Present | One page for the board
 :::
+
+?? Which step of the capstone produces the POA&M?
+- Scope
+- Profile
++ Gaps and plan
+=> The POA&M is the action plan that closes the gaps.
+
+### The situation at ABC
 
 You are the new GRC analyst at **ABC Technologies**. The CEO asks: "Where are we on cybersecurity, where should we be in 12 months, and what do we do first?"
 
@@ -57,18 +69,38 @@ What you know:
 - Logs are collected but nobody looks at them unless there is a problem.
 - There is no written incident response plan.
 
+?? "Logs are collected but nobody looks at them." Which Function is weakest here?
+- RECOVER
++ DETECT, because collected logs are not monitored or analyzed
+- GOVERN
+=> PR.PS-04 (logs exist) may be achieved, but DE.CM and DE.AE are not.
+
 ## Step 1 and 2: scope and gather
 @learn How to scope the Profile and gather information.
 @why Bad scope is the main reason Profiles fail.
 @nist 12 | 1. Scope the Organizational Profile
 @nist 12 | 2. Gather the information needed
+@intro Before you rate anything, decide what the Profile covers and collect the facts. A clear scope stops the work from becoming endless.
+@relate These are steps 1 ("Scope the Organizational Profile") and 2 ("Gather the information needed") of Section 3.1. NIST lists policies, risk priorities, BIA registers and tools as typical inputs.
+
+### Writing your scope
 
 Scope: **the payment platform and everything that supports it.** Write your scope and assumptions in the notes panel.
+
+?? Why limit the scope to the payment platform?
++ It holds the most critical risk and keeps the first Profile manageable
+- Because NIST forbids organization-wide Profiles
+- Because other systems don't matter at all
+=> You can widen the scope in a later cycle.
 
 ## Step 3: create the Current and Target Profile
 @learn How to rate the Current state and set Targets.
 @why This is where your risk judgement shows.
 @nist 12 | 3. Create the Organizational Profile
+@intro Now rate ABC's outcomes. For each one, decide how well it is achieved today and where it should be in 12 months.
+@relate This is step 3 of Section 3.1, "Create the Organizational Profile". The outcomes you rate are Subcategories from Appendix A; the panel shows NIST's exact wording for each one.
+
+### Rating the outcomes
 
 Open the **Profile Builder**, pick "ABC Technologies capstone" and rate at least these Subcategories using the facts above: GV.PO-02, GV.SC-04, GV.SC-05, ID.AM-04, PR.AA-03, PR.DS-11, PR.PS-04, DE.CM-01, ID.IM-04, RS.MA-01, RC.RP-03.
 
@@ -82,6 +114,10 @@ Open the **Profile Builder**, pick "ABC Technologies capstone" and rate at least
 @learn How to turn gaps into a prioritized action plan.
 @why Leadership funds action plans, not gap lists.
 @nist 12 | 4. Analyze the gaps
+@intro With Current and Target set, the gaps show what to fix. This lesson turns them into a prioritized plan with owners and dates.
+@relate This is step 4 of Section 3.1, "Analyze the gaps between the Current and Target Profiles and create an action plan". NIST suggests forms such as a risk register or a POA&M.
+
+### From gaps to a POA&M
 
 Look at the Gaps view. Sort by priority and gap size. Write a short action plan: for each top gap, an owner, an action and a date. This is your POA&M.
 
@@ -96,8 +132,18 @@ Look at the Gaps view. Sort by priority and gap size. Write a short action plan:
 @why GRC work only matters if decision makers understand it.
 @nist 12 | 5. Implement the action plan
 @nist 15 | 5.1. Improving Risk Management Communication
+@intro The last step is communication. A great Profile is useless if leadership can't understand it in two minutes.
+@relate Step 5 of Section 3.1 is "Implement the action plan and update the Profile". Section 5.1 explains how managers communicate Profiles and action plans to executives, which is what your one-pager does.
+
+### The one-page summary
 
 Export the Profile as CSV and write a one-page summary for the CEO in plain business language: top 3 risks, what you propose, what it costs, what risk remains. That is GRC work.
+
+?? What should the CEO summary focus on?
++ Top risks, what you propose, what it costs and what risk remains, in business language
+- A list of all 106 Subcategory IDs
+- Technical details of every log source
+=> Executives need priorities and decisions, not raw data.
 
 :::key
 Congratulations. If you completed every module and this capstone, you have gone from "what is an organization?" to building and presenting a CSF 2.0 Organizational Profile.

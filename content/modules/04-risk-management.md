@@ -51,6 +51,10 @@ ID · description · owner · likelihood · impact · score · response · due d
 @why The CSF's Functions and the Profile steps both follow this cycle. Once you know it, the CSF becomes easy to navigate.
 @nist 5 | managing those risks must be a continuous process
 @nist 17 | SP 80037
+@intro Knowing a risk exists isn't enough; you have to manage it. This lesson shows the five-step cycle that every risk process, and the CSF itself, follows.
+@relate The CSF Preface says managing cybersecurity risk "must be a continuous process", and Section 5.2 says the CSF can be integrated with NIST's Risk Management Framework (SP 800-37). The cycle also lines up with the Profile steps in Section 3: scope and gather (frame), create (identify and assess), analyze gaps and plan (respond), implement and update (monitor).
+
+### The five steps
 
 :::cycle Risk management never stops
 Frame | Set objectives, constraints and risk appetite
@@ -59,6 +63,14 @@ Assess | Rate likelihood and impact
 Respond | Mitigate, transfer, avoid or accept
 Monitor | Track changes and whether responses work
 :::
+
+?? Which step of the cycle sets the risk appetite?
++ Frame
+- Assess
+- Monitor
+=> Framing sets the context: objectives, constraints and how much risk is acceptable.
+
+### What each step asks
 
 :::key
 **[[risk management]]** is the continuous process of identifying, assessing, responding to and monitoring risks so they stay within what the organization is willing to accept.
@@ -70,6 +82,18 @@ Monitor | Track changes and whether responses work
 4. **Respond**: what will we do about it?
 5. **Monitor**: is it changing? Are our responses working?
 
+?? ABC buys cyber insurance for ransomware. Which step of the cycle is this?
+- Identify
++ Respond
+- Frame
+=> Choosing what to do about a risk (here, transferring part of it) is the respond step.
+
+?? Why is the cycle drawn as a loop and not a line?
+- Because it looks nicer
++ Because threats, systems and the business keep changing, so risks must be revisited
+- Because NIST requires exactly one cycle per year
+=> Monitoring feeds back into framing and identifying. Risk management never finishes.
+
 :::note
 This cycle mirrors NIST's own Risk Management Framework thinking (SP 800-37, SP 800-30). CSF 2.0 Section 5.2 says the CSF can be integrated with those programmes.
 :::
@@ -79,11 +103,23 @@ This cycle mirrors NIST's own Risk Management Framework thinking (SP 800-37, SP 
 @why GV.RM-02 asks for both to be set and communicated. Interviewers love this question.
 @nist GV.RM-02
 @nist 15 | risk appetite and tolerance
+@intro Two terms that sound alike, and one of the most common interview questions. This lesson separates the broad willingness to take risk from the measurable limits.
+@relate GV.RM-02 says "Risk appetite and risk tolerance statements are established, communicated, and maintained." Section 5 of the CSF adds that understanding appetite and tolerance "as outlined in GOVERN" is what lets an organization prioritize its cybersecurity activities. Your Target Profile should reflect them.
+
+### Appetite vs tolerance
 
 | Term | Meaning | ABC example |
 | --- | --- | --- |
 | [[risk appetite]] | The broad amount and type of risk an organization is willing to pursue or retain to meet its objectives | "We accept moderate risk to launch products quickly, but we have very low appetite for customer data exposure" |
 | [[risk tolerance]] | The acceptable variation around a specific objective, often measurable | "The payment portal may be down no more than 4 hours a year" |
+
+?? "We have very low appetite for customer data exposure" is a statement of...
++ Risk appetite
+- Risk tolerance
+- Residual risk
+=> It is broad and qualitative. A tolerance would put a number on it.
+
+### What the CSF asks for
 
 CSF 2.0 asks for both to be written down: GV.RM-02 says "Risk appetite and risk tolerance statements are established, communicated, and maintained."
 
@@ -98,6 +134,10 @@ CSF 2.0 asks for both to be written down: GV.RM-02 says "Risk appetite and risk 
 @why ID.RA-04 and ID.RA-05 ask you to understand likelihood and impact and to prioritize responses using them.
 @nist ID.RA-04
 @nist ID.RA-05
+@intro To compare risks you need to score them. This lesson shows the 5×5 matrix, the heat map, and the difference between qualitative and quantitative assessment.
+@relate ID.RA-04 asks that potential impacts and likelihoods are identified and recorded, and ID.RA-05 asks that threats, vulnerabilities, likelihoods and impacts are used to understand inherent risk and prioritize responses. GV.RM-06 asks for one standard method across the organization, which is exactly what a shared matrix gives you.
+
+### Reading a heat map
 
 :::heatmap ABC Technologies' top risks on a 5×5 heat map
 x: Likelihood (1 rare → 5 almost certain)
@@ -110,6 +150,14 @@ Laptop theft @ 3,2
 Website defacement @ 2,2
 :::
 
+?? On the heat map, which ABC risk is in the highest band?
++ Ransomware (likelihood 4, impact 5 = 20)
+- Phishing (5 × 3 = 15)
+- Laptop theft (3 × 2 = 6)
+=> 4 × 5 = 20 falls in the critical band. Phishing is more likely but less severe.
+
+### The risk matrix
+
 A common way to assess risk is to rate likelihood and impact (for example 1 to 5 each) and combine them on a [[risk matrix]].
 
 | | Low impact | Medium impact | High impact |
@@ -118,8 +166,27 @@ A common way to assess risk is to rate likelihood and impact (for example 1 to 5
 | **Medium likelihood** | Low | Medium | High |
 | **Low likelihood** | Low | Low | Medium |
 
+?? In the simple matrix, what is a risk with high likelihood and low impact rated?
+- Critical
++ Medium
+- Low
+=> High likelihood on its own doesn't make a risk critical; impact matters too.
+
+### Qualitative or quantitative
+
 - **Qualitative** assessment uses words (low, medium, high). Quick and easy to discuss.
 - **Quantitative** assessment uses numbers and money (expected loss per year). More precise, needs good data.
+
+?? ABC rates risks as low, medium or high in a workshop. Which kind of assessment is this?
++ Qualitative
+- Quantitative
+=> Words instead of numbers or money mean qualitative.
+
+?? Why does GV.RM-06 ask for one standardized method?
+- To make assessments slower
++ So risks from different teams can be compared and prioritized fairly
+- Because NIST sells a scoring tool
+=> If every team scores differently, you can't rank risks across the organization.
 
 :::key
 Whatever method you choose, use it consistently. GV.RM-06: "A standardized method for calculating, documenting, categorizing, and prioritizing cybersecurity risks is established and communicated."
@@ -130,6 +197,10 @@ Whatever method you choose, use it consistently. GV.RM-06: "A standardized metho
 @why ID.RA-06 asks that responses are chosen, prioritized and tracked. Choosing the wrong response wastes money.
 @nist ID.RA-06
 @nist 9 | Actions to reduce cybersecurity risk might benefit an organization in other ways
+@intro Once a risk is scored, someone has to decide what to do. There are only four basic choices, and this lesson shows when each one fits.
+@relate Section 5 of the CSF lists the responses directly: mitigating, transferring, avoiding or accepting negative risks, and realizing, sharing, enhancing or accepting positive ones. ID.RA-06 asks that responses are chosen, prioritized, planned, tracked and communicated, and GV.RM-07 brings opportunities into the discussion.
+
+### Four ways to handle a negative risk
 
 :::mindmap Choosing a risk response
 Risk above appetite?
@@ -152,6 +223,14 @@ CSF 2.0 Section 5 lists the ways an organization can handle risk. For **negative
 | Avoid | Stop the activity that creates the risk | Stop storing full card numbers at all |
 | Accept | Knowingly live with it, within tolerance | Accept the risk of a low-value internal wiki outage |
 
+?? ABC buys cyber insurance against ransomware losses. Which response is this?
+- Avoid
++ Transfer
+- Accept
+=> Insurance shifts part of the financial impact to the insurer. The operational and reputational impact stays with ABC.
+
+### Positive risks and a worked example
+
 For **positive** risks (opportunities), the CSF lists realizing, sharing, enhancing or accepting them. GV.RM-07 asks for strategic opportunities to be part of cyber risk discussions.
 
 ?? ABC decides to stop storing customer card numbers and use a payment provider's tokens instead. Which response is this?
@@ -164,6 +243,10 @@ For **positive** risks (opportunities), the CSF lists realizing, sharing, enhanc
 @learn How to put a money figure on a risk, and use it to justify spending.
 @why Executives think in money. NIST's ERM guidance (the IR 8286 series) is about expressing cyber risk in business terms.
 @nist 17 | IR 8286A, Identifying and Estimating Cybersecurity Risk
+@intro Executives think in money. This lesson shows how to turn a risk into an expected yearly loss and use it to justify (or reject) spending.
+@relate The CSF doesn't prescribe a formula, but GV.RM-06 asks for a standard method of calculating and prioritizing risk, and Section 5.2 points to NIST's IR 8286 series for expressing cyber risk in enterprise (business) terms. SLE, ARO and ALE are the classic way to do that.
+
+### From one incident to a yearly cost
 
 :::flow From one incident to a yearly cost
 Asset value (AV) | Payment server worth ₹50,00,000 to the business
@@ -172,6 +255,14 @@ Asset value (AV) | Payment server worth ₹50,00,000 to the business
 × ARO | Expected 0.5 times a year (once in 2 years)
 = ALE | ₹5,00,000 per year: spend less than this on the fix
 :::
+
+?? In the flow, what does the exposure factor (EF) describe?
+- How often the event happens
++ How much of the asset's value one event destroys
+- The yearly cost
+=> EF is the percentage lost in one event. Frequency is ARO.
+
+### The formulas
 
 Executives understand money. Quantitative risk analysis converts a risk into an expected yearly loss.
 
@@ -182,6 +273,14 @@ Executives understand money. Quantitative risk analysis converts a risk into an 
 | Single loss expectancy (SLE) | Loss from one event | SLE = AV × EF |
 | Annualized rate of occurrence (ARO) | How many times a year you expect it | |
 | Annualized loss expectancy (ALE) | Expected loss per year | ALE = SLE × ARO |
+
+?? What is the formula for single loss expectancy?
++ SLE = asset value × exposure factor
+- SLE = ALE × ARO
+- SLE = asset value ÷ ARO
+=> SLE is the loss from one event: asset value times the share of it you lose.
+
+### A business case in rupees
 
 :::example ABC Technologies
 A day of payment-portal outage costs ABC about ₹20 lakh in lost sales, refunds and support (SLE = ₹20 lakh). History and threat data suggest about 2 such outages a year (ARO = 2). ALE = ₹40 lakh a year.
@@ -203,6 +302,10 @@ Real numbers are uncertain, so many teams use ranges (best case, likely, worst c
 @learn The beginner mistakes about risk that interviewers and auditors spot quickly.
 @why Avoiding these keeps your answers precise, which is most of what GRC work is.
 @nist 8 | These outcomes are not a checklist of actions to perform
+@intro Beginners make the same mistakes about risk again and again. This lesson lists them so you can avoid them in audits and interviews.
+@relate Many of these mistakes come from treating the CSF as a checklist. NIST says its outcomes "are not a checklist of actions to perform". Each misconception here breaks a specific outcome: for example ignoring risk breaks ID.RA-06 (responses chosen and tracked) and annual-only assessment breaks the continuous approach in ID.IM.
+
+### Five mistakes and the reality
 
 | Misconception | Reality |
 | --- | --- |
@@ -212,10 +315,26 @@ Real numbers are uncertain, so many teams use ranges (best case, likely, worst c
 | Transferring risk with insurance removes it | You transfer some financial impact; reputational and operational impact stay with you |
 | Risk assessment is done once a year | Risk changes continuously; reassess when threats, systems or the business change |
 
+?? "We bought cyber insurance, so the ransomware risk is gone." What's wrong with this?
+- Nothing, insurance removes the risk
++ Insurance transfers some financial impact; operational and reputational harm remain
+- Insurance is illegal for ransomware
+=> Transfer shares the financial impact. ABC would still be offline and still lose trust.
+
+?? Which is a proper risk acceptance?
+- The team decided to ignore it
++ A named executive with authority accepted it in writing, within tolerance, with a review date
+- The auditor didn't ask about it
+=> Acceptance is a documented, owned and reviewed decision, not silence.
+
 ## The risk register
 @learn What a risk register is, its columns, and how it is used.
 @why The CSF names the risk register as an action-plan format in Profile step 4.
 @nist 12 | 4. Analyze the gaps between the Current and Target Profiles
+@intro The risk register is the main working document of risk management. This lesson shows what goes in it and why each column matters.
+@relate Section 3.1 of the CSF (Profile step 4) names a risk register as one way to record the prioritized action plan that closes gaps between your Current and Target Profiles. ID.RA-06 asks that responses are tracked, which is what the status and review columns do.
+
+### What a register row contains
 
 A [[risk register]] is the living list of an organization's risks. Each row usually records:
 
@@ -228,6 +347,14 @@ A [[risk register]] is the living list of an organization's risks. Each row usua
 | Response | Mitigate: patch within 14 days, add WAF |
 | Residual rating | Medium |
 | Status and review date | In progress, review 30 June |
+
+?? In the example row, what is the residual rating?
+- Critical
++ Medium
+- Not recorded
+=> The inherent rating is critical (4 × 5). After the planned patching and WAF, the expected residual rating is medium.
+
+### How the CSF uses it
 
 CSF 2.0 names the risk register as one way to track the action plan that closes gaps between your Current and Target Profiles (Section 3.1, step 4).
 
@@ -242,5 +369,22 @@ CSF 2.0 names the risk register as one way to track the action plan that closes 
 @why CSF 2.0 builds improvement into the Core (ID.IM) and says Profiles should be repeated.
 @nist ID.IM-01
 @nist 12 | Given the importance of continual improvement
+@intro Risk management is never "done". This short lesson explains why, and which CSF outcomes keep it going.
+@relate The CSF Preface: managing cybersecurity risks "must be a continuous process". ID.IM (Improvement) asks that improvements are identified from evaluations, tests, exercises and incidents, and Section 3.1 says you can repeat the Profile steps as often as needed.
+
+### Why risk management never stops
 
 Risks change as threats, technology and the business change. CSF 2.0's Preface puts it plainly: managing cybersecurity risk "must be a continuous process". That is why ID.IM (Improvement) and GV.OV (Oversight) exist.
+
+| Trigger | Why it should restart the cycle | ABC example |
+| --- | --- | --- |
+| New system or supplier | New assets and new weaknesses | ABC moves payments to a new cloud region |
+| New threat | Likelihood changes | A ransomware gang starts targeting Indian fintechs |
+| An incident or near miss | Shows a control didn't work | A phishing email got through and was reported |
+| Business change | Objectives and appetite change | ABC launches lending, which brings new regulation |
+
+?? A ransomware group starts targeting payment companies in India. What should ABC do with its risk register?
+- Nothing until the annual review
++ Reassess the likelihood of ransomware now and update the register
+- Delete the ransomware risk because it is already listed
+=> A new threat changes likelihood. Continuous risk management means updating when things change.

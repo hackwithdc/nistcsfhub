@@ -164,28 +164,48 @@
     const next = li < m.lessons.length - 1 ? `#/m/${m.id}/${li + 1}` : idx < D.modules.length - 1 ? `#/m/${D.modules[idx + 1].id}/0` : null;
     S.lastAt = `#/m/${m.id}/${li}`; save();
     const p = modProgress(m);
+    const wide = innerWidth > 1900;
+    const tab = S.sideTab === "notes" ? "notes" : "nist";
     app.innerHTML = `<div class="reader">
-      <nav class="panel toc" aria-label="Lessons in this module">
-        <p class="kicker">Module ${m.id}</p><h2 style="font-size:17px;margin-bottom:10px">${esc(m.title)}</h2>${bar(p.pct)}<p class="fine">${p.d}/${p.n} lessons done</p>
-        ${m.lessons.map((l, i) => `<a href="#/m/${m.id}/${i}" ${i === li ? 'aria-current="page"' : ""} class="${S.done[`${m.id}:${i}`] ? "ok" : ""}"><i>${S.done[`${m.id}:${i}`] ? "✓" : String(i + 1).padStart(2, "0")}</i><span>${esc(l.title)}</span></a>`).join("")}
+      <nav class="panel toc ${wide ? "" : "shut"}" aria-label="Lessons in this module">
+        <button type="button" class="toc-sum" aria-expanded="${wide}"><span class="kicker">Module ${m.id} · ${p.d}/${p.n} lessons done</span><b>${esc(m.title)}</b><span class="fine toc-more">lessons ▾</span></button>
+        <div class="toc-in">
+        <p class="kicker toc-k">Module ${m.id}</p><h2 class="toc-t">${esc(m.title)}</h2>${bar(p.pct)}<p class="fine">${p.d}/${p.n} lessons done</p>
+        ${m.lessons.map((l, i) => `<a href="#/m/${m.id}/${i}" ${i === li ? 'aria-current="page"' : ""} class="${S.done[`${m.id}:${i}`] ? "ok" : ""}"><i>${S.done[`${m.id}:${i}`] ? "✓" : String(i + 1).padStart(2, "0")}</i><span>${esc(l.title)}</span></a>
+          ${i === li && (l.topics || []).length ? `<div class="toc-topics">${l.topics.map((t, k) => `<button type="button" data-topic="${k + 1}">${k + 1}. ${esc(t)}</button>`).join("")}</div>` : ""}`).join("")}
         <p style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm" href="#/map/${m.id}">🧠 Mind map &amp; summary</a><a class="btn sm" href="#/quiz/${m.id}">Module quiz ›</a></p>
+        </div>
       </nav>
       <article class="panel lesson ${m.function ? "fn fn-" + m.function : ""}">
-        <p class="kicker">Lesson ${li + 1} of ${m.lessons.length}${m.function ? " · " + FN[m.function].name.toUpperCase() : ""}</p>
+        <p class="kicker">Lesson ${li + 1} of ${m.lessons.length} · <a href="#/learn">${esc(levelName(m.level))}</a> › <a href="#/map/${m.id}">Module ${m.id}</a>${m.function ? " · " + FN[m.function].name.toUpperCase() : ""}</p>
         <h2>${esc(L.title)}</h2>
-        ${whereBox(m, li, L)}
-        ${li === 0 ? `<p class="lede" style="margin-top:-6px">${esc(m.summary)}</p>${m.map ? `<div class="bigpic"><p class="kicker">Start with the big picture</p>${m.map}<p class="fine"><a href="#/map/${m.id}">Open the mind map, one-page summary and key terms ›</a></p></div>` : ""}` : ""}
+        ${li === 0 ? `<p class="lede">${esc(m.summary)}</p>${m.map ? `<div class="bigpic"><p class="kicker">Start with the big picture</p>${m.map}<p class="fine"><a href="#/map/${m.id}">Open the mind map, one-page summary and key terms ›</a></p></div>` : ""}` : ""}
         <div class="body">${L.html}</div>
-        ${nistPanel(L)}
         <div class="lnav">
           ${prev ? `<a class="btn" href="${prev}">‹ Previous</a>` : "<span></span>"}
           <button class="btn ${S.done[key] ? "" : "pri"}" id="done" type="button">${S.done[key] ? "✓ Completed · undo" : "Mark complete and continue ›"}</button>
           ${next ? `<a class="btn" href="${next}">Next ›</a>` : "<span></span>"}
         </div>
       </article>
-      <aside class="panel notes"><h4>📝 My notes · this lesson</h4><textarea id="note" placeholder="Explain it in your own words. Write one question you still have.">${esc(S.notes[key]?.text || "")}</textarea><div class="saved" id="saved"></div><p class="fine">Notes stay in this browser. Export them from the <a href="#/notes">Notes</a> page.</p></aside>
+      <aside class="panel side2" aria-label="NIST framework and notes">
+        <div class="tabs2" role="tablist"><button role="tab" type="button" data-tab="nist" aria-selected="${tab === "nist"}">🧭 In the NIST framework</button><button role="tab" type="button" data-tab="notes" aria-selected="${tab === "notes"}">📝 My notes${S.notes[key] ? " •" : ""}</button></div>
+        <div class="tabp" data-p="nist" ${tab === "nist" ? "" : "hidden"}>${nistSide(m, li, L)}</div>
+        <div class="tabp" data-p="notes" ${tab === "notes" ? "" : "hidden"}><p class="fine" style="margin-top:0">Explain the lesson in your own words, and write one question you still have.</p><textarea id="note" placeholder="My notes for: ${esc(L.title)}">${esc(S.notes[key]?.text || "")}</textarea><div class="saved" id="saved"></div><p class="fine">Notes stay in this browser. Export them from the <a href="#/notes">Notes</a> page.</p></div>
+      </aside>
     </div>`;
     $$(".check", app).forEach(el => renderCheck(el, L.checks[+el.dataset.i], `${key}:${el.dataset.i}`));
+    $(".toc-sum", app).addEventListener("click", () => { const t = $(".toc", app); t.classList.toggle("shut"); $(".toc-sum", app).setAttribute("aria-expanded", !t.classList.contains("shut")); });
+    $$(".tabs2 button", app).forEach(b => b.addEventListener("click", () => {
+      S.sideTab = b.dataset.tab; save();
+      $$(".tabs2 button", app).forEach(x => x.setAttribute("aria-selected", x === b));
+      $$(".tabp", app).forEach(x => x.hidden = x.dataset.p !== b.dataset.tab);
+    }));
+    $$("[data-topic]", app).forEach(b => b.addEventListener("click", () => document.getElementById("topic-" + b.dataset.topic)?.scrollIntoView({ behavior: "smooth", block: "start" })));
+    const tops = $$(".topic", app);
+    if (tops.length && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const n = e.target.id.split("-")[1]; $$("[data-topic]", app).forEach(b => b.classList.toggle("on", b.dataset.topic === n)); } }), { rootMargin: "-20% 0px -70% 0px" });
+      tops.forEach(t => io.observe(t));
+    }
     $("#done").addEventListener("click", () => {
       if (S.done[key]) { delete S.done[key]; save(); route(); return; }
       S.done[key] = Date.now(); touch(); save();
@@ -754,6 +774,21 @@
     </section>`;
   }
   const isHead = t => t.length < 120 && /^(\d\.(\d\.)? [A-Z]|Appendix [A-C]\.|Preface$|Abstract$)/.test(t);
+  function nistSide(m, li, L) {
+    const refs = L.nist || [];
+    const keys = new Set(refs.map(r => r.key));
+    const first = refs[0];
+    const quote = r => `<figure class="nsq"><figcaption>${esc(r.sec)} · p.${r.page}</figcaption>
+      <blockquote>${r.core ? `<a class="cid" href="#/core/${r.core}">${esc(r.core)}</a> ${esc(r.text.slice(r.core.length + 1))}` : hlText(r.text, r.hl)}</blockquote>
+      <div class="nsb"><button type="button" class="lnk" data-read="${r.page}" data-para="${r.para}">Read the page here</button><a class="lnk" href="${PDF}#page=${r.page}" target="_blank" rel="noopener">PDF p.${r.page} ↗</a></div></figure>`;
+    return `<section class="ns-block"><p class="ns-k">📍 Where this sits in the NIST document</p>
+        <div class="docstrip">${DOCSTRIP.map(([k, n]) => `<span class="${keys.has(k) ? "on" : ""}">${n}</span>`).join("")}</div>
+        ${first ? `<p class="fine ns-sec">${esc(first.sec)} · PDF page ${first.page}</p>` : ""}</section>
+      ${L.relate || L.why ? `<section class="ns-block"><p class="ns-k">🔗 How this lesson connects to CSF 2.0</p><p class="ns-rel">${L.relate || L.why}</p></section>` : ""}
+      ${refs.length ? `<section class="ns-block"><p class="ns-k">📘 What NIST actually says</p><p class="fine" style="margin-top:0">Exact wording. Read it after the lesson and check it now makes sense.</p>
+        ${refs.slice(0, 4).map(quote).join("")}
+        ${refs.length > 4 ? `<details class="nsmore"><summary>Show ${refs.length - 4} more passage${refs.length > 5 ? "s" : ""}</summary>${refs.slice(4).map(quote).join("")}</details>` : ""}</section>` : ""}`;
+  }
   function openReader(page, para) {
     const P = D.nist.find(p => p.page === page); if (!P) return;
     const maxP = D.nist[D.nist.length - 1].page;
