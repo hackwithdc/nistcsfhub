@@ -588,7 +588,26 @@ def main():
                 problems.append(f"podcast {ep['id']}: lesson {ref} does not exist")
         if ep["series"] not in {x["id"] for x in pod["series"]}:
             problems.append(f"podcast {ep['id']}: unknown series {ep['series']}")
+    com = load("community.json")
+    for kind in ("people", "papers", "videos"):
+        if not com.get(kind):
+            problems.append(f"community.json: no {kind}")
+    for pp in com["papers"]:
+        ref = pp.get("lesson", "")
+        if ref:
+            mid, _, li = ref.partition("/")
+            m = next((x for x in modules if x["id"] == mid), None)
+            if not m or not li.isdigit() or int(li) >= len(m["lessons"]):
+                problems.append(f"community paper '{pp['title']}': lesson {ref} does not exist")
+    for v in com["videos"]:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{11}", v["id"]):
+            problems.append(f"community video '{v['title']}': bad YouTube id {v['id']}")
+    for x in com["people"] + com["papers"]:
+        for url in [l["url"] for l in x.get("links", [])] + ([x["url"]] if "url" in x else []):
+            if not url.startswith("https://"):
+                problems.append(f"community: link is not https: {url}")
     data = {
+        "community": com,
         "core": core,
         "guide": guide,
         "modules": modules,
