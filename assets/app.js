@@ -178,7 +178,7 @@
       </nav>
       <article class="panel lesson ${m.function ? "fn fn-" + m.function : ""}">
         <p class="kicker">Lesson ${li + 1} of ${m.lessons.length} · <a href="#/learn">${esc(levelName(m.level))}</a> › <a href="#/map/${m.id}">Module ${m.id}</a>${m.function ? " · " + FN[m.function].name.toUpperCase() : ""}</p>
-        <h2>${esc(L.title)}</h2>
+        <div class="lhead"><h2>${esc(L.title)}</h2>${hwToggle()}</div>
         ${li === 0 ? `<p class="lede">${esc(m.summary)}</p>${m.map ? `<div class="bigpic"><p class="kicker">Start with the big picture</p>${m.map}<p class="fine"><a href="#/map/${m.id}">Open the mind map, one-page summary and key terms ›</a></p></div>` : ""}` : ""}
         <div class="body">${L.html}</div>
         <div class="lnav">
@@ -194,6 +194,8 @@
       </aside>
     </div>`;
     $$(".check", app).forEach(el => renderCheck(el, L.checks[+el.dataset.i], `${key}:${el.dataset.i}`));
+    markWords($(".lesson .body", app)); markWords($(".side2 .tabp[data-p=nist]", app));
+    $$("[data-jump]", app).forEach(b => b.addEventListener("click", () => { const t = document.getElementById(b.dataset.jump); if (t) { t.open = true; t.scrollIntoView({ behavior: "smooth", block: "start" }); } }));
     $(".toc-sum", app).addEventListener("click", () => { const t = $(".toc", app); t.classList.toggle("shut"); $(".toc-sum", app).setAttribute("aria-expanded", !t.classList.contains("shut")); });
     $$(".tabs2 button", app).forEach(b => b.addEventListener("click", () => {
       S.sideTab = b.dataset.tab; save();
@@ -526,6 +528,136 @@
           <span class="vb"><b>${esc(v.title)}</b>${v.channel ? `<span class="fine">${esc(v.channel)}</span>` : ""}<span class="fine">${esc(v.why)}</span><span class="chip">Watch on YouTube ↗</span></span></a>`).join("")}</div></section>`).join("") + comFoot();
     $$(".vid img").forEach(img => img.addEventListener("error", () => img.closest(".thumb").classList.add("noimg")));
   };
+  /* ---------------- hard-word helper ---------------- */
+  const WORDS = D.words || [];
+  const WFORM = {};
+  WORDS.forEach((w, i) => w.forms.forEach(f => { WFORM[f.toLowerCase()] = i; }));
+  const WRE = WORDS.length ? new RegExp("\\b(" + Object.keys(WFORM).sort((a, b) => b.length - a.length).map(f => f.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&").replace(/ /g, "\\s+")).join("|") + ")\\b", "gi") : null;
+  const WSKIP = "a,button,code,pre,h1,h2,h3,h4,input,textarea,select,script,style,.hw,.gl,.chip,.kicker,.nl,.ns-k,figcaption,.cid,svg,.mm,.dg,.no-hw";
+  const WBLOCK = "p,li,td,th,blockquote,dd,figcaption,.topic-b,.lead-in";
+  function markWords(root) {
+    if (!WRE || !root) return;
+    const seen = new WeakMap();
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() && !n.parentElement.closest(WSKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const text = node.nodeValue; WRE.lastIndex = 0;
+      const block = node.parentElement.closest(WBLOCK) || root;
+      let used = seen.get(block); if (!used) { used = new Set(); seen.set(block, used); }
+      let m, last = 0, frag = null;
+      while ((m = WRE.exec(text))) {
+        const k = WFORM[m[1].toLowerCase().replace(/\s+/g, " ")]; if (k === undefined || used.has(k)) continue;
+        used.add(k); frag = frag || document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const b = document.createElement("button"); b.type = "button"; b.className = "hw"; b.dataset.w = k; b.textContent = m[1]; b.title = "Tap for a simple meaning";
+        frag.appendChild(b); last = m.index + m[1].length;
+      }
+      if (frag) { frag.appendChild(document.createTextNode(text.slice(last))); node.parentNode.replaceChild(frag, node); }
+    });
+  }
+  const hwpop = document.createElement("div"); hwpop.id = "hwpop"; hwpop.setAttribute("role", "dialog"); hwpop.hidden = true; document.body.appendChild(hwpop);
+  const sentenceOf = el => {
+    const block = el.closest(WBLOCK) || el.parentElement; const full = (block.textContent || "").replace(/\s+/g, " ").trim();
+    const parts = full.match(/[^.!?]+[.!?]?["”')]*\s*/g) || [full]; const w = el.textContent;
+    const s = (parts.find(p => p.includes(w)) || full).trim();
+    return s.length > 320 ? s.slice(0, 320) + "…" : s;
+  };
+  function showWord(el) {
+    const w = WORDS[+el.dataset.w]; if (!w) return;
+    const s = sentenceOf(el); const said = el.textContent;
+    const hl = esc(s).replace(new RegExp("\\b(" + said.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&") + ")\\b", "i"), "<mark>$1</mark>");
+    hwpop.innerHTML = `<div class="hw-h"><b>${esc(said)}</b><span>${said.toLowerCase() !== w.w ? `from “${esc(w.w)}”` : ""}</span><button type="button" class="hw-say" aria-label="Hear the word">🔊</button><button type="button" class="hw-x" aria-label="Close">✕</button></div>
+      <p class="hw-m"><span>Meaning</span>${esc(w.simple)}</p>
+      ${w.csf ? `<p class="hw-c"><span>In the CSF</span>${esc(w.csf)}</p>` : ""}
+      <p class="hw-s"><span>In this sentence</span>${hl}</p>`;
+    hwpop.hidden = false;
+    const r = el.getBoundingClientRect(); const pw = hwpop.offsetWidth, ph = hwpop.offsetHeight;
+    let x = Math.min(Math.max(8, r.left - 20), innerWidth - pw - 8); let y = r.bottom + 8; if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8);
+    hwpop.style.left = x + "px"; hwpop.style.top = y + "px";
+    $(".hw-x", hwpop).addEventListener("click", () => { hwpop.hidden = true; el.focus(); });
+    $(".hw-say", hwpop).addEventListener("click", () => { if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(said); u.lang = "en-US"; u.rate = .8; speechSynthesis.speak(u); } });
+  }
+  document.addEventListener("click", e => { const b = e.target.closest(".hw"); if (b && !document.body.classList.contains("hw-off")) { e.preventDefault(); e.stopPropagation(); showWord(b); } else if (!e.target.closest("#hwpop")) hwpop.hidden = true; }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hwpop.hidden = true; });
+  addEventListener("scroll", () => { hwpop.hidden = true; }, { passive: true });
+  const applyHw = () => document.body.classList.toggle("hw-off", S.hw === false);
+  const hwToggle = () => `<button type="button" class="btn sm hwt" aria-pressed="${S.hw !== false}" title="Underline hard English words and tap them for a simple meaning">Aa Word help: ${S.hw !== false ? "on" : "off"}</button>`;
+  document.addEventListener("click", e => { const t = e.target.closest(".hwt"); if (!t) return; S.hw = S.hw === false; save(); applyHw(); $$(".hwt").forEach(x => { x.setAttribute("aria-pressed", S.hw !== false); x.textContent = "Aa Word help: " + (S.hw !== false ? "on" : "off"); }); });
+  applyHw();
+
+  /* ---------------- the official document, section by section ---------------- */
+  const DOCSECS = [
+    { k: "Preface", t: "Front matter", sub: "Abstract, audience and preface", pages: [2, 5] },
+    { k: "1", t: "1 · CSF Overview", sub: "What the CSF is and who it is for", pages: [6, 7] },
+    { k: "2", t: "2 · The CSF Core", sub: "Functions, and Figs. 1 and 2", pages: [8, 9, 10] },
+    { k: "3", t: "3 · Profiles and Tiers", sub: "Figs. 3 and 4", pages: [11, 12, 13] },
+    { k: "4", t: "4 · Online resources", sub: "References, examples, guides", pages: [14] },
+    { k: "5", t: "5 · Communication and integration", sub: "Figs. 5 and 6", pages: [15, 16, 17, 18, 19] },
+    { k: "A", t: "Appendix A · CSF Core", sub: "All 106 outcomes", pages: [20, 21, 22, 23, 24, 25, 26, 27, 28] },
+    { k: "B", t: "Appendix B · CSF Tiers", sub: "The Tier table", pages: [29, 30] },
+    { k: "C", t: "Appendix C · Glossary", sub: "12 official terms", pages: [31] }
+  ];
+  const FIGCAP = { 1: "CSF Core structure", 2: "CSF Functions", 3: "Steps for creating and using a CSF Organizational Profile", 4: "CSF Tiers for cybersecurity risk governance and management", 5: "Using the CSF to improve risk management communication", 6: "Cybersecurity and privacy risk relationship" };
+  const docPara = t => {
+    t = t.replace(/^o (?=[A-Z]{2}\.[A-Z]{2}-\d\d:)/, "");
+    const fig = t.match(/^Fig\. (\d)\. /);
+    if (fig) return `<figure class="nistfig docfig"><button class="figzoom" type="button" data-fig="${fig[1]}" aria-label="Enlarge Fig. ${fig[1]}"><img src="assets/fig/fig${fig[1]}.jpg" alt="Fig. ${fig[1]}. ${esc(FIGCAP[fig[1]])}" loading="lazy"></button><figcaption>${esc(t)}</figcaption></figure>`;
+    if (isHead(t)) return `<h3 class="dh">${esc(t)}</h3>`;
+    const sub = t.match(/^([A-Z]{2}\.[A-Z]{2}-\d\d):\s*(.*)$/);
+    if (sub) return `<p class="dsub"><a class="cid" href="#/core/${sub[1]}">${sub[1]}</a> ${esc(sub[2])}</p>`;
+    const cat = t.match(/^(.{3,80}?) \(([A-Z]{2}(?:\.[A-Z]{2})?)\):\s*(.*)$/);
+    if (cat) return `<p class="dcat ${cat[2].includes(".") ? "" : "dfn"}"><b>${esc(cat[1])} (${cat[2]})</b>: ${esc(cat[3])}</p>`;
+    if (/^\d{1,2}$|^[ivx]+$/.test(t.trim())) return "";
+    return `<p>${esc(t)}</p>`;
+  };
+  const docPage = pg => {
+    const P = D.nist.find(p => p.page === pg); if (!P) return "";
+    const paras = P.paras;
+    if (pg === 20) {
+      const t = paras.findIndex(x => x.startsWith("Table 1.")); const end = paras.findIndex(x => x.startsWith("The CSF Core, Informative"));
+      const table = `<div class="tbl"><table><thead><tr><th>Function</th><th>Category</th><th>Category Identifier</th></tr></thead><tbody>${D.core.map(f => f.categories.map((c, j) => `<tr>${j === 0 ? `<td rowspan="${f.categories.length}"><b>${esc(f.name)} (${f.id})</b></td>` : ""}<td>${esc(c.name)}</td><td><a class="cid" href="#/core/${c.id}">${c.id}</a></td></tr>`).join("")).join("")}</tbody></table></div>`;
+      return paras.slice(0, t).map(docPara).join("") + `<p class="dcap">${esc(paras[t])}</p>` + table + paras.slice(end).map(docPara).join("");
+    }
+    if (pg === 29 || pg === 30) {
+      if (pg === 30) return `<p class="fine">Tier 4 continues the table above.</p>`;
+      const cap = paras.findIndex(x => x.startsWith("Table 2."));
+      return paras.slice(0, cap).map(docPara).join("") + `<p class="dcap">${esc(paras[cap])}</p>` + `<div class="tbl"><table class="tiertbl"><thead><tr><th>Tier</th><th>Cybersecurity Risk Governance</th><th>Cybersecurity Risk Management</th></tr></thead><tbody>${D.tiers.map(t => `<tr><td><b>Tier ${t.n}:<br>${esc(t.name)}</b></td><td>${t.governance.map(x => `<p>${esc(x)}</p>`).join("")}</td><td>${t.management.map(x => `<p>${esc(x)}</p>`).join("")}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+    if (pg === 31) {
+      const nist = D.glossary.filter(g => g.source === "nist").sort((a, b) => a.term.localeCompare(b.term));
+      return docPara(paras[0]) + `<dl class="dgl">${nist.map(g => `<div><dt>${esc(g.term)}</dt><dd>${esc(g.def)}</dd></div>`).join("")}</dl>`;
+    }
+    return paras.map(docPara).join("");
+  };
+  views.csf = (k) => {
+    const i = Math.max(0, DOCSECS.findIndex(s => s.k === k)); const sec = DOCSECS[i];
+    S.docRead = S.docRead || {}; const nRead = DOCSECS.filter(s => S.docRead[s.k]).length;
+    const size = S.docSize || 17;
+    app.innerHTML = `<p class="kicker">The official document · NIST CSWP 29 · February 26, 2024</p><h1 class="h1">NIST CSF 2.0</h1>
+      <p class="lede">The whole official text, section by section, with NIST's own figures. The words are NIST's, exactly as published. Hard English words are underlined: tap one for a simple meaning.</p>
+      <div class="docwrap">
+        <nav class="panel doctoc" aria-label="Sections of the document"><p class="kicker">${nRead}/${DOCSECS.length} sections read</p>${bar(Math.round(nRead / DOCSECS.length * 100))}
+          ${DOCSECS.map((s, j) => `<a href="#/csf/${s.k}" ${j === i ? 'aria-current="page"' : ""} class="${S.docRead[s.k] ? "ok" : ""}"><i>${S.docRead[s.k] ? "✓" : ""}</i><span><b>${esc(s.t)}</b><small>${esc(s.sub)}</small></span></a>`).join("")}
+          <p class="fine" style="margin:12px 0 0"><a href="${PDF}" target="_blank" rel="noopener">Open the original PDF ↗</a></p></nav>
+        <article class="panel docread">
+          <div class="doctools">${hwToggle()}<button type="button" class="btn sm" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn sm" data-fs="1" aria-label="Bigger text">A+</button><a class="btn sm" href="${PDF}#page=${sec.pages[0]}" target="_blank" rel="noopener">PDF p.${sec.pages[0]} ↗</a></div>
+          <p class="kicker">Section ${i + 1} of ${DOCSECS.length}</p><h2 class="h2" style="margin-top:4px">${esc(sec.t)}</h2>
+          <div class="docbody" style="font-size:${size}px">${sec.pages.map(pg => `<div class="dpage" id="p${pg}"><span class="dpn">PDF page ${pg}</span>${docPage(pg)}</div>`).join("")}</div>
+          <p class="fine">Text taken from the official PDF so it is easy to read and search. Some tables are simplified; the PDF is the authoritative version.</p>
+          <div class="lnav">${i > 0 ? `<a class="btn" href="#/csf/${DOCSECS[i - 1].k}">‹ ${esc(DOCSECS[i - 1].t)}</a>` : "<span></span>"}
+            <button class="btn ${S.docRead[sec.k] ? "" : "pri"}" id="docdone" type="button">${S.docRead[sec.k] ? "✓ Read · undo" : "Mark as read"}</button>
+            ${i < DOCSECS.length - 1 ? `<a class="btn" href="#/csf/${DOCSECS[i + 1].k}">${esc(DOCSECS[i + 1].t)} ›</a>` : "<span></span>"}</div>
+        </article></div>`;
+    markWords($(".docbody", app));
+    $$("[data-fs]", app).forEach(b => b.addEventListener("click", () => { S.docSize = Math.max(14, Math.min(22, (S.docSize || 17) + +b.dataset.fs)); save(); $(".docbody", app).style.fontSize = S.docSize + "px"; }));
+    $("#docdone").addEventListener("click", () => { if (S.docRead[sec.k]) delete S.docRead[sec.k]; else { S.docRead[sec.k] = Date.now(); touch(); } save(); route(); });
+    const anchor = (location.hash.split("#")[2] || ""); if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }), 40);
+  };
+  const secOfPage = pg => (DOCSECS.find(s => s.pages.includes(pg)) || DOCSECS[0]).k;
+
+  /* ---------------- figure zoom ---------------- */
+  document.addEventListener("click", e => { const b = e.target.closest(".figzoom"); if (!b) return; const n = b.dataset.fig;
+    openModal(`<h2 class="h2" id="mtitle">Fig. ${n}. ${esc(FIGCAP[n])}</h2><img class="figbig" src="assets/fig/fig${n}.jpg" alt="Fig. ${n}. ${esc(FIGCAP[n])}"><p class="fine">Official figure from NIST CSWP 29 (CSF 2.0).</p>`); });
   views.notfound = () => { app.innerHTML = `<div class="empty"><h1 class="h2">404 · page not found</h1><p><a href="#/">Go home</a></p></div>`; };
 
   /* ---------------- modal (search + games) ---------------- */
@@ -817,16 +949,17 @@
     const refs = L.nist || [];
     const keys = new Set(refs.map(r => r.key));
     const first = refs[0];
-    const quote = r => `<figure class="nsq"><figcaption>${esc(r.sec)} · p.${r.page}</figcaption>
-      <blockquote>${r.core ? `<a class="cid" href="#/core/${r.core}">${esc(r.core)}</a> ${esc(r.text.slice(r.core.length + 1))}` : hlText(r.text, r.hl)}</blockquote>
-      <div class="nsb"><button type="button" class="lnk" data-read="${r.page}" data-para="${r.para}">Read the page here</button><a class="lnk" href="${PDF}#page=${r.page}" target="_blank" rel="noopener">PDF p.${r.page} ↗</a></div></figure>`;
-    return `<section class="ns-block"><p class="ns-k">📍 Where this sits in the NIST document</p>
-        <div class="docstrip">${DOCSTRIP.map(([k, n]) => `<span class="${keys.has(k) ? "on" : ""}">${n}</span>`).join("")}</div>
-        ${first ? `<p class="fine ns-sec">${esc(first.sec)} · PDF page ${first.page}</p>` : ""}</section>
-      ${L.relate || L.why ? `<section class="ns-block"><p class="ns-k">🔗 How this lesson connects to CSF 2.0</p><p class="ns-rel">${L.relate || L.why}</p></section>` : ""}
-      ${refs.length ? `<section class="ns-block"><p class="ns-k">📘 What NIST actually says</p><p class="fine" style="margin-top:0">Exact wording. Read it after the lesson and check it now makes sense.</p>
-        ${refs.slice(0, 4).map(quote).join("")}
-        ${refs.length > 4 ? `<details class="nsmore"><summary>Show ${refs.length - 4} more passage${refs.length > 5 ? "s" : ""}</summary>${refs.slice(4).map(quote).join("")}</details>` : ""}</section>` : ""}`;
+    const quote = (r, n) => `<figure class="nsq"><figcaption><span class="nsn">${n + 1}</span>${esc(r.sec)} · PDF page ${r.page}</figcaption>
+      <blockquote>${r.core ? `<a class="cid" href="#/core/${r.core}">${esc(r.core)}</a> ${esc(r.text.slice(r.core.length + 1))}` : hlText(r.text, r.hl).replace("<mark>", '<mark class="key">')}</blockquote>
+      <div class="nsb"><a class="lnk" href="#/csf/${secOfPage(r.page)}#p${r.page}">📘 Read it in the full document</a><button type="button" class="lnk" data-read="${r.page}" data-para="${r.para}">Quick view</button><a class="lnk" href="${PDF}#page=${r.page}" target="_blank" rel="noopener">PDF ↗</a></div></figure>`;
+    const jump = (id, label) => `<button type="button" class="nsj" data-jump="${id}">${label}</button>`;
+    return `<div class="nsnav">${jump("ns-where", "📍 Where")}${L.relate || L.why ? jump("ns-rel", "🔗 Connection") : ""}${refs.length ? jump("ns-says", `📘 NIST says (${refs.length})`) : ""}</div>
+      <details class="ns-block" id="ns-where" open><summary class="ns-k">📍 Where this sits in the NIST document</summary>
+        <div class="docstrip">${DOCSTRIP.map(([k, n]) => `<a href="#/csf/${k}" class="${keys.has(k) ? "on" : ""}">${n}</a>`).join("")}</div>
+        ${first ? `<p class="ns-sec">You are in: <b>${esc(first.sec)}</b>, PDF page ${first.page}.</p><a class="btn sm" href="#/csf/${secOfPage(first.page)}#p${first.page}">📘 Open this part of the document</a>` : ""}</details>
+      ${L.relate || L.why ? `<details class="ns-block" id="ns-rel" open><summary class="ns-k">🔗 How this lesson connects to CSF 2.0</summary><p class="ns-rel">${L.relate || L.why}</p></details>` : ""}
+      ${refs.length ? `<details class="ns-block" id="ns-says" open><summary class="ns-k">📘 What NIST actually says (${refs.length})</summary><p class="fine" style="margin-top:0">NIST's exact words. The <u class="key">underlined</u> part is the key phrase.</p>
+        ${refs.map(quote).join("")}</details>` : ""}`;
   }
   function openReader(page, para) {
     const P = D.nist.find(p => p.page === page); if (!P) return;
@@ -837,6 +970,7 @@
       <div class="pgtext">${P.paras.map((t, i) => `<p class="${i === para ? "hit" : ""} ${isHead(t) ? "ph" : ""}">${esc(t)}</p>`).join("")}</div>
       <p class="fine">Text extracted from the official PDF for easy reading. Tables and figures are simplified, so the PDF is the authoritative version.</p></div>`);
     $$("[data-pg]", mbody).forEach(b => b.addEventListener("click", () => openReader(+b.dataset.pg, -1)));
+    markWords($(".pgtext", mbody));
     const hit = $(".pgtext .hit", mbody); if (hit) setTimeout(() => hit.scrollIntoView({ block: "center" }), 40);
   }
   document.addEventListener("click", e => { const b = e.target.closest("[data-read]"); if (b) openReader(+b.dataset.read, +b.dataset.para); });

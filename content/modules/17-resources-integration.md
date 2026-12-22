@@ -137,6 +137,10 @@ Executives think in enterprise risk. CSF 2.0 helps translate cybersecurity langu
 
 ### Cybersecurity versus privacy
 
+:::figure 6
+The overlap in the middle is a "cybersecurity-related privacy event", such as a breach of personal data.
+:::
+
 :::key
 Cybersecurity and privacy overlap but are not the same (Fig. 6). A data breach is both. But privacy problems can also arise from data processing that has nothing to do with a security incident.
 :::

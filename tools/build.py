@@ -193,6 +193,21 @@ def diagram(kind, title, lines):
     return f'<figure class="dg dg-{kind}">{cap}{tools}{inner}</figure>'
 
 
+FIGS = {
+    1: ("CSF Core structure", 8),
+    2: ("CSF Functions", 10),
+    3: ("Steps for creating and using a CSF Organizational Profile", 11),
+    4: ("CSF Tiers for cybersecurity risk governance and management", 13),
+    5: ("Using the CSF to improve risk management communication", 15),
+    6: ("Cybersecurity and privacy risk relationship", 18),
+}
+
+
+def norm_q(t):
+    t = t.replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"').replace("\u2014", "-").replace("\u2013", "-")
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def md_to_html(md, checks):
     lines = md.strip("\n").split("\n")
     out, i = [], 0
@@ -211,6 +226,37 @@ def md_to_html(md, checks):
                 i += 1
             i += 1
             out.append(diagram(m.group(1), m.group(2).strip(), body))
+            continue
+        m = re.match(r"^:::figure\s+(\d)\s*$", s)
+        if m:
+            n = int(m.group(1))
+            body = []
+            i += 1
+            while i < len(lines) and lines[i].strip() != ":::":
+                body.append(lines[i])
+                i += 1
+            i += 1
+            cap, pg = FIGS[n]
+            how = f'<div class="fighow"><b>How to read it</b>{md_to_html(chr(10).join(body), checks)}</div>' if "".join(body).strip() else ""
+            out.append(f'<figure class="nistfig"><span class="nl">📘 Official NIST figure · PDF page {pg}</span><button class="figzoom" type="button" data-fig="{n}" aria-label="Enlarge Fig. {n}"><img src="assets/fig/fig{n}.jpg" alt="Fig. {n}. {html.escape(cap)}" loading="lazy"></button><figcaption>Fig. {n}. {html.escape(cap)}</figcaption>{how}</figure>')
+            continue
+        m = re.match(r"^:::nist\s+(\d+)\s*$", s)
+        if m:
+            pg = int(m.group(1))
+            body = []
+            i += 1
+            while i < len(lines) and lines[i].strip() != ":::":
+                body.append(lines[i].strip())
+                i += 1
+            i += 1
+            quote = " ".join(body).strip()
+            plain = quote.replace("==", "")
+            page_text = " ".join(NIST[pg - 1]["paras"]) if 0 < pg <= len(NIST) else ""
+            if norm_q(plain) not in norm_q(page_text):
+                problems.append(f"nist quote not found on page {pg}: {plain[:70]}")
+            q = html.escape(quote)
+            q = re.sub(r"==(.+?)==", r'<u class="key">\1</u>', q)
+            out.append(f'<blockquote class="nistq"><span class="nl">📘 NIST CSF 2.0 says · PDF page {pg}</span><p>{q}</p><button class="nread" type="button" data-read="{pg}">Read the whole page</button></blockquote>')
             continue
         m = re.match(r"^:::(key|note|example)\s*(.*)$", s)
         if m:
@@ -588,6 +634,15 @@ def main():
                 problems.append(f"podcast {ep['id']}: lesson {ref} does not exist")
         if ep["series"] not in {x["id"] for x in pod["series"]}:
             problems.append(f"podcast {ep['id']}: unknown series {ep['series']}")
+    words = load("words.json")
+    seenf = {}
+    for w in words:
+        for f in w["forms"]:
+            if f.lower() in seenf:
+                problems.append(f"words.json: '{f}' is listed twice ({seenf[f.lower()]} and {w['w']})")
+            seenf[f.lower()] = w["w"]
+        if not w.get("simple"):
+            problems.append(f"words.json: '{w['w']}' has no simple meaning")
     com = load("community.json")
     for kind in ("people", "papers", "videos"):
         if not com.get(kind):
@@ -608,6 +663,7 @@ def main():
                 problems.append(f"community: link is not https: {url}")
     data = {
         "community": com,
+        "words": words,
         "core": core,
         "guide": guide,
         "modules": modules,

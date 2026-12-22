@@ -114,3 +114,12 @@ python3 tools/build.py --check
 ```
 
 It rebuilds `assets/data.js` and fails on problems such as an unknown glossary term, a question without a correct answer, or a CSF Core that no longer has 6/22/106 items. Commit the rebuilt `assets/data.js` with your change; the GitHub check fails if it is out of date.
+
+### Official figures and NIST quote boxes
+
+- `:::figure N` … `:::` shows NIST's own Fig. N (1 to 6, from `assets/fig/`). Lines inside become a "How to read it" note.
+- `:::nist PAGE` … `:::` shows an exact quote from that PDF page in a box. Wrap the key phrase in `==double equals==` to underline it. The build fails if the quote isn't on that page.
+
+### Hard-word help
+
+`content/words.json` lists hard English words with a simple meaning (`simple`) and, where useful, what the word means in the CSF (`csf`). The site underlines them in lessons, the NIST panel and the full document, and shows the meaning when tapped. Keep meanings short and in plain English. Each form may appear only once.

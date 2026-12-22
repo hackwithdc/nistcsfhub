@@ -225,25 +225,72 @@ Key points:
 @intro Section 2 explains how the Core is built and how the Functions relate. Two sentences in it are quoted in almost every CSF discussion.
 @relate Section 2 (PDF pages 8 to 10) introduces Fig. 1 (Core structure) and Fig. 2 (the Functions wheel). Its key lines: the outcomes "are not a checklist of actions to perform" and "the Functions should be addressed concurrently".
 
-### What Section 2 says
+### Fig. 1: how the Core is built
 
-- The Core is outcomes arranged Function → Category → Subcategory (Fig. 1).
-- "These outcomes are not a checklist of actions to perform."
-- The order and size of Functions "does not imply the sequence or importance of achieving them."
-- Fig. 2 shows the wheel with GOVERN in the middle.
-- GOVERN, IDENTIFY, PROTECT and DETECT should happen **continuously**. RESPOND and RECOVER should be **ready at all times** and happen when incidents occur.
-- The Core applies to all ICT: IT, IoT, OT, cloud, mobile and AI.
+Section 2 starts by describing the shape of the Core:
+
+:::nist 8
+Appendix A is the CSF Core — a set of cybersecurity outcomes arranged by ==Function, then Category, and finally Subcategory==, as depicted in Fig. 1. These outcomes are ==not a checklist of actions to perform==; specific actions taken to achieve an outcome will vary by organization and use case, as will the individual responsible for those actions.
+:::
+
+:::figure 1
+Read it from left to right, like folders inside folders.
+1. **Functions** (6 coloured boxes): the biggest groups, such as Govern and Protect.
+2. **Categories** (grey boxes): each Function splits into a few Categories.
+3. **Subcategories** (white boxes): each Category splits into specific outcomes. There are 106 in total.
+:::
+
+?? In Fig. 1, what comes directly under a Function?
++ Categories
+- Subcategories
+- Implementation Examples
+=> Function → Category → Subcategory.
+
+?? Is the Core a checklist of actions?
+- Yes, do every action in order
++ No, it lists outcomes; each organization chooses its own actions
+=> NIST: "These outcomes are not a checklist of actions to perform."
+
+### Fig. 2: the Functions wheel
+
+:::figure 2
+GOVERN is the inner yellow ring. The other five Functions sit around it in a circle. A circle has no first or last step, which is the point: they all work together, and GOVERN guides all of them.
+:::
+
+:::nist 10
+The Functions should be addressed ==concurrently==. Actions that support GOVERN, IDENTIFY, PROTECT, and DETECT should all happen ==continuously==, and actions that support RESPOND and RECOVER should be ==ready at all times== and happen when cybersecurity incidents occur.
+:::
+
+"Concurrently" means at the same time. So you don't finish IDENTIFY before you start PROTECT.
 
 ?? Does the order of the Functions tell you which to do first?
 - Yes, GOVERN first, RECOVER last
 + No, NIST says the order and size don't imply sequence or importance
 => The Functions run at the same time.
 
+?? Why is GOVERN in the centre of the wheel?
++ Because it informs how the organization implements the other five Functions
+- Because it is the newest
+- Because it is the most technical
+=> NIST says this directly on page 9.
+
+### Before and after an incident
+
+:::nist 10
+GOVERN, IDENTIFY, and PROTECT outcomes help ==prevent and prepare for incidents==, while GOVERN, DETECT, RESPOND, and RECOVER outcomes help ==discover and manage incidents==.
+:::
+
+| Before an incident | During and after an incident |
+| --- | --- |
+| GOVERN, IDENTIFY, PROTECT | GOVERN, DETECT, RESPOND, RECOVER |
+
+Notice that GOVERN is in both columns. The Core also covers all technology: IT, IoT, OT, cloud, mobile and AI.
+
 ?? According to Section 2, which Functions help *prevent and prepare for* incidents?
 + GOVERN, IDENTIFY and PROTECT
 - DETECT, RESPOND and RECOVER
 - Only PROTECT
-=> "GOVERN, IDENTIFY, and PROTECT outcomes help prevent and prepare for incidents, while GOVERN, DETECT, RESPOND, and RECOVER outcomes help discover and manage incidents." Notice GOVERN is in both.
+=> GOVERN is in both groups.
 
 ## Section 3: Profiles and Tiers
 @learn What Section 3 says about Profiles and Tiers.
@@ -263,6 +310,10 @@ Key points:
 4. Analyze the gaps between Current and Target, and create an action plan
 5. Implement the action plan, and update the Profile
 
+:::figure 3
+The wheel on the left is the CSF. The five numbered steps on the right go from top to bottom, and the arrow at the bottom says "Repeat...": after step 5 you start again at step 1.
+:::
+
 ?? In which Profile step do you build an action plan?
 - Step 1, scope
 - Step 3, create
@@ -271,7 +322,17 @@ Key points:
 
 ### Tiers: four levels of rigor
 
-**Tiers (3.2).** Four Tiers, Partial → Risk Informed → Repeatable → Adaptive, describing "a progression from informal, ad hoc responses to approaches that are agile, risk-informed, and continuously improving." Tiers "should complement an organization's cybersecurity risk management methodology rather than replace it."
+**Tiers (3.2).** Four Tiers, Partial → Risk Informed → Repeatable → Adaptive, describing "a progression from informal, ad hoc responses to approaches that are agile, risk-informed, and continuously improving."
+
+:::figure 4
+Four steps going up from left to right, like stairs. Tier 1 (Partial) is the lowest step and Tier 4 (Adaptive) the highest. Each step up means more careful, formal and organization-wide risk practices.
+:::
+
+:::nist 13
+Tiers should ==complement== an organization's cybersecurity risk management methodology ==rather than replace it==.
+:::
+
+"Complement" means to add to something and make it better. So Tiers work together with your risk method; they are not a replacement for it.
 
 You will practise both in the Profile Builder and Tier check tools.
 
@@ -301,18 +362,134 @@ These live online so they can be updated more often than the document itself.
 => NIST calls them "notional examples"; you choose what fits your organization.
 
 ## Section 5: Communication and integration
-@learn How Section 5 links the CSF to executives, ERM, privacy and supply chain risk.
+@learn How Section 5 links the CSF to executives, managers and practitioners, and to other kinds of risk management.
 @why This is where cyber risk meets business risk, which is the core of GRC work.
 @nist 15 | 5.1. Improving Risk Management Communication
 @nist 16 | 5.2. Improving Integration with Other Risk Management Programs
-@intro Section 5 is where cyber risk meets the rest of the business. This lesson covers risk responses, the executive-manager-practitioner flow, and integration with other risk programmes.
-@relate Section 5 runs from PDF page 15 to 19. 5.1 covers communication (Fig. 5), 5.2 covers integration with ERM, the RMF, privacy, supply chain and emerging technologies. Module 17 covers it in depth.
+@intro Section 5 has many new terms, so this lesson takes it slowly: one idea at a time, with NIST's own words in boxes and its two figures explained step by step.
+@relate Section 5 runs from PDF page 15 to 19. Part 5.1 is about people talking to each other about risk (Fig. 5). Part 5.2 is about joining cybersecurity with other kinds of risk work, such as enterprise risk, privacy (Fig. 6), suppliers and AI. Module 17 goes deeper.
 
-### Risk responses, communication and integration
+### The big idea in one sentence
 
-- Ways to handle risk: **mitigate, transfer, avoid, accept** negative risks; **realize, share, enhance, accept** positive risks.
-- **5.1** Fig. 5: information flows between **executives** (priorities, risk appetite), **managers** (Profiles, action plans) and **practitioners** (implementation, KPIs and KRIs).
-- **5.2** Integration with ERM (NIST IR 8286 series, SP 800-221), RMF (SP 800-37, SP 800-30, SP 800-53), privacy (NIST Privacy Framework), supply chain (SP 800-161r1) and emerging technology such as AI (AI RMF).
+Section 5 says: **the CSF is a shared language.** It helps people at every level talk about cyber risk, and it helps cyber risk sit next to all the other risks a business manages.
+
+Section 5 has two parts:
+
+| Part | Question it answers | Figure |
+| --- | --- | --- |
+| 5.1 Communication | Who talks to whom about cyber risk, and what do they share? | Fig. 5 |
+| 5.2 Integration | How does cyber risk connect to other risk programmes? | Fig. 6 |
+
+?? What is the main idea of Section 5?
++ The CSF is a shared language for talking about cyber risk and connecting it to other risks
+- The CSF is a list of products to buy
+- The CSF replaces all other risk frameworks
+=> Communication (5.1) and integration (5.2) are both about shared understanding.
+
+### Four ways to handle a negative risk
+
+The first paragraph of Section 5 lists ways to handle risk. Here is the exact sentence:
+
+:::nist 15
+An organization may choose to handle risk in one or more ways — including ==mitigating, transferring, avoiding, or accepting negative risks== and ==realizing, sharing, enhancing, or accepting positive risks== — depending on the potential impacts and likelihoods.
+:::
+
+A **negative risk** is something bad that might happen. There are four choices:
+
+| Response | Simple meaning | ABC Technologies example |
+| --- | --- | --- |
+| Mitigate | Make it less likely or less harmful | Turn on MFA for the admin panel |
+| Transfer | Give part of the cost to someone else | Buy cyber insurance |
+| Avoid | Stop doing the risky thing | Stop storing card numbers at all |
+| Accept | Decide to live with it, on purpose | Keep an old printer because the risk is small |
+
+?? ABC buys cyber insurance to cover the cost of a breach. Which response is this?
+- Mitigate
++ Transfer
+- Avoid
+=> Insurance moves part of the financial impact to the insurer. The risk itself is still there.
+
+?? Is "accept" the same as "ignore"?
+- Yes
++ No, accepting is a decision made on purpose by someone with the authority to make it
+=> An accepted risk is written down, owned and reviewed. An ignored risk is not.
+
+### Positive risks: opportunities
+
+A **positive risk** is a chance that something good might happen, for example a new cloud service that makes work faster. NIST lists four choices:
+
+| Response | Simple meaning |
+| --- | --- |
+| Realize | Make sure the good thing happens |
+| Share | Work with a partner to get the benefit |
+| Enhance | Make the good thing bigger or more likely |
+| Accept | Take the benefit if it comes, without extra effort |
+
+?? Which word is a response to a positive risk, not a negative one?
+- Mitigate
+- Transfer
++ Enhance
+=> Enhance, realize and share are for opportunities.
+
+### Fig. 5: who talks to whom (5.1)
+
+:::nist 15
+The CSF fosters ==bidirectional information flow== (as shown in the top half of Fig. 5) between executives who focus on the organization's priorities and strategic direction and managers who manage specific cybersecurity risks that could affect the achievement of those priorities.
+:::
+
+"Bidirectional" means information goes **both ways**: down and up. Look at the figure, then follow the arrows:
+
+:::figure 5
+**Three levels of people:** Executives at the top, Managers in the middle, Practitioners at the bottom.
+1. **Executives → Managers:** "Mission Priority and Risk Appetite and Budget". Leaders say what matters most, how much risk is OK, and how much money there is.
+2. **Managers → Practitioners:** "Framework Profiles". Managers turn that into a Target Profile: which outcomes to achieve.
+3. **Practitioners → Managers:** "Implementation Progress". The people doing the work report how far they've got.
+4. **Managers → Executives:** "Changes in Current and Future Risk". Managers tell leaders how the risk picture is changing.
+:::
+
+?? In Fig. 5, what goes from executives down to managers?
++ Mission priority, risk appetite and budget
+- Implementation progress
+- Firewall logs
+=> Executives set direction; managers turn it into Profiles.
+
+?? What does "bidirectional" mean?
+- Only from top to bottom
++ In both directions, down and up
+- Only between two people
+=> Information must flow up as well as down, or leaders decide without facts.
+
+### What each level does
+
+Section 5.1 then explains each level. In simple words:
+
+| Level | Their main job in the CSF | What they share |
+| --- | --- | --- |
+| Executives | Set priorities, risk appetite and resources (GOVERN) | Expectations, accountability, budget |
+| Managers | Turn goals into a Target Profile and an action plan | Risk registers, progress reports, POA&M |
+| Practitioners | Implement and run the controls, measure results | KPIs and KRIs (performance and risk indicators) |
+
+:::nist 16
+As controls are implemented to manage risk at an acceptable level, practitioners provide managers and executives with the information (e.g., ==key performance indicators, key risk indicators==) they need to understand the organization's cybersecurity posture, make informed decisions, and maintain or adjust the risk strategy accordingly.
+:::
+
+?? In Fig. 5, who mainly provides key performance and key risk indicators upward?
+- Executives
+- Regulators
++ Practitioners
+=> Practitioners implement controls and measure results, and report KPIs and KRIs to managers and executives.
+
+### Joining cyber risk with other risks (5.2)
+
+Every organization has many kinds of risk: money, law, safety, privacy, suppliers, AI. Section 5.2 says the CSF can connect to each of them. Take them one at a time:
+
+| Risk programme | Simple meaning | NIST document named in 5.2 |
+| --- | --- | --- |
+| Enterprise risk management (ERM) | Looking at all the business's risks together | IR 8286 series, SP 800-221 |
+| Cybersecurity risk management | Detailed risk work for systems | SP 800-37 (RMF), SP 800-30, SP 800-53 |
+| Privacy | Harm to people from how their data is used | NIST Privacy Framework |
+| Supply chain | Risk that comes through suppliers | SP 800-161r1 |
+| Emerging technology | New tech such as AI | AI RMF |
 
 ?? Which NIST series does Section 5.2 point to for integrating cyber risk with enterprise risk management?
 + The IR 8286 series
@@ -320,11 +497,23 @@ These live online so they can be updated more often than the document itself.
 - FIPS 140
 => NIST IR 8286 and its parts A to D cover cybersecurity and ERM.
 
-?? In Fig. 5, who mainly provides key performance and key risk indicators upward?
-- Executives
-- Regulators
-+ Practitioners
-=> Practitioners implement controls and measure results, and report KPIs and KRIs to managers and executives.
+### Fig. 6: cybersecurity and privacy
+
+:::figure 6
+**Left circle:** cybersecurity risks, from losing confidentiality, integrity or availability.
+**Right circle:** privacy risks, from how data is processed.
+**Middle:** "cybersecurity-related privacy events", for example a data breach that exposes customers' personal data. It is both.
+:::
+
+:::nist 18
+However, privacy risks can also arise by means that are ==unrelated to cybersecurity incidents==.
+:::
+
+?? An app shows users' locations to advertisers without asking them. Nothing was hacked. Where does this sit in Fig. 6?
+- In the middle, both cyber and privacy
++ Privacy risk only
+- Cybersecurity risk only
+=> No security failure happened, but the data processing still harms people.
 
 ## Appendices
 @learn What each appendix contains and when to use it.

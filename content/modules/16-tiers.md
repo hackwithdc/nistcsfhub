@@ -41,6 +41,10 @@ Tier 1 · Partial | Ad hoc, reactive, limited awareness
 - Tier 4 Adaptive
 => Tier 1 is case by case, with limited awareness of risk.
 
+:::figure 4
+NIST's official Tier picture: four steps going up from Partial to Adaptive.
+:::
+
 ### What Tiers measure, and what they don't
 
 Tiers "characterize the rigor of an organization's cybersecurity risk governance and management practices". They can inform your Current and Target Profiles. They are not a score for individual Subcategories, and NIST says they "should complement an organization's cybersecurity risk management methodology rather than replace it."
