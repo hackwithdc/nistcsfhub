@@ -101,6 +101,10 @@ Implement and update | Then repeat
 - Because NIST requires it every month
 => Risks, systems and threats change, so the Profile is never "finished".
 
+:::figure 3
+NIST's official picture of the five steps. The arrow at the bottom says "Repeat...".
+:::
+
 ### The five steps in detail
 
 1. **Scope** the Profile: the whole organization, or for example just the financial systems, or just ransomware.

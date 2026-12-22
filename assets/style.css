@@ -549,3 +549,82 @@ footer.site a{color:var(--soft)}footer.site a:hover{color:var(--hot)}
 .vid .vb{display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px}
 .vid .vb b{line-height:1.35}
 .vid .vb .chip{align-self:flex-start;margin-top:4px}
+
+/* hard-word helper */
+.hw{all:unset;cursor:help;border-bottom:2px dotted color-mix(in srgb,var(--hot) 75%,transparent);color:inherit;border-radius:2px}
+.hw:hover,.hw:focus-visible{background:rgb(var(--hotrgb) / .14);outline:none}
+body.hw-off .hw{border-bottom:0;cursor:inherit;background:none}
+#hwpop{position:fixed;z-index:80;width:min(360px,calc(100vw - 16px));background:var(--panel);border:1px solid rgb(var(--hotrgb) / .45);border-radius:12px;padding:12px 14px;box-shadow:0 14px 40px #000a;font-size:14.5px;line-height:1.5}
+#hwpop .hw-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#hwpop .hw-h b{font-size:17px}
+#hwpop .hw-h span{flex:1;font-size:12px;color:var(--soft)}
+#hwpop .hw-h button{all:unset;cursor:pointer;padding:4px 7px;border-radius:6px;border:1px solid var(--line);font-size:12px}
+#hwpop p{margin:0 0 8px}
+#hwpop p span{display:block;font:700 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--hot);margin-bottom:2px}
+#hwpop .hw-c span{color:var(--ok)}
+#hwpop .hw-s{color:var(--soft);font-size:13.5px;margin:0}
+#hwpop mark{background:rgb(var(--hotrgb) / .25);color:var(--ink);border-radius:3px;padding:0 2px}
+.lhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lhead h2{margin-right:auto}
+.hwt{flex:none}
+
+/* official figures and NIST quote boxes */
+.nistfig{margin:20px 0;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2)}
+.nistfig .nl,.nistq .nl{display:block;font:700 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--hot);margin-bottom:10px}
+.figzoom{all:unset;cursor:zoom-in;display:block;background:#fff;border-radius:10px;padding:10px;text-align:center}
+.figzoom img{max-width:100%;max-height:420px;height:auto;display:inline-block}
+.nistfig figcaption{margin-top:10px;font-weight:700;font-size:14px}
+.fighow{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:15px}
+.fighow>b{display:block;font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.fighow ol,.fighow p{margin:6px 0}
+.figbig{width:100%;height:auto;background:#fff;border-radius:10px;padding:10px;box-sizing:border-box}
+.nistq{margin:18px 0;padding:14px 16px 12px;border:2px solid color-mix(in srgb,var(--GV) 60%,transparent);border-radius:12px;background:color-mix(in srgb,var(--GV) 8%,var(--panel))}
+.nistq p{margin:0;font-size:16.5px;line-height:1.65;color:var(--ink)}
+.nistq .nread{all:unset;cursor:pointer;margin-top:8px;display:inline-block;font:600 12px var(--mono);color:var(--hot)}
+u.key,mark.key{text-decoration:underline;text-decoration-color:var(--GV);text-decoration-thickness:3px;text-underline-offset:4px;background:color-mix(in srgb,var(--GV) 18%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+
+/* NIST side panel, easier to read */
+.nsnav{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.nsj{all:unset;cursor:pointer;font:600 11.5px var(--mono);padding:6px 9px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+.nsj:hover{color:var(--ink);border-color:var(--hot)}
+details.ns-block{padding:0 2px}
+details.ns-block>summary{cursor:pointer;list-style:none;padding:4px 0}
+details.ns-block>summary::-webkit-details-marker{display:none}
+details.ns-block>summary::after{content:" ▾";color:var(--soft)}
+details.ns-block:not([open])>summary::after{content:" ▸"}
+.ns-sec{font-size:14.5px;margin:10px 0}
+.ns-rel{font-size:15.5px;line-height:1.65}
+.side2 .docstrip a{font:600 10px var(--mono);padding:3px 6px;border-radius:5px;border:1px solid var(--line);color:var(--soft);text-decoration:none;display:inline-block;margin:0 4px 4px 0}
+.side2 .docstrip a.on{background:var(--hot);color:#06121a;border-color:var(--hot)}
+.nsq blockquote{font-family:inherit;font-size:15px;line-height:1.65}
+.nsq figcaption{display:flex;align-items:center;gap:6px;font-size:11px}
+.nsn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--GV);color:#111;font-size:10.5px}
+.nsb{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.nsb .lnk{font-size:12.5px}
+
+/* the official document page */
+.docwrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.doctoc{position:sticky;top:20px;padding:14px;max-height:calc(100vh - 40px);overflow:auto}
+.doctoc a{display:flex;gap:10px;padding:9px 8px;border-radius:8px;text-decoration:none;color:var(--soft)}
+.doctoc a i{font-style:normal;width:16px;color:var(--ok)}
+.doctoc a b{display:block;color:var(--ink);font-size:14px}
+.doctoc a small{font-size:12px}
+.doctoc a[aria-current]{background:rgb(var(--hotrgb) / .1);box-shadow:inset 3px 0 0 var(--hot)}
+.docread{padding:24px 28px}
+.doctools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:6px}
+.docbody{line-height:1.75;max-width:760px}
+.docbody p{margin:0 0 14px}
+.docbody .dh{font-size:1.15em;margin:26px 0 10px;color:var(--hot)}
+.dpage{position:relative;padding-top:8px;margin-top:8px;border-top:1px dashed var(--line);scroll-margin-top:20px}
+.dpn{display:inline-block;font:600 10.5px var(--mono);color:var(--soft);margin-bottom:8px}
+.docbody .dsub{padding:8px 12px;border-left:3px solid var(--line);background:var(--panel2);border-radius:0 8px 8px 0;margin:0 0 8px}
+.docbody .dcat{margin-top:18px}
+.docbody .dcat.dfn{font-size:1.08em;padding:10px 12px;border-radius:10px;border:1px solid rgb(var(--hotrgb) / .4)}
+.docfig{max-width:640px}
+@media(max-width:960px){.docwrap{grid-template-columns:minmax(0,1fr)}.doctoc{position:static;max-height:none}.docread{padding:18px}}
+.docbody .dcap{font-weight:700;margin-top:16px}
+.docbody .tbl{font-size:.9em;margin-bottom:18px}
+.tiertbl td p{margin:0 0 8px}
+.dgl div{padding:10px 0;border-bottom:1px solid var(--line)}
+.dgl dt{font-weight:700;color:var(--hot)}
+.dgl dd{margin:4px 0 0}

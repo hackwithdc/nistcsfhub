@@ -117,6 +117,10 @@ PROTECT (PR)
 - PR.PS
 => The Category code is the middle part of the identifier.
 
+:::figure 1
+NIST's own picture of the same idea: Functions on the left, then Categories, then Subcategories.
+:::
+
 ### Three levels and their counts
 
 | Level | Count in CSF 2.0 | Example |
@@ -172,6 +176,10 @@ RECOVER | Restore operations
 + Because it sits in the centre and informs how the other five are carried out
 - Because it only matters after an incident
 => NIST places GOVERN in the middle of the wheel.
+
+:::figure 2
+NIST's official wheel. GOVERN is the inner ring; the other five Functions surround it.
+:::
 
 ### NIST's definitions
 
