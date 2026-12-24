@@ -673,7 +673,18 @@ def main():
             pg, t = q["nist"]
             if norm_q(t) not in ntext.get(pg, ""):
                 problems.append(f"interview.json: '{q['q']}': NIST quote not found on page {pg}")
+    tests = load("tests.json")
+    for tk, t in tests.items():
+        for i, q in enumerate(t["qs"]):
+            m = next((x for x in modules if x["id"] == q["m"]), None)
+            if not m or q["l"] >= len(m["lessons"]):
+                problems.append(f"tests.json: test {tk} question {i + 1}: lesson {q['m']}/{q['l']} does not exist")
+            if sum(1 for o in q["opts"] if o.get("ok")) != 1:
+                problems.append(f"tests.json: test {tk} question {i + 1}: needs exactly one right answer")
+            if any(not o.get("why") for o in q["opts"]):
+                problems.append(f"tests.json: test {tk} question {i + 1}: every option needs a 'why'")
     data = {
+        "tests": tests,
         "interview": iv,
         "community": com,
         "words": words,

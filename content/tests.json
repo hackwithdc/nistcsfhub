@@ -1,0 +1,660 @@
+{
+ "1": {
+  "title": "Level 1 practice test",
+  "level": "foundations",
+  "intro": "New questions on modules 01–06, not the ones from the lessons. Most are short situations or pairs of ideas that are easy to mix up, so you have to use what you learned, not just recognise words.",
+  "qs": [
+   {
+    "m": "01",
+    "l": 1,
+    "kind": "Situation",
+    "q": "ABC Technologies wants to grow online sales by 30% this year. Its payment portal goes down for two days. Why should the security team care most?",
+    "opts": [
+     {
+      "t": "The outage blocks a business objective: online sales",
+      "why": "Security protects what the mission and objectives need. The portal matters because sales depend on it.",
+      "ok": true
+     },
+     {
+      "t": "Because every system must be protected equally",
+      "why": "Wrong: security protects what matters most to the mission, not everything equally."
+     },
+     {
+      "t": "Because the portal is the newest system",
+      "why": "Age is not the reason. Its link to a business objective is."
+     }
+    ]
+   },
+   {
+    "m": "01",
+    "l": 2,
+    "kind": "Situation",
+    "q": "A new law says companies must report data breaches within 72 hours. Which stakeholder does this law represent?",
+    "opts": [
+     {
+      "t": "Regulators",
+      "why": "Regulators write and enforce rules like this. They want compliance.",
+      "ok": true
+     },
+     {
+      "t": "Customers",
+      "why": "Customers want trust and service, but they don't write breach laws."
+     },
+     {
+      "t": "Investors",
+      "why": "Investors want stability and returns. The law comes from a regulator."
+     }
+    ]
+   },
+   {
+    "m": "01",
+    "l": 3,
+    "kind": "Mix-up",
+    "q": "The IT manager does the patching, but the CIO must answer to the board if patching fails. Who is accountable?",
+    "opts": [
+     {
+      "t": "The CIO",
+      "why": "Accountable means you answer for the result. Only one person is accountable.",
+      "ok": true
+     },
+     {
+      "t": "The IT manager",
+      "why": "The IT manager is responsible: they do the work. Responsible is not the same as accountable."
+     },
+     {
+      "t": "Both equally",
+      "why": "Many people can be responsible, but only one person is accountable."
+     }
+    ]
+   },
+   {
+    "m": "01",
+    "l": 4,
+    "kind": "Mix-up",
+    "q": "\"All staff laptops must have encrypted disks.\" What is this sentence?",
+    "opts": [
+     {
+      "t": "A policy",
+      "why": "A policy says WHAT must happen. It is a rule.",
+      "ok": true
+     },
+     {
+      "t": "A procedure",
+      "why": "A procedure says HOW to do it, step by step, such as how to turn on encryption."
+     },
+     {
+      "t": "A control check",
+      "why": "A control checks that it DID happen, such as a monthly report of encrypted laptops."
+     }
+    ]
+   },
+   {
+    "m": "01",
+    "l": 5,
+    "kind": "Situation",
+    "q": "ABC wants a 24/7 security operations team but can only afford one analyst. What is the best response?",
+    "opts": [
+     {
+      "t": "Accept the constraint and use a compensating option, such as an outsourced monitoring service",
+      "why": "Constraints like budget shape decisions. When the ideal control isn't possible, you find another way to reduce the risk.",
+      "ok": true
+     },
+     {
+      "t": "Do nothing, because the ideal is not possible",
+      "why": "Doing nothing leaves the risk untreated. A partial or alternative control is better."
+     },
+     {
+      "t": "Ignore the budget and hire the team anyway",
+      "why": "Security decisions must respect constraints like money and skills."
+     }
+    ]
+   },
+   {
+    "m": "02",
+    "l": 3,
+    "kind": "Mix-up",
+    "q": "Which of these is GOVERNANCE, not management?",
+    "opts": [
+     {
+      "t": "The board decides the company has a low appetite for data breaches",
+      "why": "Governance sets direction and decides who decides. This is a direction-setting decision.",
+      "ok": true
+     },
+     {
+      "t": "The IT team schedules patching for Saturday nights",
+      "why": "This is management: running the work and deciding how and when."
+     },
+     {
+      "t": "An engineer configures the firewall",
+      "why": "This is day-to-day operational work, which is management."
+     }
+    ]
+   },
+   {
+    "m": "02",
+    "l": 1,
+    "kind": "Recall",
+    "q": "The governance pillar that asks \"Is it happening and is it working?\" is...",
+    "opts": [
+     {
+      "t": "Oversight",
+      "why": "Oversight means watching that decisions are carried out and work.",
+      "ok": true
+     },
+     {
+      "t": "Direction",
+      "why": "Direction asks \"Where are we going?\""
+     },
+     {
+      "t": "Accountability",
+      "why": "Accountability asks \"Who answers for it?\""
+     }
+    ]
+   },
+   {
+    "m": "02",
+    "l": 4,
+    "kind": "Mix-up",
+    "q": "\"Customer data is protected from unauthorized access.\" Is this an activity, an output or an outcome?",
+    "opts": [
+     {
+      "t": "An outcome",
+      "why": "An outcome is the result or change you want. The CSF is written as outcomes.",
+      "ok": true
+     },
+     {
+      "t": "An activity",
+      "why": "An activity is what you do, such as \"run an access review\"."
+     },
+     {
+      "t": "An output",
+      "why": "An output is what an activity produces, such as \"an access review report\"."
+     }
+    ]
+   },
+   {
+    "m": "02",
+    "l": 5,
+    "kind": "Situation",
+    "q": "A risk is above ABC's appetite. The security analyst wants to accept it to save time. What should happen?",
+    "opts": [
+     {
+      "t": "Escalate it to someone with authority to accept that level of risk, and record the decision",
+      "why": "Risk acceptance must be done by someone with the right authority, and written down.",
+      "ok": true
+     },
+     {
+      "t": "The analyst accepts it, since they found it",
+      "why": "Finding a risk does not give you authority to accept it."
+     },
+     {
+      "t": "Ignore it until an audit",
+      "why": "Ignoring a risk is not a decision. It must be escalated and recorded."
+     }
+    ]
+   },
+   {
+    "m": "02",
+    "l": 2,
+    "kind": "Situation",
+    "q": "The CISO reports to the CIO, who runs IT. Why can this be a problem?",
+    "opts": [
+     {
+      "t": "The CISO may find it hard to criticize IT when IT is their boss",
+      "why": "Reporting lines affect independence. A CISO reporting to IT may not be able to raise IT risks freely.",
+      "ok": true
+     },
+     {
+      "t": "The CISO will have too much power",
+      "why": "The worry is the opposite: too little independence."
+     },
+     {
+      "t": "It is never a problem",
+      "why": "Many organizations see this as a real conflict of interest."
+     }
+    ]
+   },
+   {
+    "m": "03",
+    "l": 2,
+    "kind": "Mix-up",
+    "q": "An unpatched web server is...",
+    "opts": [
+     {
+      "t": "A vulnerability",
+      "why": "A vulnerability is a weakness that a threat could exploit.",
+      "ok": true
+     },
+     {
+      "t": "A threat",
+      "why": "A threat is something that could cause harm, such as a criminal gang. The server itself is not the threat."
+     },
+     {
+      "t": "An impact",
+      "why": "Impact is how bad the result would be, such as fines or lost customers."
+     }
+    ]
+   },
+   {
+    "m": "03",
+    "l": 2,
+    "kind": "Mix-up",
+    "q": "A ransomware gang that targets Indian IT companies is...",
+    "opts": [
+     {
+      "t": "A threat",
+      "why": "A threat is something that could cause harm.",
+      "ok": true
+     },
+     {
+      "t": "A vulnerability",
+      "why": "A vulnerability is a weakness on your side, such as weak passwords."
+     },
+     {
+      "t": "A risk",
+      "why": "Risk is the combination: a threat exploiting a vulnerability, weighted by likelihood and impact."
+     }
+    ]
+   },
+   {
+    "m": "03",
+    "l": 1,
+    "kind": "Mix-up",
+    "q": "Which is an INCIDENT, not a risk?",
+    "opts": [
+     {
+      "t": "Attackers encrypted ABC's file server this morning",
+      "why": "An incident is a risk that came true: it has happened.",
+      "ok": true
+     },
+     {
+      "t": "Attackers could encrypt ABC's file server",
+      "why": "This could happen. It is a risk, not an incident."
+     },
+     {
+      "t": "ABC's file server has no backups",
+      "why": "This is a vulnerability. Nothing has happened yet."
+     }
+    ]
+   },
+   {
+    "m": "03",
+    "l": 3,
+    "kind": "Mix-up",
+    "q": "ABC adds MFA and monitoring to its admin portal. The risk that is still left afterwards is called...",
+    "opts": [
+     {
+      "t": "Residual risk",
+      "why": "Residual risk is what remains after controls. It never becomes zero.",
+      "ok": true
+     },
+     {
+      "t": "Inherent risk",
+      "why": "Inherent risk is the risk BEFORE controls."
+     },
+     {
+      "t": "Zero risk",
+      "why": "Controls reduce risk but never remove it completely."
+     }
+    ]
+   },
+   {
+    "m": "03",
+    "l": 4,
+    "kind": "Situation",
+    "q": "A data leak at ABC leads to a regulator fine, angry customers and bad news stories. What does this show?",
+    "opts": [
+     {
+      "t": "Cyber risk is business risk: it hits money, legal standing and reputation",
+      "why": "One cyber incident can cause financial, legal and reputational harm.",
+      "ok": true
+     },
+     {
+      "t": "Cyber risk only affects IT systems",
+      "why": "The harm here goes far beyond IT."
+     },
+     {
+      "t": "Only the fine matters",
+      "why": "Lost trust and reputation can cost more than the fine."
+     }
+    ]
+   },
+   {
+    "m": "04",
+    "l": 1,
+    "kind": "Mix-up",
+    "q": "\"Our main website may be down for at most 4 hours a year.\" Is this risk appetite or risk tolerance?",
+    "opts": [
+     {
+      "t": "Risk tolerance",
+      "why": "Tolerance is the exact, measurable limit for a specific objective, often a number.",
+      "ok": true
+     },
+     {
+      "t": "Risk appetite",
+      "why": "Appetite is the general attitude in words, such as \"low appetite for downtime\"."
+     },
+     {
+      "t": "Neither",
+      "why": "It is a measurable limit, which is tolerance."
+     }
+    ]
+   },
+   {
+    "m": "04",
+    "l": 1,
+    "kind": "Mix-up",
+    "q": "\"We have a very low appetite for losing customer data.\" This sentence is...",
+    "opts": [
+     {
+      "t": "Risk appetite",
+      "why": "Appetite is the overall attitude to a kind of risk, in words.",
+      "ok": true
+     },
+     {
+      "t": "Risk tolerance",
+      "why": "Tolerance would be a number, such as \"no more than 0 records exposed\"."
+     },
+     {
+      "t": "A control",
+      "why": "A control is a safeguard. This is a statement of attitude."
+     }
+    ]
+   },
+   {
+    "m": "04",
+    "l": 3,
+    "kind": "Situation",
+    "q": "ABC decides to stop storing customers' full card numbers. Which risk response is this?",
+    "opts": [
+     {
+      "t": "Avoid",
+      "why": "Avoid means stopping the activity that creates the risk.",
+      "ok": true
+     },
+     {
+      "t": "Mitigate",
+      "why": "Mitigate means reducing likelihood or impact with controls, such as encryption."
+     },
+     {
+      "t": "Transfer",
+      "why": "Transfer means shifting impact to someone else, such as insurance."
+     }
+    ]
+   },
+   {
+    "m": "04",
+    "l": 4,
+    "kind": "Recall",
+    "q": "A laptop is worth ₹1,00,000. A theft loses 100% of it. Thefts happen 2 times a year. What is the ALE?",
+    "opts": [
+     {
+      "t": "₹2,00,000",
+      "why": "SLE = 1,00,000 × 100% = 1,00,000. ALE = SLE × ARO = 1,00,000 × 2 = 2,00,000.",
+      "ok": true
+     },
+     {
+      "t": "₹1,00,000",
+      "why": "That is the SLE (one event). ALE multiplies it by how often it happens per year."
+     },
+     {
+      "t": "₹50,000",
+      "why": "This divides instead of multiplying. ALE = SLE × ARO."
+     }
+    ]
+   },
+   {
+    "m": "04",
+    "l": 0,
+    "kind": "Recall",
+    "q": "In the risk management cycle, which step comes right after Identify?",
+    "opts": [
+     {
+      "t": "Assess",
+      "why": "Frame → Identify → Assess → Respond → Monitor.",
+      "ok": true
+     },
+     {
+      "t": "Respond",
+      "why": "You must assess likelihood and impact before you choose a response."
+     },
+     {
+      "t": "Monitor",
+      "why": "Monitor comes last, then the cycle starts again."
+     }
+    ]
+   },
+   {
+    "m": "04",
+    "l": 6,
+    "kind": "Situation",
+    "q": "An auditor asks ABC who owns the ransomware risk and when it will be fixed. Where should ABC look?",
+    "opts": [
+     {
+      "t": "The risk register",
+      "why": "A risk register row has the owner, score, response, due date and status.",
+      "ok": true
+     },
+     {
+      "t": "The firewall logs",
+      "why": "Logs show events, not risk owners and deadlines."
+     },
+     {
+      "t": "The CSF document",
+      "why": "The CSF describes outcomes. Your own risks are tracked in your register."
+     }
+    ]
+   },
+   {
+    "m": "05",
+    "l": 0,
+    "kind": "Situation",
+    "q": "An attacker changes the bank account number on an invoice in ABC's system. Which part of the CIA triad is broken?",
+    "opts": [
+     {
+      "t": "Integrity",
+      "why": "Integrity means data is accurate and not tampered with.",
+      "ok": true
+     },
+     {
+      "t": "Confidentiality",
+      "why": "Nothing secret was exposed. The data was changed."
+     },
+     {
+      "t": "Availability",
+      "why": "The system still works. The problem is wrong data."
+     }
+    ]
+   },
+   {
+    "m": "05",
+    "l": 2,
+    "kind": "Mix-up",
+    "q": "A user types a password and then approves a push on their phone. Which step is this?",
+    "opts": [
+     {
+      "t": "Authentication",
+      "why": "Authentication is proving who you are. Using two different factors makes it MFA.",
+      "ok": true
+     },
+     {
+      "t": "Authorization",
+      "why": "Authorization comes next: deciding what you are allowed to do."
+     },
+     {
+      "t": "Identification",
+      "why": "Identification is just claiming who you are, such as typing a username."
+     }
+    ]
+   },
+   {
+    "m": "05",
+    "l": 4,
+    "kind": "Mix-up",
+    "q": "Security cameras that record who enters the server room are which kind of control?",
+    "opts": [
+     {
+      "t": "Detective and physical",
+      "why": "They spot what happened (detective) and they are physical equipment.",
+      "ok": true
+     },
+     {
+      "t": "Preventive and technical",
+      "why": "Cameras don't stop entry. A locked door would be preventive."
+     },
+     {
+      "t": "Corrective and administrative",
+      "why": "Corrective controls fix things after an incident; administrative controls are policies and training."
+     }
+    ]
+   },
+   {
+    "m": "05",
+    "l": 6,
+    "kind": "Mix-up",
+    "q": "The monitoring tool alerts: 500 failed logins in 5 minutes on one account. What is this, before anyone investigates?",
+    "opts": [
+     {
+      "t": "An adverse event",
+      "why": "It is an event with a possible negative effect. It becomes an incident if it actually or potentially harms CIA or breaks policy.",
+      "ok": true
+     },
+     {
+      "t": "A normal event",
+      "why": "A normal login is a normal event. 500 failures is suspicious."
+     },
+     {
+      "t": "A confirmed incident",
+      "why": "It has not been confirmed yet. It needs investigation first."
+     }
+    ]
+   },
+   {
+    "m": "05",
+    "l": 7,
+    "kind": "Situation",
+    "q": "ABC keeps 3 copies of its data on 2 kinds of storage, with 1 copy offline. But it has never tried a restore. What is the main problem?",
+    "opts": [
+     {
+      "t": "The backups are untested, so ABC can't be sure it can recover",
+      "why": "An untested backup is a hope, not a control.",
+      "ok": true
+     },
+     {
+      "t": "ABC should keep only 1 copy",
+      "why": "3-2-1 is good practice. The gap is testing."
+     },
+     {
+      "t": "Nothing, 3-2-1 is enough",
+      "why": "3-2-1 only helps if restores actually work."
+     }
+    ]
+   },
+   {
+    "m": "06",
+    "l": 1,
+    "kind": "Mix-up",
+    "q": "ABC passed its PCI DSS audit last month. Does this mean it is secure?",
+    "opts": [
+     {
+      "t": "No. Compliance is a minimum; you can be compliant and still be breached",
+      "why": "Target was PCI DSS compliant and was still breached. Risk drives real security.",
+      "ok": true
+     },
+     {
+      "t": "Yes, an audit proves it is secure",
+      "why": "An audit checks requirements at one point in time. It does not guarantee security."
+     },
+     {
+      "t": "Yes, if the auditor was external",
+      "why": "Who audits does not change this: compliance is a floor, not a guarantee."
+     }
+    ]
+   },
+   {
+    "m": "06",
+    "l": 2,
+    "kind": "Mix-up",
+    "q": "Which one is VOLUNTARY guidance that you adapt to your organization?",
+    "opts": [
+     {
+      "t": "NIST CSF 2.0 (a framework)",
+      "why": "A framework is structured guidance you adapt.",
+      "ok": true
+     },
+     {
+      "t": "India's DPDP Act 2023 (a law)",
+      "why": "A law is mandatory and enforced by an authority."
+     },
+     {
+      "t": "ISO/IEC 27001 (a standard)",
+      "why": "A standard has detailed, often certifiable requirements, mandatory if you adopt or contract to it."
+     }
+    ]
+   },
+   {
+    "m": "06",
+    "l": 3,
+    "kind": "Situation",
+    "q": "ABC's internal audit team checks whether access reviews really happen and reports to the board. Which line is this?",
+    "opts": [
+     {
+      "t": "Third line",
+      "why": "Internal audit gives independent assurance to the board.",
+      "ok": true
+     },
+     {
+      "t": "First line",
+      "why": "The first line owns and runs the control day to day, such as IT."
+     },
+     {
+      "t": "Second line",
+      "why": "The second line sets frameworks and monitors, such as risk and compliance teams."
+     }
+    ]
+   },
+   {
+    "m": "06",
+    "l": 4,
+    "kind": "Situation",
+    "q": "An auditor asks for proof that access reviews happened. Which is the best evidence?",
+    "opts": [
+     {
+      "t": "A dated review report signed by the manager, listing who was checked and what was removed",
+      "why": "Good evidence is dated, specific, attributable and complete.",
+      "ok": true
+     },
+     {
+      "t": "The IT manager saying \"Yes, we do them\"",
+      "why": "A verbal claim is not evidence. If it isn't written down, it didn't happen."
+     },
+     {
+      "t": "The access control policy",
+      "why": "A policy says what should happen. It does not prove it did."
+     }
+    ]
+   },
+   {
+    "m": "06",
+    "l": 0,
+    "kind": "Recall",
+    "q": "In GRC, what is the job of Risk management?",
+    "opts": [
+     {
+      "t": "To decide where to spend effort, based on what could hurt objectives most",
+      "why": "Governance sets direction, risk decides priorities, compliance proves you meet the rules.",
+      "ok": true
+     },
+     {
+      "t": "To prove you meet laws and standards",
+      "why": "That is Compliance."
+     },
+     {
+      "t": "To set direction and decide who decides",
+      "why": "That is Governance."
+     }
+    ]
+   }
+  ]
+ }
+}

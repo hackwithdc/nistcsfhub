@@ -140,7 +140,7 @@
       <div>${wheel()}<p class="fine" style="text-align:center">The CSF 2.0 Functions. GOVERN sits in the centre because it informs the other five. Click one.</p></div>
     </section>
     <section class="sect"><div class="spread"><h2 class="h2">Your learning path</h2><a href="#/learn" class="fine">full path ›</a></div>
-      ${LEVELS.map(([k, t, d]) => `<div class="level"><h3><b>${t}</b> ${esc(d)}</h3>${modCards(k)}</div>`).join("")}
+      ${LEVELS.map(([k, t, d]) => `<div class="level"><h3><b>${t}</b> ${esc(d)}</h3>${modCards(k)}${testCard(k)}</div>`).join("")}
     </section>
     <section class="sect grid g2">
       <div class="panel pad"><h2 class="h2">Latest CSF news</h2>${D.news.slice(0, 2).map(n => `<p><span class="chip">${n.date}</span><br><a href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.title)}</b></a></p>`).join("")}<a class="btn sm" href="#/news">All news ›</a></div>
@@ -152,7 +152,7 @@
   views.learn = () => {
     app.innerHTML = `<p class="kicker">Learning path</p><h1 class="h1">Fundamentals → CSF → applying it</h1>
     <p class="lede">${D.modules.length} modules, ${allLessons()} lessons. Do them in order the first time; each one builds on the last. Mark a lesson complete when you can explain it in your own words.</p>
-    ${LEVELS.map(([k, t, d]) => `<div class="level sect"><h3><b>${t}</b> ${esc(d)}</h3>${modCards(k)}</div>`).join("")}`;
+    ${LEVELS.map(([k, t, d]) => `<div class="level sect"><h3><b>${t}</b> ${esc(d)}</h3>${modCards(k)}${testCard(k)}</div>`).join("")}`;
   };
 
   views.module = (id, li) => {
@@ -720,6 +720,85 @@
     $$(".ivshow", app).forEach(b => b.addEventListener("click", () => { const a = b.closest(".ivq"); $(".ivans", a).hidden = false; b.hidden = true; }));
     $$(".ivok", app).forEach(b => b.addEventListener("click", () => { const k = b.closest(".ivq").dataset.q; if (S.iv[k]) delete S.iv[k]; else S.iv[k] = 1; save(); const y = scrollY; views.interview(); scrollTo(0, y); }));
   };
+  /* ---------------- level practice tests ---------------- */
+  const TESTS = D.tests || {};
+  const testOfLevel = lv => Object.keys(TESTS).find(k => TESTS[k].level === lv);
+  const testCard = lv => {
+    const k = testOfLevel(lv); if (!k) return "";
+    const t = TESTS[k]; const r = (S.tests || {})[k];
+    return `<a class="panel testcard" href="#/test/${k}"><span class="tc-ic">📝</span><span><b>${esc(t.title)}</b><small>${r ? `Last score ${r.last}% · best ${r.best}%${r.missed.length ? ` · ${r.missed.length} to retry` : " · all correct"}` : `Finished the level? Check what you really know: ${t.qs.length} questions, about 20 minutes.`}</small></span><span class="tc-go">${r ? "Open ›" : "Start ›"}</span></a>`;
+  };
+  let TS = null; // the run in progress: { k, order, i, picked, right: [], wrong: [] }
+  const modName = id => (D.modules.find(m => m.id === id) || {}).title || id;
+  const lessonName = (m, l) => ((D.modules.find(x => x.id === m) || { lessons: [] }).lessons[l] || {}).title || "";
+  views.test = (k) => {
+    const t = TESTS[k]; if (!t) return views.notfound();
+    S.tests = S.tests || {}; const r = S.tests[k];
+    if (TS && TS.k === k && TS.i < TS.order.length) return testQuestion();
+    if (TS && TS.k === k && TS.i >= TS.order.length) return testResult();
+    const mods = [...new Set(t.qs.map(q => q.m))];
+    app.innerHTML = `<p class="kicker">Practice test</p><h1 class="h1">${esc(t.title)}</h1>
+      <p class="lede">${esc(t.intro)}</p>
+      <section class="panel pad sect"><h2 class="h3">How it works</h2>
+        <ul><li>One question at a time. Answer from memory first; if you really don't know, press <b>Not sure</b>. That is more honest than guessing, and it shows you what to reread.</li>
+        <li>After each answer you see <b>why the right answer is right and why each wrong one is wrong</b>.</li>
+        <li>At the end you get your score <b>for each module</b>, with links to the exact lessons to reread, and you can retry only the ones you missed.</li></ul>
+        <p class="fine">Covers: ${mods.map(m => `<span class="chip">${m} ${esc(modName(m))}</span>`).join(" ")}</p></section>
+      ${r ? `<section class="panel pad sect"><h2 class="h3">Your last try</h2><p>Last score <b>${r.last}%</b> · best <b>${r.best}%</b> · ${esc(r.date)}</p></section>` : ""}
+      <div class="row">${r && r.missed.length ? `<button class="btn pri" id="tretry">Retry the ${r.missed.length} I got wrong</button>` : ""}<button class="btn ${r && r.missed.length ? "" : "pri"}" id="tall">${r ? "Take the whole test again" : `Start: ${t.qs.length} questions`}</button></div>`;
+    const start = idx => { TS = { k, order: shuffle(idx), i: 0, picked: null, right: [], wrong: [], partial: idx.length < t.qs.length }; testQuestion(); window.scrollTo(0, 0); };
+    $("#tall").addEventListener("click", () => start(t.qs.map((_, i) => i)));
+    $("#tretry")?.addEventListener("click", () => start(r.missed.slice()));
+  };
+  function testQuestion() {
+    const t = TESTS[TS.k]; const qi = TS.order[TS.i]; const q = t.qs[qi];
+    if (!TS.opts || TS.opts.qi !== qi) TS.opts = { qi, list: shuffle(q.opts.map((_, i) => i)) };
+    const done = TS.picked !== null; const pct = Math.round(TS.i / TS.order.length * 100);
+    app.innerHTML = `<p class="kicker">${esc(t.title)}${TS.partial ? " · retrying missed questions" : ""}</p>
+      <div class="tprog"><span>Question <b>${TS.i + 1}</b> of ${TS.order.length}</span>${bar(pct)}<span>✓ ${TS.right.length} · ✗ ${TS.wrong.length}</span></div>
+      <article class="panel pad tq">
+        <p class="tmeta"><span class="chip hot">${esc(q.kind)}</span> <span class="chip">Module ${q.m} · ${esc(modName(q.m))}</span></p>
+        <h2 class="h2 tqq">${esc(q.q)}</h2>
+        <div class="topts">${TS.opts.list.map(oi => { const o = q.opts[oi]; const cls = !done ? "" : o.ok ? "ok" : (TS.picked === oi ? "bad" : "dim");
+          return `<button type="button" class="topt ${cls}" data-o="${oi}" ${done ? "disabled" : ""}><span class="tt">${done ? (o.ok ? "✓ " : TS.picked === oi ? "✗ " : "") : ""}${esc(o.t)}</span>${done ? `<span class="twhy">${esc(o.why)}</span>` : ""}</button>`; }).join("")}</div>
+        ${done ? `<p class="tverdict ${q.opts[TS.picked]?.ok ? "ok" : "bad"}">${TS.picked === -1 ? "Not sure: that's fine. Read the explanations, then reread the lesson." : q.opts[TS.picked].ok ? "Right! Read why the others are wrong too." : "Not quite. Read why below."} <a href="#/m/${q.m}/${q.l}">Lesson: ${esc(lessonName(q.m, q.l))} ›</a></p>` : ""}
+        <div class="row">${done ? `<button type="button" class="btn pri" id="tnext">${TS.i + 1 < TS.order.length ? "Next question ›" : "See my results ›"}</button>` : `<button type="button" class="btn" id="tunsure">Not sure</button>`}<button type="button" class="btn sm" id="tquit">Stop test</button></div>
+      </article>`;
+    markWords($(".tq", app));
+    const answer = oi => { TS.picked = oi; const ok = oi >= 0 && q.opts[oi].ok; (ok ? TS.right : TS.wrong).push(qi); testQuestion(); };
+    if (!done) { $$(".topt", app).forEach(b => b.addEventListener("click", () => answer(+b.dataset.o))); $("#tunsure").addEventListener("click", () => answer(-1)); }
+    else $("#tnext").addEventListener("click", () => { TS.i++; TS.picked = null; if (TS.i >= TS.order.length) finishTest(); else testQuestion(); window.scrollTo(0, 0); });
+    $("#tquit").addEventListener("click", () => { TS = null; views.test(location.hash.split("/")[2]); });
+  }
+  function finishTest() {
+    const t = TESTS[TS.k]; S.tests = S.tests || {}; const prev = S.tests[TS.k];
+    let missed;
+    if (TS.partial && prev) { missed = prev.missed.filter(i => !TS.right.includes(i)); }
+    else missed = TS.wrong.slice();
+    const score = Math.round((t.qs.length - missed.length) / t.qs.length * 100);
+    S.tests[TS.k] = { last: score, best: Math.max(score, prev ? prev.best : 0), missed, date: new Date().toISOString().slice(0, 10) };
+    save(); testResult();
+  }
+  function testResult() {
+    const t = TESTS[TS.k]; const r = S.tests[TS.k]; const run = TS;
+    const mods = [...new Set(t.qs.map(q => q.m))];
+    const rows = mods.map(m => { const all = t.qs.map((q, i) => [q, i]).filter(([q]) => q.m === m); const miss = all.filter(([, i]) => r.missed.includes(i)); const ok = all.length - miss.length; const p = Math.round(ok / all.length * 100);
+      const lessons = [...new Set(miss.map(([q]) => q.l))].sort((a, b) => a - b);
+      return `<div class="trow ${p === 100 ? "good" : p >= 60 ? "mid" : "low"}"><div class="trh"><b>Module ${m} · ${esc(modName(m))}</b><span>${ok}/${all.length}</span></div>${bar(p)}
+        ${lessons.length ? `<p class="fine">Reread: ${lessons.map(l => `<a href="#/m/${m}/${l}">${esc(lessonName(m, l))}</a>`).join(" · ")}</p>` : `<p class="fine">✓ Solid. Nothing to reread here.</p>`}</div>`; }).join("");
+    const msg = r.last >= 90 ? "Excellent. You really know the foundations, so you're ready for Level 2." : r.last >= 70 ? "Good. You know most of it. Reread the lessons below, then retry the ones you missed." : "This shows you exactly where to focus. Reread the lessons below, then retry only the ones you missed. Most people need two or three rounds.";
+    app.innerHTML = `<p class="kicker">${esc(t.title)} · results</p><h1 class="h1">You scored ${r.last}%</h1>
+      <p class="lede">${msg}</p>
+      ${run.partial ? `<p class="soft">This round: ${run.right.length} of ${run.order.length} retried questions right. Your score counts the whole test.</p>` : ""}
+      <section class="panel pad sect"><h2 class="h3">By module</h2><div class="trows">${rows}</div></section>
+      ${r.missed.length ? `<section class="panel pad sect"><h2 class="h3">Questions to retry (${r.missed.length})</h2><ol class="tmiss">${r.missed.map(i => { const q = t.qs[i]; const right = q.opts.find(o => o.ok); return `<li><b>${esc(q.q)}</b><span>Answer: ${esc(right.t)}</span><a href="#/m/${q.m}/${q.l}">Lesson ›</a></li>`; }).join("")}</ol></section>` : ""}
+      <div class="row">${r.missed.length ? `<button class="btn pri" id="tretry2">Retry the ${r.missed.length} I got wrong</button>` : ""}<button class="btn" id="tall2">Take the whole test again</button><a class="btn" href="#/learn">Back to the learning path</a></div>`;
+    markWords($(".tmiss", app) || app);
+    const k = TS.k;
+    const start = idx => { TS = { k, order: shuffle(idx), i: 0, picked: null, right: [], wrong: [], partial: idx.length < t.qs.length }; testQuestion(); window.scrollTo(0, 0); };
+    $("#tretry2")?.addEventListener("click", () => start(r.missed.slice()));
+    $("#tall2").addEventListener("click", () => start(t.qs.map((_, i) => i)));
+  }
   views.notfound = () => { app.innerHTML = `<div class="empty"><h1 class="h2">404 · page not found</h1><p><a href="#/">Go home</a></p></div>`; };
 
   /* ---------------- modal (search + games) ---------------- */
