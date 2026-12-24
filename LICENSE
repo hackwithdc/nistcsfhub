@@ -22,12 +22,17 @@ SOFTWARE.
 
 ---
 
-This license covers the site's code (HTML structure, CSS and JavaScript).
+This license covers the site's code (HTML structure, CSS, JavaScript and the
+build tool).
 
-The written content of the editions (the explanations, glossary and GRC
-lessons) is licensed under Creative Commons Attribution-NonCommercial 4.0
-International (CC BY-NC 4.0): https://creativecommons.org/licenses/by-nc/4.0/
-You may share and adapt it for non-commercial use if you credit newsploit
-and link to https://hackwithdc.github.io/newsploit/.
+The written content of the course (the lessons, explanations, glossary,
+questions, case studies and interview answers) is licensed under Creative
+Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0):
+https://creativecommons.org/licenses/by-nc/4.0/
+You may share and adapt it for non-commercial use if you credit nistcsfhub
+and link to https://hackwithdc.github.io/nistcsfhub/.
 
-Original articles linked from each edition belong to their publishers.
+Text quoted from NIST CSWP 29 (The NIST Cybersecurity Framework 2.0) and the
+NIST figures are works of the US government and are not covered by this
+license. Videos, papers and other resources linked from the site belong to
+their owners.
