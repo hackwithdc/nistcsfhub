@@ -38,7 +38,9 @@
   const known = () => SUBS.filter(s => S.core[s.id] === "known").length;
   const gloss = {}; D.glossary.forEach(g => { gloss[g.term.toLowerCase()] = g; (g.aka || []).forEach(a => gloss[a.toLowerCase()] = g); });
   const srcLabel = g => g.source === "nist" ? "NIST CSF 2.0 · Appendix C" : g.source === "nist-core" ? "NIST CSF 2.0 · Appendix A" : "nistcsfhub plain-language definition";
-  const gDeep = g => g.plain ? `<dl class="gdeep">${g.source.startsWith("nist") ? `<dt>In plain words</dt><dd>${esc(g.plain)}</dd>` : ""}<dt>Example</dt><dd>${esc(g.example)}</dd><dt>Why it matters</dt><dd>${esc(g.why)}</dd><dt>Don't confuse with</dt><dd>${esc(g.confuse)}</dd></dl>` : "";
+  const gDeep = g => g.plain ? `<div class="tdeep">${g.source.startsWith("nist") ? `<div><span>In plain words</span><p>${esc(g.plain)}</p></div>` : ""}<div><span>Example</span><p>${esc(g.example)}</p></div><div><span>Why it matters</span><p>${esc(g.why)}</p></div><div><span>Don't confuse with</span><p>${esc(g.confuse)}</p></div></div>` : "";
+  // One box for a term everywhere: name and meaning; tap to open the example, why it matters and what not to confuse it with.
+  const termBox = (g, foot = "", id = "") => `<details class="tbox"${id ? ` id="${id}"` : ""}><summary><span class="tb-h"><b>${esc(g.term)}</b>${g.source.startsWith("nist") ? '<span class="chip hot">NIST</span>' : ""}</span>${g.aka ? `<span class="aka">also: ${esc(g.aka.join(", "))}</span>` : ""}<span class="tb-d">${esc(g.def)}</span>${g.plain ? `<span class="tb-more">Example and more ${ic("chevr")}</span>` : ""}</summary>${gDeep(g)}${foot ? `<p class="fine tb-f">${foot}</p>` : ""}</details>`;
   const download = (name, text, type = "text/plain") => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const bar = pct => `<div class="bar-p" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;
@@ -213,6 +215,7 @@
     const next = li < m.lessons.length - 1 ? `#/m/${m.id}/${li + 1}` : idx < D.modules.length - 1 ? `#/m/${D.modules[idx + 1].id}/0` : null;
     S.lastAt = `#/m/${m.id}/${li}`; save();
     const p = modProgress(m);
+    const endTerms = (m.terms || []).map(t => gloss[t] || gloss[String(t).toLowerCase()]).filter((g, i, a) => g && a.indexOf(g) === i);
     const nav = where => `<div class="lbar ${where}">
         ${prev ? `<a class="btn sm" href="${prev}" aria-label="Previous lesson">${ic("chevl")}<span class="lbl">Previous</span></a>` : `<span></span>`}
         <details class="lpick"><summary><span>Lesson ${li + 1} of ${m.lessons.length}</span><small>Module ${m.id} · ${p.d}/${p.n} done</small>${ic("chevr")}</summary>
@@ -226,6 +229,7 @@
         ${li === 0 && m.map ? `<details class="tg bigpic-t"><summary><span class="tg-t">The big picture: module mind map</span>${ic("chevr")}</summary><div class="tg-b">${m.map}<p class="fine"><a href="#/map/${m.id}">Open the mind map, one-page summary and key terms ›</a></p></div></details>` : ""}
         <div class="body">${L.html}</div>
         <div class="lend"><span class="lstatus" id="lstat"></span></div>
+        ${li === m.lessons.length - 1 && endTerms.length ? `<section class="mterms"><h3>Key terms of this module</h3><p class="fine">You have reached the end of module ${m.id}. Can you explain each term in your own words? Tap a box to check yourself.</p><div class="tgrid">${endTerms.map(g => termBox(g)).join("")}</div></section>` : ""}
         ${nav("bottom")}
       </article>`;
     markWords($(".lesson .body", app));
@@ -449,11 +453,11 @@
     const items = [...D.glossary].sort((a, b) => a.term.localeCompare(b.term));
     app.innerHTML = `<p class="kicker">Definitions and keywords</p><h1 class="h1">Glossary</h1><p class="lede">${items.length} terms. <span class="chip hot">NIST</span> means the definition is quoted from the CSF 2.0 document; the rest are nistcsfhub plain-language definitions. Underlined terms in lessons show these on hover.</p>
       <div class="row sect"><input type="search" id="gq" placeholder="Search terms and definitions" style="max-width:420px" aria-label="Search glossary"><select id="gs" aria-label="Source"><option value="">All sources</option><option value="nist">NIST only</option><option value="np">Plain-language only</option></select></div>
-      <div class="az">${[...new Set(items.map(g => g.term[0].toUpperCase()))].map(l => `<a href="#/glossary" data-l="${l}">${l}</a>`).join("")}</div><div class="grid g2" id="gl"></div>`;
+      <div class="az">${[...new Set(items.map(g => g.term[0].toUpperCase()))].map(l => `<a href="#/glossary" data-l="${l}">${l}</a>`).join("")}</div><div class="tgrid sect" id="gl"></div>`;
     const draw = () => {
       const q = $("#gq").value.toLowerCase(), s = $("#gs").value;
       $("#gl").innerHTML = items.filter(g => (!q || (g.term + " " + g.def + " " + (g.aka || []).join(" ")).toLowerCase().includes(q)) && (!s || (s === "nist" ? g.source.startsWith("nist") : g.source === "np")))
-        .map(g => { const m = mod(g.module); return `<div class="panel gterm" id="g-${g.term[0].toUpperCase()}"><h4>${esc(g.term)} ${g.source.startsWith("nist") ? '<span class="chip hot">NIST</span>' : ""}</h4>${g.aka ? `<span class="aka">also: ${esc(g.aka.join(", "))}</span>` : ""}<p>${esc(g.def)}</p>${gDeep(g)}<p class="fine">${srcLabel(g)}${m ? ` · learn it in <a href="#/m/${m.id}/0">module ${m.id}</a>` : ""}</p></div>`; }).join("") || `<div class="empty">No terms match.</div>`;
+        .map((g, i, arr) => { const m = mod(g.module); const L0 = g.term[0].toUpperCase(); return termBox(g, `${srcLabel(g)}${m ? ` · learn it in <a href="#/m/${m.id}/0">module ${m.id}</a>` : ""}`, i === arr.findIndex(x => x.term[0].toUpperCase() === L0) ? "g-" + L0 : ""); }).join("") || `<div class="empty">No terms match.</div>`;
     };
     $("#gq").addEventListener("input", draw); $("#gs").addEventListener("change", draw);
     $$(".az a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const el = document.getElementById("g-" + a.dataset.l); el && el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
@@ -661,11 +665,10 @@
       <p class="lede">NIST's exact words, section by section. Tap an underlined word for a simple meaning.</p>
       <div class="docwrap">
         <nav class="panel doctoc" aria-label="Sections of the document"><p class="kicker">${nRead}/${DOCSECS.length} sections read</p>${bar(Math.round(nRead / DOCSECS.length * 100))}
-          <p class="rttotal">Total reading time <b id="rttot">${fmtT(docTotal())}</b></p>
-          ${DOCSECS.map((s, j) => `<a href="#/csf/${s.k}" ${j === i ? 'aria-current="page"' : ""} class="${S.docRead[s.k] ? "ok" : ""}"><i>${S.docRead[s.k] ? "✓" : ""}</i><span><b>${esc(s.t)}</b><small>${esc(s.sub)}</small><small class="tsec">${(S.docTime || {})[s.k] ? "" + fmtT(S.docTime[s.k]) : ""}</small></span></a>`).join("")}
+          ${DOCSECS.map((s, j) => `<a href="#/csf/${s.k}" ${j === i ? 'aria-current="page"' : ""} class="${S.docRead[s.k] ? "ok" : ""}"><i>${S.docRead[s.k] ? "✓" : ""}</i><span><b>${esc(s.t)}</b><small>${esc(s.sub)}</small></span></a>`).join("")}
           <p class="fine" style="margin:12px 0 0"><a href="#/m/08/2">Abstract, Preface or Section 1: which answers what? ›</a></p><p class="fine" style="margin:6px 0 0"><a href="${PDF}" target="_blank" rel="noopener">Open the original PDF ↗</a></p></nav>
         <article class="panel docread">
-          <div class="doctools"><span class="rtimer" title="Counts only while this page is open and you are reading. It pauses when you switch tabs or stop for 90 seconds.">This section <b id="rtsec">${fmtT((S.docTime || {})[sec.k])}</b> <span id="rtstate">● reading</span></span>${hwToggle()}<button type="button" class="btn sm" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn sm" data-fs="1" aria-label="Bigger text">A+</button><a class="btn sm" href="${PDF}#page=${sec.pages[0]}" target="_blank" rel="noopener">PDF p.${sec.pages[0]} ↗</a></div>
+          <div class="doctools">${hwToggle()}<button type="button" class="btn sm" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn sm" data-fs="1" aria-label="Bigger text">A+</button><a class="btn sm" href="${PDF}#page=${sec.pages[0]}" target="_blank" rel="noopener">PDF p.${sec.pages[0]} ↗</a></div>
           <p class="kicker">Section ${i + 1} of ${DOCSECS.length}</p><h2 class="h2" style="margin-top:4px">${esc(sec.t)}</h2>
           <div class="docbody" style="font-size:${size}px">${sec.pages.map(pg => `<div class="dpage" id="p${pg}"><span class="dpn">PDF page ${pg}</span>${docPage(pg)}</div>`).join("")}</div>
           <p class="fine">Text taken from the official PDF so it is easy to read and search. Some tables are simplified; the PDF is the authoritative version.</p>
@@ -1209,7 +1212,7 @@
       <div class="row noprint" style="margin:6px 0 22px"><a class="btn pri" href="#/m/${m.id}/0">Start the lessons ›</a><button class="btn" id="prt" type="button">Print or save as PDF</button><a class="btn" href="#/maps">All mind maps</a></div>
       ${m.map ? `<section class="sect"><h2 class="h2">The big picture</h2>${m.map}</section>` : ""}
       ${m.sheet ? `<section class="sect"><h2 class="h2">One-page summary</h2><div class="panel pad sheet body">${m.sheet}</div></section>` : ""}
-      ${terms.length ? `<section class="sect"><h2 class="h2">Key terms in this module</h2><div class="grid g3 kterms">${terms.map(g => `<div class="panel gterm"><h4>${esc(g.term)}${g.source.startsWith("nist") ? ' <span class="chip hot">NIST</span>' : ""}</h4><p>${esc(g.def)}</p>${gDeep(g)}</div>`).join("")}</div></section>` : ""}
+      ${terms.length ? `<section class="sect"><h2 class="h2">Key terms in this module</h2><div class="tgrid">${terms.map(g => termBox(g)).join("")}</div></section>` : ""}
       ${figs.length ? `<section class="sect noprint"><h2 class="h2">Diagrams inside the lessons</h2><div class="grid g2">${figs.map(f => `<a class="panel pad figlink" href="#/m/${m.id}/${f.i}"><span class="chip">${esc(f.kind)}</span> <b>${esc(f.title)}</b><span class="fine">Lesson ${f.i + 1}: ${esc(m.lessons[f.i].title)}</span></a>`).join("")}</div></section>` : ""}
       <section class="sect"><h2 class="h2">Lessons</h2><ol class="ovl">${m.lessons.map((l, i) => `<li><a href="#/m/${m.id}/${i}">${S.done[`${m.id}:${i}`] ? "✓ " : ""}${esc(l.title)}</a></li>`).join("")}</ol></section>
     </div>`;

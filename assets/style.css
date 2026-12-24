@@ -1065,3 +1065,26 @@ details.tg .tg-b{padding:0 16px 14px}
 .doctoc .tsec{display:block;margin-top:2px}
 .lhead{margin-bottom:18px!important}
 section.topic.tg,.tg-h{scroll-margin-top:90px}
+
+/* ---------- term boxes (glossary, module overview, end of module) ---------- */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;align-items:start}
+.tbox{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tbox summary{list-style:none;cursor:pointer;display:grid;gap:6px;padding:14px 16px}
+.tbox summary::-webkit-details-marker{display:none}
+.tbox summary:hover{background:var(--panel2);border-radius:12px}
+.tbox .tb-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbox .tb-h b{font:700 16px var(--sans);color:var(--ink)}
+.tbox .aka{font:500 12px var(--sans);color:var(--soft)}
+.tbox .tb-d{font-size:14.5px;line-height:1.55;color:var(--body)}
+.tbox .tb-more{display:inline-flex;align-items:center;gap:4px;font:600 12.5px var(--sans);color:var(--hot)}
+.tbox .tb-more .ico{width:14px;height:14px;transition:transform .15s}
+.tbox[open] .tb-more .ico{transform:rotate(90deg)}
+.tbox[open]{grid-column:1/-1;border-color:var(--hot)}
+.tdeep{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;padding:4px 16px 16px;border-top:1px solid var(--line);margin-top:2px;padding-top:14px}
+.tdeep span{display:block;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--hot);margin-bottom:4px}
+.tdeep p{margin:0;font-size:14.5px;line-height:1.55;color:var(--body)}
+.tb-f{padding:0 16px 14px;margin:0}
+.mterms{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.mterms h3{margin:0 0 4px;font:700 19px var(--sans);color:var(--ink)}
+.mterms .tgrid{margin-top:12px}
+.tbox[open]{grid-column:auto}.tdeep{grid-template-columns:1fr!important;gap:12px}
