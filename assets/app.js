@@ -171,10 +171,20 @@
   }
 
   function modCards(level) {
-    return `<div class="mods">${D.modules.filter(m => m.level === level).map(m => {
-      const p = modProgress(m);
-      return `<a class="panel mod ${m.function ? "fn fn-" + m.function : ""} ${p.pct === 100 ? "done" : ""}" href="#/m/${m.id}/0"><span class="n">MODULE ${m.id}</span><h4>${esc(m.title)}</h4><p>${esc(m.summary)}</p>${bar(p.pct)}<span class="meta"><span>${p.d}/${p.n} lessons</span><span>~${m.minutes} min</span></span></a>`;
-    }).join("")}</div>`;
+    const nx = nextLesson(); const curId = nx ? nx[0].id : "";
+    return `<ol class="path">${D.modules.filter(m => m.level === level).map(m => {
+      const p = modProgress(m); const done = p.pct === 100, cur = m.id === curId;
+      const st = done ? "done" : cur ? "cur" : p.d ? "part" : "todo";
+      const dot = done ? ic("check") : `<span>${m.id}</span>`;
+      const meta = `${p.d} of ${p.n} lessons · about ${m.minutes} min`;
+      if (cur) return `<li class="pm cur ${m.function ? "fn fn-" + m.function : ""}"><span class="pdot">${dot}</span><div class="pbody">
+          <p class="pnow">Up next</p><a class="ptitle" href="#/m/${m.id}/0"><span class="pid">Module ${m.id}</span>${esc(m.title)}</a>
+          <p class="psum">${esc(m.summary)}</p>
+          ${p.d ? `<div class="pbar"><i style="width:${p.pct}%"></i></div>` : ""}<p class="pmeta">${meta}</p>
+          <a class="btn pri sm" href="#/m/${m.id}/${nx[1]}">${p.d ? "Continue" : "Start"}: ${esc(m.lessons[nx[1]].title)} ${ic("chevr")}</a></div></li>`;
+      return `<li class="pm ${st}"><span class="pdot">${dot}</span><a class="prow" href="#/m/${m.id}/0"><span class="ptitle"><span class="pid">Module ${m.id}</span>${esc(m.title)}</span>
+          <span class="pmeta">${done ? "Done" : meta}</span>${st === "part" ? `<span class="pbar sm"><i style="width:${p.pct}%"></i></span>` : ""}</a></li>`;
+    }).join("")}</ol>`;
   }
 
   const views = {};
