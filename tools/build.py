@@ -705,10 +705,23 @@ def main():
     lessons = sum(len(m["lessons"]) for m in modules)
     print(f"built {OUT.relative_to(ROOT)}: {len(modules)} modules, {lessons} lessons, {checks} questions, "
           f"{len(glossary)} glossary terms, {n_sub} subcategories")
+    stamp_assets()
     for p in problems:
         print("PROBLEM:", p)
     if problems and "--check" in sys.argv:
         sys.exit(1)
+
+
+def stamp_assets():
+    """Add a content hash to the asset links in index.html, so browsers fetch new files after every update."""
+    import hashlib, re as _re
+    index = ROOT / "index.html"
+    html = index.read_text(encoding="utf-8")
+    for name in ("assets/style.css", "assets/data.js", "assets/app.js"):
+        h = hashlib.sha1((ROOT / name).read_bytes()).hexdigest()[:10]
+        html = _re.sub(r'(["\'])' + _re.escape(name) + r'(\?v=[0-9a-f]+)?(["\'])', lambda m: f"{m.group(1)}{name}?v={h}{m.group(3)}", html)
+    index.write_text(html, encoding="utf-8")
+
 
 
 if __name__ == "__main__":
