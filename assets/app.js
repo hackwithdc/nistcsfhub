@@ -185,17 +185,11 @@
           <button class="btn" type="button" id="homeplay">Play</button>
         </div>
         <p class="fine" style="margin-top:12px">A personal learning library by <a href="#/whoami">DC (@hackwithdc)</a>. Free to use for your own learning.</p>
-        <div class="stats">
-          <div class="panel stat"><strong>${pct}%</strong><span>course complete</span></div>
-          <div class="panel stat"><strong>${known()}/106</strong><span>outcomes you know</span></div>
-          <div class="panel stat"><strong>${due}</strong><span>flashcards due</span></div>
-          <div class="panel stat"><strong>${streak()}</strong><span>day streak</span></div>
-        </div>
       </div>
       <div>${wheel()}<p class="fine" style="text-align:center">The CSF 2.0 Functions. GOVERN sits in the centre because it informs the other five. Click one.</p></div>
     </section>
-    <section class="sect"><div class="spread"><h2 class="h2">Your learning path</h2><a href="#/learn" class="fine">full path ›</a></div>
-      ${LEVELS.map(([k, t, d]) => `<div class="level"><h3><b>${t}</b> ${esc(d)}</h3>${modCards(k)}${testCard(k)}</div>`).join("")}
+    <section class="sect"><div class="spread"><h2 class="h2">Your learning path</h2><a href="#/learn" class="fine">Open the full path ›</a></div>
+      <div class="grid g4 lvlsum">${LEVELS.map(([k, t, d]) => { const ms = D.modules.filter(m => m.level === k); const n = ms.reduce((a, m) => a + m.lessons.length, 0), dn = ms.reduce((a, m) => a + modProgress(m).d, 0); return `<a class="panel pad" href="#/learn"><span class="kicker">${esc(t.split(" · ")[0])}</span><b>${esc(t.split(" · ")[1] || t)}</b><span class="fine">${ms.length} modules · ${dn}/${n} lessons</span>${bar(n ? Math.round(dn / n * 100) : 0)}</a>`; }).join("")}</div>
     </section>
     <section class="sect grid g2">
       <div class="panel pad"><h2 class="h2">Latest CSF news</h2>${D.news.slice(0, 2).map(n => `<p><span class="chip">${n.date}</span><br><a href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.title)}</b></a></p>`).join("")}<a class="btn sm" href="#/news">All news ›</a></div>
@@ -206,7 +200,7 @@
 
   views.learn = () => {
     app.innerHTML = `<p class="kicker">Learning path</p><h1 class="h1">Fundamentals → CSF → applying it</h1>
-    <p class="lede">${D.modules.length} modules, ${allLessons()} lessons. Do them in order the first time; each one builds on the last. Mark a lesson complete when you can explain it in your own words.</p>
+    <p class="lede">${D.modules.length} modules, ${allLessons()} lessons. Do them in order the first time; each one builds on the last. A lesson completes by itself when you have answered all its questions.</p>
     ${LEVELS.map(([k, t, d]) => `<div class="level sect"><h3><b>${t}</b> ${esc(d)}</h3>${modCards(k)}${testCard(k)}</div>`).join("")}`;
   };
 
@@ -228,7 +222,7 @@
         <p class="kicker toc-k">Module ${m.id}</p><h2 class="toc-t">${esc(m.title)}</h2>${bar(p.pct)}<p class="fine">${p.d}/${p.n} lessons done</p>
         ${m.lessons.map((l, i) => `<a href="#/m/${m.id}/${i}" ${i === li ? 'aria-current="page"' : ""} class="${S.done[`${m.id}:${i}`] ? "ok" : ""}"><i>${S.done[`${m.id}:${i}`] ? "✓" : String(i + 1).padStart(2, "0")}</i><span>${esc(l.title)}</span></a>
           ${i === li && (l.topics || []).length ? `<div class="toc-topics">${l.topics.map((t, k) => `<button type="button" data-topic="${k + 1}">${k + 1}. ${esc(t)}</button>`).join("")}</div>` : ""}`).join("")}
-        <p style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm" href="#/map/${m.id}">${ic("map")} Mind map &amp; summary</a><a class="btn sm" href="#/quiz/${m.id}">Module quiz ›</a></p>
+        <p style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm" href="#/map/${m.id}">${ic("map")} Mind map &amp; summary</a></p>
         </div>
       </nav>
       <article class="panel lesson ${m.function ? "fn fn-" + m.function : ""}">
@@ -238,8 +232,8 @@
         <div class="body">${L.html}</div>
         <div class="lnav">
           ${prev ? `<a class="btn" href="${prev}">${ic("chevl")} Previous lesson</a>` : "<span></span>"}
-          <button class="btn ${S.done[key] ? "" : "pri"}" id="done" type="button">${S.done[key] ? "Completed · undo" : "Mark complete and continue"}</button>
-          ${next ? `<a class="btn" href="${next}">Next lesson ${ic("chevr")}</a>` : "<span></span>"}
+          <span class="lstatus" id="lstat"></span>
+          ${next ? `<a class="btn" id="nextl" href="${next}">Next lesson ${ic("chevr")}</a>` : `<a class="btn" id="nextl" href="#/progress">See my progress ${ic("chevr")}</a>`}
         </div>
       </article>
       <aside class="panel side2" aria-label="NIST framework and notes">
@@ -249,7 +243,10 @@
         <div class="tabp" data-p="notes" ${tab === "notes" ? "" : "hidden"}><p class="fine" style="margin-top:0">Explain the lesson in your own words, and write one question you still have.</p><textarea id="note" placeholder="My notes for: ${esc(L.title)}">${esc(S.notes[key]?.text || "")}</textarea><div class="saved" id="saved"></div><p class="fine">Notes stay in this browser. Export them from the <a href="#/notes">My notes</a> page.</p></div>
       </aside>
     </div>`;
-    $$(".check", app).forEach(el => renderCheck(el, L.checks[+el.dataset.i], `${key}:${el.dataset.i}`));
+    const lstat = () => { const n = L.checks.length, a = L.checks.filter((_, i) => S.checks[`${key}:${i}`]).length; const el = $("#lstat", app); if (!el) return;
+      el.className = "lstatus" + (S.done[key] ? " ok" : ""); el.innerHTML = S.done[key] ? `${ic("check")} Lesson complete` : `${a} of ${n} questions answered · the lesson completes when all are answered`;
+      const nb = $("#nextl", app); if (nb) nb.classList.toggle("pri", !!S.done[key]); };
+    $$(".check", app).forEach(el => renderCheck(el, L.checks[+el.dataset.i], `${key}:${el.dataset.i}`, () => { if (!S.done[key] && L.checks.every((_, i) => S.checks[`${key}:${i}`])) { S.done[key] = Date.now(); if (L.cat) SUBS.filter(s => s.cat === L.cat && !S.core[s.id]).forEach(s => S.core[s.id] = "learning"); save(); } lstat(); }));
     markWords($(".lesson .body", app)); markWords($(".side2 .tabp[data-p=nist]", app)); markWords($(".side2 .tabp[data-p=src]", app));
     /* step-by-step lesson: Overview, one topic at a time, then Review */
     const body = $(".lesson .body", app); const topicsEls = $$(":scope > section.topic", body);
@@ -274,7 +271,7 @@
         review.hidden = one ? true : cur !== steps.length - 1;
         if (cur === steps.length - 1 || one) {
           const rows = topicsEls.map((_, k) => { const c = chk(k); return `<li><button type="button" class="linkbtn" data-s="${k + 1}">${esc(steps[k + 1].t)}</button><span class="${c.n && c.ok === c.n ? "good" : c.done < c.n ? "todo" : "mid"}">${c.n ? (c.done < c.n ? `${c.n - c.done} question${c.n - c.done > 1 ? "s" : ""} not answered` : `${c.ok}/${c.n} correct`) : ""}</span></li>`; }).join("");
-          review.innerHTML = `<h3>Review</h3><p class="soft">Before you mark this lesson complete, check each topic. Go back to any topic you are not sure about.</p><ol class="revlist">${rows}</ol>
+          review.innerHTML = `<h3>Review</h3><p class="soft">The lesson completes by itself once every question is answered. Go back to any topic you are not sure about.</p><ol class="revlist">${rows}</ol>
             ${L.learn ? `<div class="revobj"><b>Can you now explain this?</b><p>${L.learn}</p></div>` : ""}`;
           $$("[data-s]", review).forEach(b => b.addEventListener("click", () => go(+b.dataset.s)));
         }
@@ -302,12 +299,7 @@
       const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const n = e.target.id.split("-")[1]; $$("[data-topic]", app).forEach(b => b.classList.toggle("on", b.dataset.topic === n)); } }), { rootMargin: "-20% 0px -70% 0px" });
       tops.forEach(t => io.observe(t));
     }
-    $("#done").addEventListener("click", () => {
-      if (S.done[key]) { delete S.done[key]; save(); route(); return; }
-      S.done[key] = Date.now(); touch(); save();
-      if (L.cat) SUBS.filter(s => s.cat === L.cat && !S.core[s.id]).forEach(s => S.core[s.id] = "learning");
-      location.hash = next || "#/learn";
-    });
+    lstat();
     const ta = $("#note");
     ta.addEventListener("input", () => {
       S.notes[key] = { text: ta.value, title: `${m.id} · ${m.title} — ${L.title}`, at: Date.now() };
@@ -500,40 +492,7 @@
   document.addEventListener("keydown", e => keyHandler && keyHandler(e));
 
   /* ---------------- quiz ---------------- */
-  const QUIZZES = () => [
-    { id: "mixed", name: "Mixed review", desc: "10 random questions from every module", make: () => shuffle(D.modules.flatMap(m => m.lessons.flatMap(l => l.checks))).slice(0, 10) },
-    { id: "which-fn", name: "Which Function?", desc: "Read an outcome, pick its Function", make: () => shuffle(SUBS).slice(0, 10).map(s => { const opts = shuffle(D.core.map(f => f.id)).filter(x => x !== s.fn).slice(0, 3).concat(s.fn); const o = shuffle(opts); return { q: `“${s.text}”`, options: o.map(x => `${x} · ${FN[x].name}`), answer: o.indexOf(s.fn), why: `${s.id} is in ${s.cat} (${CAT[s.cat].name}), under ${FN[s.fn].name.toUpperCase()}.` }; }) },
-    { id: "id-drill", name: "Core ID drill", desc: "Match the outcome to its exact Subcategory ID", make: () => shuffle(SUBS).slice(0, 10).map(s => { const same = shuffle(SUBS.filter(x => x.fn === s.fn && x.id !== s.id)).slice(0, 3); const o = shuffle([s, ...same]); return { q: `“${s.text}”`, options: o.map(x => x.id), answer: o.indexOf(s), why: `${s.id}: ${s.text}.` }; }) },
-    { id: "cat-drill", name: "Category names", desc: "Category ID → name", make: () => shuffle(Object.values(CAT)).slice(0, 10).map(c => { const o = shuffle([c, ...shuffle(Object.values(CAT).filter(x => x.id !== c.id)).slice(0, 3)]); return { q: `What is ${c.id}?`, options: o.map(x => x.name), answer: o.indexOf(c), why: `${c.id} is ${c.name}: ${c.desc}.` }; }) },
-    { id: "tiers", name: "Tier spotting", desc: "Appendix B statement → Tier", make: () => shuffle(D.tiers.flatMap(t => [...t.governance, ...t.management].map(x => ({ x, t })))).slice(0, 8).map(({ x, t }) => ({ q: `“${x}”`, options: D.tiers.map(tt => `Tier ${tt.n} · ${tt.name}`), answer: t.n - 1, why: `This statement is from Tier ${t.n} (${t.name}) in Appendix B.` })) },
-  ];
-  views.quiz = (which) => {
-    const qs = QUIZZES();
-    if (!which) {
-      app.innerHTML = `<p class="kicker">Test yourself</p><h1 class="h1">Quizzes</h1><p class="lede">Best scores are saved. Wrong answers show the reason, with the official text where it applies.</p>
-        <div class="deckpick sect">${qs.map(q => `<button type="button" class="panel" data-q="${q.id}"><b>${q.name}</b><span class="fine">${esc(q.desc)}</span><br>${S.quiz[q.id] !== undefined ? `<span class="chip ok">best ${S.quiz[q.id]}%</span>` : `<span class="chip">not taken</span>`}</button>`).join("")}</div>
-        <h2 class="h2 sect">Module quizzes</h2><div class="deckpick">${D.modules.map(m => { const n = m.lessons.reduce((a, l) => a + l.checks.length, 0); return `<button type="button" class="panel" data-q="${m.id}"><b>${m.id} · ${esc(m.title)}</b><span class="fine">${n} questions</span><br>${S.quiz[m.id] !== undefined ? `<span class="chip ok">best ${S.quiz[m.id]}%</span>` : `<span class="chip">not taken</span>`}</button>`; }).join("")}</div>`;
-      $$(".deckpick button").forEach(b => b.addEventListener("click", () => location.hash = "#/quiz/" + b.dataset.q));
-      return;
-    }
-    const m = mod(which); const def = qs.find(q => q.id === which);
-    if (!m && !def) return views.notfound();
-    const title = m ? `Module ${m.id} · ${m.title}` : def.name;
-    const list = m ? m.lessons.flatMap(l => l.checks) : def.make();
-    let i = 0, score = 0;
-    const draw = () => {
-      if (i >= list.length) {
-        const pct = Math.round(score / list.length * 100); S.quiz[which] = Math.max(S.quiz[which] ?? 0, pct); touch(); save();
-        app.innerHTML = `<div class="qwrap"><p class="kicker">${esc(title)}</p><div class="score">${pct}%</div><p style="text-align:center">${score} of ${list.length} correct${pct === 100 ? " · perfect!" : pct >= 70 ? " · solid. Review what you missed and try again." : " · worth revisiting the lessons first."}</p><div class="row sect" style="justify-content:center"><button class="btn pri" id="again" type="button">Try again</button><a class="btn" href="#/quiz">All quizzes</a>${m ? `<a class="btn" href="#/m/${m.id}/0">Back to module</a>` : ""}</div></div>`;
-        $("#again").addEventListener("click", () => views.quiz(which));
-        return;
-      }
-      app.innerHTML = `<div class="qwrap"><div class="qhead"><span>${esc(title)}</span><span>${i + 1}/${list.length} · score ${score}</span></div>${bar(Math.round(i / list.length * 100))}<div class="check" id="qc"></div><div class="row" style="justify-content:flex-end"><button class="btn pri" id="nx" type="button" disabled>Next ›</button></div></div>`;
-      renderCheck($("#qc"), list[i], null, ok => { if (ok) score++; $("#nx").disabled = false; $("#nx").focus(); });
-      $("#nx").addEventListener("click", () => { i++; draw(); });
-    };
-    draw();
-  };
+  views.quiz = () => location.replace("#/test/1");
 
   /* ---------------- glossary ---------------- */
   views.glossary = () => {
@@ -555,7 +514,7 @@
   views.notes = () => {
     const keys = Object.keys(S.notes).filter(k => k !== "scratch").sort();
     app.innerHTML = `<p class="kicker">Your notebook</p><h1 class="h1">Notes</h1><p class="lede">Notes you write next to lessons collect here. Everything is stored only in this browser, so export a backup now and then.</p>
-      <div class="row sect"><button class="btn pri" id="md" type="button">Export notes (Markdown)</button><button class="btn" id="bk" type="button">Back up all progress (JSON)</button><label class="btn" style="cursor:pointer">Restore backup<input type="file" id="rs" accept=".json" hidden></label><button class="btn" id="wipe" type="button">Reset everything</button></div>
+      <div class="row sect"><button class="btn pri" id="md" type="button">Export notes (Markdown)</button><a class="btn" href="#/progress">Back up all progress in My progress ›</a></div>
       <div class="panel pad sect"><h2 class="h2">Scratchpad</h2><textarea id="scr" placeholder="Anything: questions for your mentor, exam reminders, links…">${esc(S.notes.scratch?.text || "")}</textarea></div>
       <div class="sect grid">${keys.length ? keys.map(k => { const n = S.notes[k]; const [mid, li] = k.split(":"); return `<div class="panel pad"><div class="spread"><b class="mono">${esc(n.title || k)}</b><a class="fine" href="#/m/${mid}/${li}">open lesson ›</a></div><p style="white-space:pre-wrap">${esc(n.text)}</p></div>`; }).join("") : `<div class="empty">No lesson notes yet. Open any lesson and use the notes panel on the right.</div>`}</div>`;
     $("#scr").addEventListener("input", e => { S.notes.scratch = { text: e.target.value, title: "Scratchpad", at: Date.now() }; save(); });
@@ -565,9 +524,6 @@
       keys.forEach(k => md += `## ${S.notes[k].title || k}\n\n${S.notes[k].text}\n\n`);
       download("nistcsfhub-notes.md", md, "text/markdown");
     });
-    $("#bk").addEventListener("click", () => download(`nistcsfhub-backup-${today()}.json`, JSON.stringify(S, null, 1), "application/json"));
-    $("#rs").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.done) throw 0; if (confirm("Replace your current progress with this backup?")) { S = Object.assign(blank(), o); save(); route(); } } catch (err) { alert("That file is not a nistcsfhub backup."); } }); });
-    $("#wipe").addEventListener("click", () => { if (confirm("Delete ALL progress, notes, flashcard history and Profiles in this browser? Export a backup first if unsure.")) { S = blank(); save(); route(); } });
   };
 
   /* ---------------- news + docs ---------------- */
@@ -761,12 +717,15 @@
           <div class="docbody" style="font-size:${size}px">${sec.pages.map(pg => `<div class="dpage" id="p${pg}"><span class="dpn">PDF page ${pg}</span>${docPage(pg)}</div>`).join("")}</div>
           <p class="fine">Text taken from the official PDF so it is easy to read and search. Some tables are simplified; the PDF is the authoritative version.</p>
           <div class="lnav">${i > 0 ? `<a class="btn" href="#/csf/${DOCSECS[i - 1].k}">‹ ${esc(DOCSECS[i - 1].t)}</a>` : "<span></span>"}
-            <button class="btn ${S.docRead[sec.k] ? "" : "pri"}" id="docdone" type="button">${S.docRead[sec.k] ? "✓ Read · undo" : "Mark as read"}</button>
+            <span class="lstatus ${S.docRead[sec.k] ? "ok" : ""}" id="docstat">${S.docRead[sec.k] ? `${ic("check")} Section read` : "Read to the end and it is marked as read"}</span>
             ${i < DOCSECS.length - 1 ? `<a class="btn" href="#/csf/${DOCSECS[i + 1].k}">${esc(DOCSECS[i + 1].t)} ›</a>` : "<span></span>"}</div>
         </article></div>`;
     markWords($(".docbody", app)); startDocTimer(sec.k);
     $$("[data-fs]", app).forEach(b => b.addEventListener("click", () => { S.docSize = Math.max(14, Math.min(22, (S.docSize || 17) + +b.dataset.fs)); save(); $(".docbody", app).style.fontSize = S.docSize + "px"; }));
-    $("#docdone").addEventListener("click", () => { if (S.docRead[sec.k]) delete S.docRead[sec.k]; else { S.docRead[sec.k] = Date.now(); touch(); } save(); route(); });
+    if (!S.docRead[sec.k] && "IntersectionObserver" in window) { let tk = null; const endEl = $(".docread .lnav", app);
+      const mark = () => { if ((S.docTime || {})[sec.k] >= 45 && !S.docRead[sec.k]) { S.docRead[sec.k] = Date.now(); touch(); save(); clearInterval(tk); io.disconnect(); const st = $("#docstat", app); if (st) { st.className = "lstatus ok"; st.innerHTML = `${ic("check")} Section read`; } const a = $(`.doctoc a[href="#/csf/${sec.k}"]`, app); if (a) { a.classList.add("ok"); a.querySelector("i").textContent = "✓"; } } };
+      const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { mark(); clearInterval(tk); tk = setInterval(() => { if (!document.body.contains(endEl)) { clearInterval(tk); io.disconnect(); return; } mark(); }, 3000); } else clearInterval(tk); });
+      io.observe(endEl); }
     const anchor = (location.hash.split("#")[2] || ""); if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }), 40);
   };
   const secOfPage = pg => (DOCSECS.find(s => s.pages.includes(pg)) || DOCSECS[0]).k;
@@ -826,7 +785,7 @@
   const modName = id => (D.modules.find(m => m.id === id) || {}).title || id;
   const lessonName = (m, l) => ((D.modules.find(x => x.id === m) || { lessons: [] }).lessons[l] || {}).title || "";
   views.test = (k) => {
-    const t = TESTS[k]; if (!t) return views.notfound();
+    k = k || "1"; const t = TESTS[k]; if (!t) return views.notfound();
     S.tests = S.tests || {}; const r = S.tests[k];
     if (TS && TS.k === k && TS.i < TS.order.length) return testQuestion();
     if (TS && TS.k === k && TS.i >= TS.order.length) return testResult();
@@ -899,7 +858,8 @@
   const FN_COL = { GV: "#c99a17", ID: "#2f7fe0", PR: "#7c5cdb", DE: "#e07a1f", RS: "#d6384f", RC: "#169b74" };
   const modOf = id => D.modules.find(m => m.id === id);
   const lessonsReq = id => { const m = modOf(id); const p = modProgress(m); return { t: `Finish all ${p.n} lessons of module ${id} (${m.title.replace(/ \([A-Z]{2}\)$/, "")})`, have: p.d, need: p.n, href: `#/m/${id}/0` }; };
-  const quizReq = (id, min = 80) => ({ t: `Score ${min}% or more on the module ${id} quiz`, have: Math.min(S.quiz[id] ?? 0, min), need: min, unit: "%", shown: S.quiz[id] !== undefined ? `best ${S.quiz[id]}%` : "not taken yet", href: `#/quiz` });
+  const quizReq = (id, min = 80) => { const m = modOf(id); const sc = modScore(m); const old = S.quiz?.[id]; const best = Math.max(sc.a === sc.n ? Math.round(sc.ok / sc.n * 100) : 0, old ?? 0);
+    return { t: `Get ${min}% or more of module ${id}'s lesson questions right`, have: Math.min(best, min), need: min, unit: "%", shown: sc.a < sc.n && old === undefined ? `${sc.a} of ${sc.n} answered` : `${best}% right`, href: `#/m/${id}/0` }; };
   const profStats = () => {
     let best = { both: 0, fns: 0, prio: 0, name: "" };
     for (const [name, P] of Object.entries(S.profiles || {})) {
@@ -936,7 +896,7 @@
     { id: "note-taker", group: "start", title: "Note taker", kind: "Milestone", icon: "pen", col: "#6941c6", proof: "Wrote notes for ten lessons", reqs: () => [cnt("Write your own notes in ten lessons", lessonNotes(), 10, "#/notes")] },
     // The six Functions
     ...D.core.map((f, i) => { const mid = String(9 + i).padStart(2, "0"); return { id: "fn-" + f.id, group: "fn", title: f.name.charAt(0) + f.name.slice(1).toLowerCase(), kind: "Function badge", fn: f.id, icon: FN_ICON[f.id], col: FN_COL[f.id],
-      proof: `Finished every ${f.name} lesson and scored 80%+ on its quiz`, reqs: () => [lessonsReq(mid), quizReq(mid)] }; }),
+      proof: `Finished every ${f.name} lesson and got 80%+ of its questions right`, reqs: () => [lessonsReq(mid), quizReq(mid)] }; }),
     // Skills
     { id: "profiles", group: "skill", title: "Organizational Profiles", kind: "Skill badge", icon: "grid", col: "#2952cc",
       proof: "Built a Current and Target Profile across all six Functions and prioritized its gaps",
@@ -945,7 +905,7 @@
         { t: "Cover all 6 Functions in that Profile", have: p.fns, need: 6, href: "#/profile" },
         { t: "Give a priority to at least 5 gaps (Target higher than Current)", have: Math.min(p.prio, 5), need: 5, href: "#/profile" }]; } },
     { id: "tiers", group: "skill", title: "CSF Tiers", kind: "Skill badge", icon: "layers", col: "#0e7490",
-      proof: "Finished the Tiers lessons, scored 80%+ on the quiz and assessed an organization's Tier",
+      proof: "Finished the Tiers lessons, got 80%+ of its questions right and assessed an organization's Tier",
       reqs: () => [lessonsReq("16"), quizReq("16"), { t: "Use the Tier check to choose a Tier for both governance and management", have: ["governance", "management"].filter(k => (S.tierPick || {})[k]).length, need: 2, href: "#/tiers" }] },
     { id: "case-solver", group: "skill", title: "Case solver", kind: "Skill badge", icon: "alert", col: "#c4320a", proof: "Worked through every real incident case study", reqs: () => [lessonsReq("18")] },
     { id: "interview-ready", group: "skill", title: "Interview ready", kind: "Skill badge", icon: "mic", col: "#7a2e8e", proof: "Can answer 20 interview questions on CSF 2.0", reqs: () => [cnt("On the Interview questions page, mark 20 questions as \"I can answer this\"", ivKnown(), 20, "#/interview")] },
@@ -1037,7 +997,6 @@
     else if (v === "test" && TESTS[a]) item = { href: `#/test/${a}`, label: TESTS[a].title, sub: S.tests?.[a] ? `Best score ${S.tests[a].best}%` : "Practice test", kind: "Test" };
     else if (v === "interview") item = { href: "#/interview", label: "Interview questions", sub: "Practice answers", kind: "Practice" };
     else if (v === "map" && mod(a)) item = { href: `#/map/${a}`, label: `${mod(a).title}: overview`, sub: "Mind map and summary", kind: "Overview" };
-    else if (v === "quiz" && a) item = { href: `#/quiz/${a}`, label: mod(a) ? `Module ${a} quiz` : "Quiz", sub: "Quiz", kind: "Quiz" };
     S.lastSeen = Date.now();
     if (!item) return;
     S.hist = (S.hist || []).filter(h => h.href !== item.href); S.hist.unshift({ ...item, at: Date.now() }); S.hist = S.hist.slice(0, 30);
@@ -1184,33 +1143,77 @@
   views.play = () => { app.innerHTML = `<div class="panel pad" style="max-width:820px;margin:0 auto" id="playhost"></div>`; gamePicker($("#playhost")); };
 
   /* ---------------- progress tracker ---------------- */
+  /* ---------------- study time (counted only while you are active) ---------------- */
+  setInterval(() => { if (document.hidden || Date.now() - lastAct > 90000) return; S.studyT = S.studyT || {}; const d = today(); S.studyT[d] = (S.studyT[d] || 0) + 15; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 15000);
+  const hm = s => { s = Math.round((s || 0) / 60); const h = Math.floor(s / 60), m = s % 60; return h ? `${h} h ${m} min` : `${m} min`; };
+  const modScore = m => { let n = 0, a = 0, ok = 0; m.lessons.forEach((l, li) => l.checks.forEach((_, i) => { n++; const c = S.checks[`${m.id}:${li}:${i}`]; if (c) { a++; if (c.ok) ok++; } })); return { n, a, ok, pct: a ? Math.round(ok / a * 100) : null }; };
+  const wrongList = () => { const out = []; D.modules.forEach(m => m.lessons.forEach((l, li) => l.checks.forEach((q, i) => { const k = `${m.id}:${li}:${i}`; const c = S.checks[k]; if (c && !c.ok) out.push({ k, q, m, li, l }); }))); return out; };
+
   views.progress = () => {
     const pct = Math.round(doneLessons() / allLessons() * 100);
     const C = 2 * Math.PI * 62;
-    const seenCards = Object.keys(S.cards).length;
-    const checksOk = Object.values(S.checks).filter(c => c.ok).length;
+    const T = S.studyT || {}; const d7 = new Date(); d7.setDate(d7.getDate() - 6); const wk = d7.toISOString().slice(0, 10);
+    const tToday = T[today()] || 0, tWeek = Object.entries(T).filter(([d]) => d >= wk).reduce((a, [, v]) => a + v, 0), tAll = Object.values(T).reduce((a, v) => a + v, 0);
+    const tDoc = Object.values(S.docTime || {}).reduce((a, v) => a + v, 0);
+    const days14 = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); const k = d.toISOString().slice(0, 10); return [k, T[k] || 0]; });
+    const maxD = Math.max(1800, ...days14.map(x => x[1]));
     const days = new Set(S.days);
     const cal = []; const d0 = new Date(); d0.setDate(d0.getDate() - 7 * 16 + 1 - d0.getDay());
     for (let i = 0; i < 7 * 17; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); if (d > new Date()) break; const k = d.toISOString().slice(0, 10); cal.push(`<i class="${days.has(k) ? "on" : ""}" title="${k}${days.has(k) ? " · studied" : ""}"></i>`); }
+    const scored = D.modules.map(m => ({ m, s: modScore(m) })).filter(x => x.s.a >= 3);
+    const strong = scored.filter(x => x.s.pct >= 80).sort((a, b) => b.s.pct - a.s.pct);
+    const weak = scored.filter(x => x.s.pct < 80).sort((a, b) => a.s.pct - b.s.pct);
+    const wrong = wrongList(); const nx = nextLesson(); const t1 = (S.tests || {})["1"];
     S.badges = S.badges || {};
-    app.innerHTML = `<p class="kicker">Tracker</p><h1 class="h1">My progress</h1><p class="lede">Everything you've done, in one place. Click any square in the Core map to change its status.</p>
-    <div class="grid g3 sect" style="align-items:stretch">
-      <div class="panel pad" style="display:grid;place-items:center;text-align:center"><svg class="ring" viewBox="0 0 150 150" role="img" aria-label="${pct}% of lessons complete"><defs><linearGradient id="rg"><stop offset="0" stop-color="var(--hot)"/><stop offset="1" stop-color="var(--alt)"/></linearGradient></defs><circle class="bg" cx="75" cy="75" r="62"/><circle class="fg" cx="75" cy="75" r="62" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 75 75)"/><text x="75" y="85" text-anchor="middle">${pct}%</text></svg><p class="fine">${doneLessons()} of ${allLessons()} lessons</p></div>
-      <div class="panel pad"><h2 class="h2">Numbers</h2><div class="grid g2">${[[known() + "/106", "outcomes known"], [streak(), "day streak"], [S.days.length, "days studied"], [checksOk, "correct answers"], [seenCards, "cards seen"], [dueCards("all").length, "cards due"]].map(([a, b]) => `<div><strong class="mono" style="font-size:22px;color:var(--ink)">${a}</strong><br><span class="fine">${b}</span></div>`).join("")}</div></div>
-      <div class="panel pad"><h2 class="h2">Study calendar</h2><div class="cal" aria-label="Days studied in the last 16 weeks">${cal.join("")}</div><p class="fine">Last 16 weeks. Each lit square is a day you studied.</p><a class="btn sm" href="${(nextLesson() ? `#/m/${nextLesson()[0].id}/${nextLesson()[1]}` : "#/learn")}">Continue learning ›</a></div>
+    const kp = x => `<li><a href="#/m/${x.m.id}/0">${x.m.id} · ${esc(x.m.title)}</a><span class="${x.s.pct >= 80 ? "good" : x.s.pct >= 60 ? "mid" : "todo"}">${x.s.pct}%</span></li>`;
+    app.innerHTML = `<p class="kicker">Tracker</p><h1 class="h1">My progress</h1><p class="lede">What you have done, what you really know, and what to do next.</p>
+    <div class="grid g3 sect pgtop">
+      <div class="panel pad pgring"><svg class="ring" viewBox="0 0 150 150" role="img" aria-label="${pct}% of lessons complete"><circle class="bg" cx="75" cy="75" r="62"/><circle class="fg" cx="75" cy="75" r="62" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 75 75)"/><text x="75" y="85" text-anchor="middle">${pct}%</text></svg>
+        <p class="fine">${doneLessons()} of ${allLessons()} lessons · ${known()}/106 outcomes known · ${streak()}-day streak</p></div>
+      <div class="panel pad"><h2 class="h2">Study time</h2><div class="tstats"><div><strong>${hm(tToday)}</strong><span>today</span></div><div><strong>${hm(tWeek)}</strong><span>last 7 days</span></div><div><strong>${hm(tAll)}</strong><span>in total</span></div></div>
+        <div class="tbars" aria-label="Study time, last 14 days">${days14.map(([k, v]) => `<i title="${k}: ${hm(v)}" style="height:${Math.max(3, Math.round(v / maxD * 100))}%" class="${v ? "on" : ""}"></i>`).join("")}</div>
+        <p class="fine">Counts only time you are active on the site. Of this, reading the official document: ${hm(tDoc)}.</p></div>
+      <div class="panel pad"><h2 class="h2">Next step</h2>${nx ? `<p class="soft" style="margin:0 0 4px">Module ${nx[0].id} · ${esc(nx[0].title)}</p><p style="margin:0 0 12px"><b>${esc(nx[0].lessons[nx[1]].title)}</b></p><a class="btn pri" href="#/m/${nx[0].id}/${nx[1]}">Continue ${ic("chevr")}</a>` : `<p>Every lesson is done. Build your Profile next.</p><a class="btn pri" href="#/profile">Profile builder</a>`}
+        ${wrong.length ? `<p class="fine" style="margin-top:14px">${wrong.length} question${wrong.length === 1 ? "" : "s"} to retry · <a href="#/retry">retry them now</a></p>` : ""}
+        ${!t1 && doneLessons() >= 10 ? `<p class="fine">Ready to check Level 1? <a href="#/test/1">Take the practice test</a></p>` : ""}</div>
     </div>
-    <section class="panel pad sect"><div class="spread"><h2 class="h2">Core map · 106 outcomes</h2><span class="fine">empty = not started · half = learning · full = known</span></div>
-      ${D.core.map(f => { const k = SUBS.filter(s => s.fn === f.id && S.core[s.id] === "known").length, n = SUBS.filter(s => s.fn === f.id).length; return `<div class="hrow fn fn-${f.id}"><span>${f.id} ${f.name}</span><div class="heat">${SUBS.filter(s => s.fn === f.id).map(s => `<button type="button" class="${S.core[s.id] || ""}" data-id="${s.id}" title="${s.id}: ${esc(s.text)} (${S.core[s.id] || "not started"})" aria-label="${s.id} ${S.core[s.id] || "not started"}"></button>`).join("")}</div><span>${k}/${n}</span></div>`; }).join("")}
-    </section>
     <section class="grid g2 sect" style="align-items:start">
-      <div class="panel pad mlist"><h2 class="h2">Modules</h2>${D.modules.map(m => { const p = modProgress(m); return `<div class="hrow"><a href="#/m/${m.id}/0">${m.id} · ${esc(m.title)}</a>${bar(p.pct)}<span>${p.pct}%</span></div>`; }).join("")}</div>
-      <div><div class="panel pad"><h2 class="h2">Quiz bests</h2>${Object.keys(S.quiz).length ? Object.entries(S.quiz).map(([k, v]) => `<div class="hrow" style="grid-template-columns:minmax(0,1fr) 120px 50px"><span>${esc(mod(k) ? "Module " + k : k)}</span>${bar(v)}<span>${v}%</span></div>`).join("") : `<p class="soft">No quizzes yet. <a href="#/quiz">Take one</a>.</p>`}</div>
-      <div class="panel pad sect"><h2 class="h2">Games</h2><p>Zen sort best streak <b>${S.game.zenBest}</b> · Memory best <b>${S.game.mem ?? "–"}</b> moves · Incidents handled <b>${S.game.flow}</b></p><button class="btn sm" type="button" id="pl">Play now</button></div></div>
+      <div class="panel pad"><h2 class="h2">What you know</h2><p class="fine" style="margin-top:0">From your answers to lesson questions${t1 ? ` and the Level 1 test (best ${t1.best}%)` : ""}. A module shows here after 3 answers.</p>
+        ${scored.length ? `<h3 class="bgh">Strong (80% or more)</h3>${strong.length ? `<ul class="klist">${strong.map(kp).join("")}</ul>` : `<p class="fine">None yet.</p>`}
+        <h3 class="bgh">Needs work</h3>${weak.length ? `<ul class="klist">${weak.map(kp).join("")}</ul>` : `<p class="fine">Nothing here. Well done.</p>`}` : `<div class="empty">Answer a few lesson questions and your strong and weak topics appear here.</div>`}</div>
+      <div class="panel pad"><h2 class="h2">Recent activity</h2>${(S.hist || []).length ? `<ol class="whist">${S.hist.slice(0, 7).map(h => `<li><a href="${h.href}"><b>${esc(h.label)}</b><span>${esc(h.sub)}</span></a><small>${ago(h.at)}</small></li>`).join("")}</ol>` : `<p class="soft">Nothing yet.</p>`}
+        <h3 class="bgh" style="margin-top:20px">Study calendar</h3><div class="cal" aria-label="Days studied in the last 16 weeks">${cal.join("")}</div><p class="fine">Last 16 weeks. Each filled square is a day you studied.</p></div>
     </section>
-    ${badgeShelf()}`;
+    <section class="panel pad sect"><div class="spread"><h2 class="h2">Core map · 106 outcomes</h2><a class="fine" href="#/core">Change a status in the Core explorer ›</a></div>
+      ${D.core.map(f => { const k = SUBS.filter(s => s.fn === f.id && S.core[s.id] === "known").length, n = SUBS.filter(s => s.fn === f.id).length; return `<div class="hrow fn fn-${f.id}"><span>${f.id} ${f.name}</span><div class="heat">${SUBS.filter(s => s.fn === f.id).map(s => `<a href="#/core/${s.cat}" class="${S.core[s.id] || ""}" title="${s.id}: ${esc(s.text)} (${S.core[s.id] || "not started"})" aria-label="${s.id} ${S.core[s.id] || "not started"}"></a>`).join("")}</div><span>${k}/${n}</span></div>`; }).join("")}
+      <p class="fine">Empty = not started · half = learning · full = known. Finishing a Function lesson marks its outcomes as learning.</p>
+    </section>
+    <section class="panel pad sect mlist"><h2 class="h2">Modules</h2>${D.modules.map(m => { const p = modProgress(m); return `<div class="hrow"><a href="#/m/${m.id}/0">${m.id} · ${esc(m.title)}</a>${bar(p.pct)}<span>${p.d}/${p.n}</span></div>`; }).join("")}</section>
+    ${badgeShelf()}
+    <section class="panel pad sect"><h2 class="h2">Your data</h2><p class="fine" style="margin-top:0">Everything is saved only in this browser. Download a backup now and then, and restore it on another device.</p>
+      <div class="row"><button class="btn pri" id="bk" type="button">${ic("file")} Download backup</button><label class="btn" style="cursor:pointer">Restore backup<input type="file" id="rs" accept=".json" hidden></label><button class="btn" id="tcsv" type="button">Study log (CSV)</button><button class="btn" id="wipe" type="button">Delete all progress</button></div>
+      <p class="fine">The study log lists minutes and lessons per day, ready to paste into Notion or a spreadsheet.</p></section>`;
     $$("[data-show]", app).forEach(x => x.addEventListener("click", () => showBadge(MASTERY.find(b => b.id === x.dataset.show), false)));
-    $$(".heat button").forEach(b => b.addEventListener("click", () => { const id = b.dataset.id; const nx = { undefined: "learning", learning: "known", known: undefined }[S.core[id]]; if (nx) S.core[id] = nx; else delete S.core[id]; touch(); save(); views.progress(); }));
-    $("#pl").addEventListener("click", () => $("#fab").click());
+    $("#bk").addEventListener("click", () => download(`nistcsfhub-backup-${today()}.json`, JSON.stringify(S, null, 1), "application/json"));
+    $("#rs").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.done) throw 0; if (confirm("Replace your current progress with this backup?")) { S = Object.assign(blank(), o); save(); route(); } } catch (err) { alert("That file is not a nistcsfhub backup."); } }); });
+    $("#wipe").addEventListener("click", () => { if (confirm("Delete ALL progress, notes, flashcard history and Profiles in this browser? Download a backup first if unsure.")) { S = blank(); save(); route(); } });
+    $("#tcsv").addEventListener("click", () => { const per = {}; Object.values(S.done).forEach(v => { if (typeof v === "number") { const d = new Date(v).toISOString().slice(0, 10); per[d] = (per[d] || 0) + 1; } });
+      const ds = [...new Set([...Object.keys(T), ...Object.keys(per), ...S.days])].sort();
+      download(`nistcsfhub-study-log-${today()}.csv`, "date,minutes,lessons_completed\n" + ds.map(d => `${d},${Math.round((T[d] || 0) / 60)},${per[d] || 0}`).join("\n"), "text/csv"); });
+  };
+
+  views.retry = () => {
+    const list = wrongList();
+    if (!list.length) { app.innerHTML = `<p class="kicker">Retry</p><h1 class="h1">Questions to retry</h1><div class="empty sect">No wrong answers to retry. <a href="#/progress">Back to My progress</a></div>`; return; }
+    let i = 0, fixed = 0;
+    const draw = () => {
+      if (i >= list.length) { app.innerHTML = `<div class="qwrap"><p class="kicker">Retry</p><div class="score">${fixed}/${list.length}</div><p style="text-align:center">You fixed ${fixed} of ${list.length}. Fixed answers now count as correct in My progress.</p><div class="row sect" style="justify-content:center"><a class="btn pri" href="#/progress">Back to My progress</a></div></div>`; return; }
+      const it = list[i];
+      app.innerHTML = `<div class="qwrap"><div class="qhead"><span>Retry · from <a href="#/m/${it.m.id}/${it.li}">Module ${it.m.id}: ${esc(it.l.title)}</a></span><span>${i + 1}/${list.length}</span></div>${bar(Math.round(i / list.length * 100))}<div class="check" id="qc"></div><div class="row" style="justify-content:flex-end"><button class="btn pri" id="nx" type="button" disabled>Next ${ic("chevr")}</button></div></div>`;
+      renderCheck($("#qc"), it.q, null, ok => { if (ok) { fixed++; S.checks[it.k] = { pick: it.q.answer, ok: true }; save(); } $("#nx").disabled = false; $("#nx").focus(); });
+      $("#nx").addEventListener("click", () => { i++; draw(); });
+    };
+    draw();
   };
 
   /* ---------------- whoami ---------------- */
@@ -1436,7 +1439,7 @@
     let right;
     if (v === "m" && mod(a)) { const p = modProgress(mod(a)); right = `<span class="pbstat"><span class="pbbar"><i style="width:${p.pct}%"></i></span>${p.d} of ${p.n} lessons in this module</span>`; }
     else { const pct = Math.round(doneLessons() / allLessons() * 100); const nx = nextLesson(); const st = streak(); const nb = Object.keys(S.badges || {}).length;
-      right = `<span class="pbstat"><span class="pbbar"><i style="width:${pct}%"></i></span>${pct}% of the course</span>${st ? `<span class="pbstat">${ic("flame")}${st}-day streak</span>` : ""}<a class="pbstat" href="#/progress">${ic("award")}${nb} badge${nb === 1 ? "" : "s"}</a>${nx && v !== "learn" ? `<a class="btn sm pri" href="#/m/${nx[0].id}/${nx[1]}">Continue ${ic("chevr")}</a>` : ""}`; }
+      right = `<span class="pbstat"><span class="pbbar"><i style="width:${pct}%"></i></span>${pct}% of the course</span>${st ? `<span class="pbstat">${ic("flame")}${st}-day streak</span>` : ""}<a class="pbstat" href="#/progress">${ic("award")}${nb} badge${nb === 1 ? "" : "s"}</a>${nx && v && !["learn", "progress"].includes(v) ? `<a class="btn sm pri" href="#/m/${nx[0].id}/${nx[1]}">Continue ${ic("chevr")}</a>` : ""}`; }
     pagebar.innerHTML = `<nav class="crumbs" aria-label="You are here">${crumbs.join(`<span class="sep" aria-hidden="true">/</span>`)}</nav><div class="pbright">${right}</div>`;
   }
   function route() {
