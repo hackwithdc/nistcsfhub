@@ -23,8 +23,9 @@
   const blank = () => ({ done: {}, checks: {}, notes: {}, cards: {}, core: {}, profiles: { "ABC Technologies capstone": { meta: {}, rows: {} } }, active: "ABC Technologies capstone", quiz: {}, days: [], last: null });
   let S;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = blank(); }
-  let saveT;
-  const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150); };
+  let saveT, badgeT;
+  const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150);
+    clearTimeout(badgeT); badgeT = setTimeout(() => { try { checkBadges(); } catch (e) {} }, 900); };
   const today = () => new Date().toISOString().slice(0, 10);
   const touch = () => { const d = today(); if (!S.days.includes(d)) { S.days.push(d); S.days = S.days.slice(-400); save(); } };
   const streak = () => { let n = 0; const set = new Set(S.days); const d = new Date(); for (;;) { const k = d.toISOString().slice(0, 10); if (set.has(k)) { n++; d.setDate(d.getDate() - 1); } else break; } return n; };
@@ -892,13 +893,142 @@
     $("#tretry2")?.addEventListener("click", () => start(r.missed.slice()));
     $("#tall2").addEventListener("click", () => start(t.qs.map((_, i) => i)));
   }
+  /* ---------------- mastery badges ---------------- */
+  // A badge needs proof of understanding: finished lessons AND a quiz/test score, or a Profile actually built.
+  const FN_ICON = { GV: "landmark", ID: "search", PR: "shield", DE: "eye", RS: "siren", RC: "route" };
+  const FN_COL = { GV: "#c99a17", ID: "#2f7fe0", PR: "#7c5cdb", DE: "#e07a1f", RS: "#d6384f", RC: "#169b74" };
+  const modOf = id => D.modules.find(m => m.id === id);
+  const lessonsReq = id => { const m = modOf(id); const p = modProgress(m); return { t: `Finish all ${p.n} lessons of module ${id} (${m.title.replace(/ \([A-Z]{2}\)$/, "")})`, have: p.d, need: p.n, href: `#/m/${id}/0` }; };
+  const quizReq = (id, min = 80) => ({ t: `Score ${min}% or more on the module ${id} quiz`, have: Math.min(S.quiz[id] ?? 0, min), need: min, unit: "%", shown: S.quiz[id] !== undefined ? `best ${S.quiz[id]}%` : "not taken yet", href: `#/quiz` });
+  const profStats = () => {
+    let best = { both: 0, fns: 0, prio: 0, name: "" };
+    for (const [name, P] of Object.entries(S.profiles || {})) {
+      const rows = Object.entries(P.rows || {}).filter(([, r]) => r.c !== undefined && r.t !== undefined);
+      const fns = new Set(rows.map(([id]) => id.slice(0, 2))).size;
+      const prio = rows.filter(([, r]) => r.t > r.c && r.p).length;
+      if (rows.length + fns + prio > best.both + best.fns + best.prio) best = { both: rows.length, fns, prio, name };
+    }
+    return best;
+  };
+  const MASTERY = [
+    ...D.core.map((f, i) => { const mid = String(9 + i).padStart(2, "0"); return { id: "fn-" + f.id, title: f.name.charAt(0) + f.name.slice(1).toLowerCase(), kind: "Function badge", fn: f.id, icon: FN_ICON[f.id], col: FN_COL[f.id],
+      proof: `Finished every ${f.name} lesson and scored 80%+ on its quiz`, reqs: () => [lessonsReq(mid), quizReq(mid)] }; }),
+    { id: "profiles", title: "Organizational Profiles", kind: "Skill badge", icon: "grid", col: "#2952cc",
+      proof: "Built a Current and Target Profile across all six Functions and prioritized its gaps",
+      reqs: () => { const p = profStats(); return [lessonsReq("15"),
+        { t: "In the Profile builder, rate both Current and Target for at least 20 outcomes", have: Math.min(p.both, 20), need: 20, href: "#/profile" },
+        { t: "Cover all 6 Functions in that Profile", have: p.fns, need: 6, href: "#/profile" },
+        { t: "Give a priority to at least 5 gaps (Target higher than Current)", have: Math.min(p.prio, 5), need: 5, href: "#/profile" }]; } },
+    { id: "tiers", title: "CSF Tiers", kind: "Skill badge", icon: "layers", col: "#0e7490",
+      proof: "Finished the Tiers lessons, scored 80%+ on the quiz and assessed an organization's Tier",
+      reqs: () => [lessonsReq("16"), quizReq("16"), { t: "Use the Tier check to choose a Tier for both governance and management", have: ["governance", "management"].filter(k => (S.tierPick || {})[k]).length, need: 2, href: "#/tiers" }] },
+    { id: "foundations", title: "GRC Foundations", kind: "Level badge", icon: "blocks", col: "#475467",
+      proof: "Scored 80%+ on the Level 1 practice test",
+      reqs: () => [{ t: "Score 80% or more on the Level 1 practice test", have: Math.min((S.tests?.["1"]?.best) ?? 0, 80), need: 80, unit: "%", shown: S.tests?.["1"] ? `best ${S.tests["1"].best}%` : "not taken yet", href: "#/test/1" }] },
+    { id: "core", title: "CSF Core", kind: "Master badge", icon: "target", col: "#101828",
+      proof: "Earned all six Function badges",
+      reqs: () => [{ t: "Earn all six Function badges", have: D.core.filter(f => (S.badges || {})["fn-" + f.id]).length, need: 6, href: "#/badges" }] },
+  ];
+  const reqDone = r => r.have >= r.need;
+  const badgeState = b => { const rs = b.reqs(); const got = !!(S.badges || {})[b.id]; const pct = Math.round(rs.reduce((a, r) => a + Math.min(1, r.have / r.need), 0) / rs.length * 100); return { rs, got, pct: got ? 100 : pct, ready: rs.every(reqDone) }; };
+  const emblem = (b, size = 96, dim = false) => { const c = dim ? "#98a2b3" : b.col; return `<svg class="emblem" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6 106 32v56L60 114 14 88V32z" fill="${dim ? "none" : c}" fill-opacity="${dim ? 0 : .12}" stroke="${c}" stroke-width="4"/><path d="M60 18 96 38v44L60 102 24 82V38z" fill="${dim ? "none" : c}" stroke="${c}" stroke-width="${dim ? 2 : 0}" stroke-dasharray="${dim ? "4 4" : "0"}"/><g transform="translate(36 36) scale(2)" fill="none" stroke="${dim ? c : "#fff"}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[b.icon] || ""}</g></svg>`; };
+  // Shareable 1080x1080 card. Deliberately not styled like a certificate and carries no NIST logo.
+  const badgeCard = b => { const d = (S.badges || {})[b.id] || today(); const nm = (S.badgeName || "").trim();
+    const e = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><rect width="1080" height="1080" fill="#f6f7f9"/><rect x="60" y="60" width="960" height="960" rx="48" fill="#fff" stroke="#e2e6ec" stroke-width="3"/><rect x="60" y="60" width="960" height="18" rx="9" fill="${b.col}"/>
+      <g transform="translate(390 170) scale(2.5)"><path d="M60 6 106 32v56L60 114 14 88V32z" fill="${b.col}" fill-opacity=".12" stroke="${b.col}" stroke-width="4"/><path d="M60 18 96 38v44L60 102 24 82V38z" fill="${b.col}"/><g transform="translate(36 36) scale(2)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[b.icon]}</g></g>
+      <text x="540" y="560" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="30" font-weight="600" letter-spacing="4" fill="#667085">${e(b.kind.toUpperCase())}</text>
+      <text x="540" y="640" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="70" font-weight="700" fill="#101828">${e(b.title)}</text>
+      <text x="540" y="700" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="28" fill="#344054">NIST CSF 2.0 learning path</text>
+      <foreignObject x="170" y="730" width="740" height="110"><div xmlns="http://www.w3.org/1999/xhtml" style="font:26px/1.45 Inter,Segoe UI,Arial,sans-serif;color:#475467;text-align:center">${e(b.proof)}</div></foreignObject>
+      ${nm ? `<text x="540" y="880" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="34" font-weight="600" fill="#101828">${e(nm)}</text>` : ""}
+      <text x="540" y="${nm ? 925 : 900}" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" fill="#667085">Earned ${e(d)} · nistcsfhub, a personal learning library</text>
+      <text x="540" y="975" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="20" fill="#98a2b3">Self-study badge. Not an official NIST credential.</text></svg>`; };
+  const downloadBadge = b => {
+    const svg = badgeCard(b); const img = new Image();
+    img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 1080; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+      try { c.toBlob(bl => { const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = `nistcsfhub-badge-${b.id}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, "image/png"); }
+      catch (err) { const a = document.createElement("a"); a.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); a.download = `nistcsfhub-badge-${b.id}.svg`; a.click(); } };
+    img.onerror = () => { const a = document.createElement("a"); a.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); a.download = `nistcsfhub-badge-${b.id}.svg`; a.click(); };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  };
+  function showBadge(b, fresh) {
+    openModal(`<div class="bmodal"><p class="kicker">${fresh ? "New badge earned" : b.kind}</p>${emblem(b, 132)}<h2 class="h2" id="mtitle">${esc(b.title)}</h2><p class="soft">${esc(b.proof)}.</p>
+      <p class="fine">Earned ${esc(S.badges[b.id])}</p>
+      <label class="bname"><span>Name on the downloaded badge (optional)</span><input type="text" id="bname" value="${esc(S.badgeName || "")}" placeholder="Your name" maxlength="40"></label>
+      <div class="row" style="justify-content:center"><button class="btn pri" type="button" id="bdl">${ic("file")} Download badge</button><a class="btn" href="#/badges">All badges</a></div>
+      <p class="fine">A self-study badge from this site, not an official NIST credential.</p></div>`);
+    $("#bname").addEventListener("input", e => { S.badgeName = e.target.value; save(); });
+    $("#bdl").addEventListener("click", () => downloadBadge(b));
+  }
+  let badgeQ = [];
+  function checkBadges() {
+    S.badges = S.badges || {};
+    let changed = false;
+    // master badge depends on the others, so check twice
+    for (let pass = 0; pass < 2; pass++) MASTERY.forEach(b => { if (!S.badges[b.id] && b.reqs().every(reqDone)) { S.badges[b.id] = today(); changed = true; badgeQ.push(b); } });
+    if (changed) save();
+    if (badgeQ.length && modal.hidden) { const b = badgeQ.shift(); showBadge(b, true); }
+  }
+  views.badges = () => {
+    S.badges = S.badges || {};
+    const card = b => { const st = badgeState(b);
+      return `<article class="panel bcard ${st.got ? "got" : ""}">${emblem(b, 76, !st.got)}<div class="bmain"><p class="kicker">${b.kind}</p><h3>${esc(b.title)}</h3>
+        ${st.got ? `<p class="fine">Earned ${esc(S.badges[b.id])}</p><div class="row"><button class="btn sm pri" type="button" data-show="${b.id}">View and download</button></div>`
+          : `${bar(st.pct)}<ul class="breqs">${st.rs.map(r => `<li class="${reqDone(r) ? "ok" : ""}">${ic(reqDone(r) ? "check" : "chevr")}<span><a href="${r.href}">${esc(r.t)}</a><small>${r.shown || (r.unit ? `${r.have}${r.unit} of ${r.need}${r.unit}` : `${r.have} of ${r.need}`)}</small></span></li>`).join("")}</ul>`}</div></article>`; };
+    const got = MASTERY.filter(b => S.badges[b.id]).length;
+    app.innerHTML = `<p class="kicker">Your achievements</p><h1 class="h1">Badges</h1>
+      <p class="lede">Badges show understanding, not clicks. Each one needs finished lessons <b>and</b> proof: a quiz or test score, or a Profile you actually built. When you earn one, you can download it as an image to share.</p>
+      <p class="soft">${got} of ${MASTERY.length} earned</p>
+      <h2 class="h2 sect">The six Functions</h2><div class="bgrid">${MASTERY.filter(b => b.fn).map(card).join("")}</div>
+      <h2 class="h2 sect">Skills and levels</h2><div class="bgrid">${MASTERY.filter(b => !b.fn).map(card).join("")}</div>
+      <p class="fine sect">Badges are saved in this browser. Earned badges stay earned. They are self-study badges, not official NIST credentials.</p>`;
+    $$("[data-show]", app).forEach(x => x.addEventListener("click", () => showBadge(MASTERY.find(b => b.id === x.dataset.show), false)));
+  };
+
+  /* ---------------- history + welcome back ---------------- */
+  const ago = t => { const s = (Date.now() - t) / 1000; if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`; if (s < 86400) return `${Math.round(s / 3600)} h ago`; const d = Math.round(s / 86400); return d === 1 ? "yesterday" : `${d} days ago`; };
+  function logVisit(v, a, b) {
+    let item = null;
+    if (v === "m") { const m = mod(a); if (m) { const li = Math.max(0, Math.min(+b || 0, m.lessons.length - 1)); item = { href: `#/m/${m.id}/${li}`, label: m.lessons[li].title, sub: `Module ${m.id} · ${m.title}`, kind: "Lesson" }; } }
+    else if (v === "csf") { const s = DOCSECS.find(x => x.k === a) || DOCSECS[0]; item = { href: `#/csf/${s.k}`, label: s.t, sub: "Reading the CSF 2.0 document", kind: "Document" }; }
+    else if (v === "test" && TESTS[a]) item = { href: `#/test/${a}`, label: TESTS[a].title, sub: S.tests?.[a] ? `Best score ${S.tests[a].best}%` : "Practice test", kind: "Test" };
+    else if (v === "interview") item = { href: "#/interview", label: "Interview questions", sub: "Practice answers", kind: "Practice" };
+    else if (v === "map" && mod(a)) item = { href: `#/map/${a}`, label: `${mod(a).title}: overview`, sub: "Mind map and summary", kind: "Overview" };
+    else if (v === "quiz" && a) item = { href: `#/quiz/${a}`, label: mod(a) ? `Module ${a} quiz` : "Quiz", sub: "Quiz", kind: "Quiz" };
+    S.lastSeen = Date.now();
+    if (!item) return;
+    S.hist = (S.hist || []).filter(h => h.href !== item.href); S.hist.unshift({ ...item, at: Date.now() }); S.hist = S.hist.slice(0, 30);
+    save();
+  }
+  addEventListener("pagehide", () => { S.lastSeen = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} });
+  function welcomeBack(prevSeen) {
+    let shown = false; try { shown = sessionStorage.getItem("nistcsfhub-welcomed"); sessionStorage.setItem("nistcsfhub-welcomed", "1"); } catch (e) {}
+    const H = S.hist || [];
+    if (shown || S.noWelcome || !H.length || !prevSeen || Date.now() - prevSeen < 20 * 60 * 1000) return;
+    const last = H.find(h => h.kind === "Lesson") || H[0];
+    let where = "";
+    if (last.kind === "Lesson") { const [, , mid, li] = last.href.split("/"); const m = mod(mid); const L = m?.lessons[+li]; const k = `${mid}:${li}`; const st = (S.step || {})[k] || 0; const nT = (L?.topics || []).length;
+      where = nT ? (st === 0 ? "at the overview" : st > nT ? "at the review step" : `on topic ${st}: ${L.topics[st - 1]}`) : ""; }
+    const lvl1 = S.tests?.["1"];
+    const earned = Object.keys(S.badges || {}).length;
+    openModal(`<div class="wback"><p class="kicker">Welcome back</p><h2 class="h2" id="mtitle">Pick up where you left off</h2>
+      <a class="panel wlast" href="${last.href}"><span class="wk">${esc(last.kind)} · ${ago(last.at)}</span><b>${esc(last.label)}</b><span class="soft">${esc(last.sub)}${where ? ` · ${esc(where)}` : ""}</span></a>
+      <div class="row"><a class="btn pri" href="${last.href}" id="wgo">Continue ${ic("chevr")}</a><button class="btn" type="button" id="wclose">Not now</button></div>
+      ${H.length > 1 ? `<h3 class="wh">Your recent activity</h3><ol class="whist">${H.filter(h => h !== last).slice(0, 5).map(h => `<li><a href="${h.href}"><b>${esc(h.label)}</b><span>${esc(h.sub)}</span></a><small>${ago(h.at)}</small></li>`).join("")}</ol>` : ""}
+      <p class="fine wstats">${doneLessons()} of ${allLessons()} lessons done${lvl1 ? ` · Level 1 test best ${lvl1.best}%` : ""} · ${earned} badge${earned === 1 ? "" : "s"}</p>
+      <label class="fine wno"><input type="checkbox" id="wno"> Don't show this when I come back</label></div>`);
+    $$(".wback a", mbody).forEach(a => a.addEventListener("click", () => closeModal()));
+    $("#wclose").addEventListener("click", closeModal);
+    $("#wno").addEventListener("change", e => { S.noWelcome = e.target.checked; save(); });
+  }
   views.notfound = () => { app.innerHTML = `<div class="empty"><h1 class="h2">404 · page not found</h1><p><a href="#/">Go home</a></p></div>`; };
 
   /* ---------------- modal (search + games) ---------------- */
   const modal = $("#modal"), mbody = $("#mbody");
   let lastFocus = null;
   const openModal = html => { lastFocus = document.activeElement; mbody.innerHTML = html; modal.hidden = false; document.body.style.overflow = "hidden"; };
-  const closeModal = () => { modal.hidden = true; mbody.innerHTML = ""; document.body.style.overflow = ""; keyHandler = null; lastFocus && lastFocus.focus && lastFocus.focus(); };
+  const closeModal = () => { modal.hidden = true; mbody.innerHTML = ""; document.body.style.overflow = ""; keyHandler = null; lastFocus && lastFocus.focus && lastFocus.focus(); if (badgeQ.length) setTimeout(checkBadges, 400); };
   $("#mclose").addEventListener("click", closeModal);
   modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
   document.addEventListener("keydown", e => {
@@ -1023,6 +1153,7 @@
     const modDone = lvl => D.modules.filter(m => m.level === lvl).every(m => modProgress(m).pct === 100);
     const fnKnown = id => SUBS.filter(s => s.fn === id).every(s => S.core[s.id] === "known");
     const prof = S.profiles[S.active] || { rows: {} };
+    S.badges = S.badges || {};
     const BADGES = [
       ["rocket", "First step", "Complete a lesson", doneLessons() > 0],
       ["blocks", "Foundations", "Finish Level 1", modDone("foundations")],
@@ -1036,6 +1167,7 @@
       ["gamepad", "Mindful player", "Play 10 games", S.game.played >= 10],
       ["award", "Graduate", "Finish every module", D.modules.every(m => modProgress(m).pct === 100)],
     ];
+    BADGES.forEach(b => { if (b[3] && !S.badges["m:" + b[1]]) { S.badges["m:" + b[1]] = today(); save(); } });
     app.innerHTML = `<p class="kicker">Tracker</p><h1 class="h1">My progress</h1><p class="lede">Everything you've done, in one place. Click any square in the Core map to change its status.</p>
     <div class="grid g3 sect" style="align-items:stretch">
       <div class="panel pad" style="display:grid;place-items:center;text-align:center"><svg class="ring" viewBox="0 0 150 150" role="img" aria-label="${pct}% of lessons complete"><defs><linearGradient id="rg"><stop offset="0" stop-color="var(--hot)"/><stop offset="1" stop-color="var(--alt)"/></linearGradient></defs><circle class="bg" cx="75" cy="75" r="62"/><circle class="fg" cx="75" cy="75" r="62" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 75 75)"/><text x="75" y="85" text-anchor="middle">${pct}%</text></svg><p class="fine">${doneLessons()} of ${allLessons()} lessons</p></div>
@@ -1050,7 +1182,7 @@
       <div><div class="panel pad"><h2 class="h2">Quiz bests</h2>${Object.keys(S.quiz).length ? Object.entries(S.quiz).map(([k, v]) => `<div class="hrow" style="grid-template-columns:minmax(0,1fr) 120px 50px"><span>${esc(mod(k) ? "Module " + k : k)}</span>${bar(v)}<span>${v}%</span></div>`).join("") : `<p class="soft">No quizzes yet. <a href="#/quiz">Take one</a>.</p>`}</div>
       <div class="panel pad sect"><h2 class="h2">Games</h2><p>Zen sort best streak <b>${S.game.zenBest}</b> · Memory best <b>${S.game.mem ?? "–"}</b> moves · Incidents handled <b>${S.game.flow}</b></p><button class="btn sm" type="button" id="pl">Play now</button></div></div>
     </section>
-    <section class="sect"><h2 class="h2">Badges</h2><div class="badges">${BADGES.map(b => `<div class="badge ${b[3] ? "got" : ""}"><span class="em">${ic(b[0])}</span><b>${b[1]}</b><small>${b[2]}${b[3] ? " ✓" : ""}</small></div>`).join("")}</div></section>`;
+    <section class="sect"><div class="row" style="justify-content:space-between"><h2 class="h2">Milestones</h2><a class="btn" href="#/badges">${ic("award")} Mastery badges</a></div><div class="badges">${BADGES.map(b => `<div class="badge ${b[3] || (S.badges || {})["m:" + b[1]] ? "got" : ""}"><span class="em">${ic(b[0])}</span><b>${b[1]}</b><small>${b[2]}${b[3] || (S.badges || {})["m:" + b[1]] ? " ✓" : ""}</small></div>`).join("")}</div></section>`;
     $$(".heat button").forEach(b => b.addEventListener("click", () => { const id = b.dataset.id; const nx = { undefined: "learning", learning: "known", known: undefined }[S.core[id]]; if (nx) S.core[id] = nx; else delete S.core[id]; touch(); save(); views.progress(); }));
     $("#pl").addEventListener("click", () => $("#fab").click());
   };
@@ -1278,7 +1410,11 @@
     else views.notfound();
     if (v !== "m" && !(v === "core" && (a || anchor))) window.scrollTo(0, 0);
     document.title = (v ? v.charAt(0).toUpperCase() + v.slice(1) + " · " : "") + "nistcsfhub";
+    try { logVisit(v, a, b); } catch (e) {}
+    setTimeout(() => { try { checkBadges(); } catch (e) {} }, 400);
   }
   addEventListener("hashchange", route);
+  const prevSeen = S.lastSeen;
   route();
+  try { welcomeBack(prevSeen); } catch (e) {}
 })();
