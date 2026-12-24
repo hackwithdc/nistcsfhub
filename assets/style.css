@@ -660,3 +660,12 @@ details.ns-block:not([open])>summary::after{content:" ▸"}
 .ivq .nistq{margin:12px 0 12px}
 .ivq .nread{text-decoration:none}
 @media (max-width:760px){.ivjobs{grid-template-columns:1fr}.ivq{padding:14px}}
+.ivpart{margin:10px 0;padding:10px 14px;border-left:3px solid rgb(var(--hotrgb) / .5);background:var(--panel2);border-radius:0 10px 10px 0}
+.ivpart b{display:block;font:700 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--hot);margin-bottom:4px}
+.ivpart p{margin:0;line-height:1.65}
+.ivex{border-left-color:color-mix(in srgb,var(--ok) 60%,transparent)}
+.ivex b{color:var(--ok)}
+.ivfol{margin:10px 0;padding:10px 14px;border:1px dashed var(--line);border-radius:10px}
+.ivfol summary{cursor:pointer;color:var(--soft)}
+.ivfol summary b{color:var(--ink)}
+.ivfol p{margin:8px 0 0;line-height:1.65}
