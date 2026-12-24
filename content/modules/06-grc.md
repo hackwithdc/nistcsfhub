@@ -29,7 +29,7 @@ GRC
 GRC is one system: **governance** sets direction, **risk** management decides where to spend effort, **compliance** proves you meet external and internal rules.
 
 ### Compliance ≠ security
-You can pass an audit and still be breached (Target was PCI DSS compliant). Compliance is a minimum; risk drives real security.
+You can pass an audit and still be breached: Target was certified PCI DSS compliant in September 2013, weeks before its breach ([US Senate report](https://www.commerce.senate.gov/services/files/24d3c229-4f2f-405d-b8db-a3a67f183883)). Compliance is a minimum; risk drives real security.
 
 ### The document hierarchy
 | Type | Mandatory? | Example |

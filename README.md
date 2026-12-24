@@ -50,6 +50,8 @@ Every concept is shown on one made-up company, **ABC Technologies**, so you can 
 
 - The CSF Core text (Appendix A), the Tier statements (Appendix B) and the 12 glossary definitions (Appendix C) are **quoted from the official document**, [NIST CSWP 29](https://doi.org/10.6028/NIST.CSWP.29) (February 26, 2024). The build checks that the Core still has exactly 6 Functions, 22 Categories and 106 Subcategories.
 - Lessons, plain-language explanations and the ABC Technologies scenarios are **our own teaching material**, and are labelled that way on the site. They are not NIST's Implementation Examples; for those, use the [CSF 2.0 Reference Tool](https://csrc.nist.gov/projects/cybersecurity-framework/filters#/csf/filters).
+- **AI helped write this.** AI (Claude) helped write the lessons, explanations and examples on this site. They were checked against the official NIST document, but they have not yet been reviewed by a GRC expert. If anything here differs from NIST's own text, trust NIST.
+- Facts about real incidents in the case studies link to their sources (government reports, regulator filings, company statements).
 - nistcsfhub is not affiliated with or endorsed by NIST.
 
 Found a mistake? [Open an issue](https://github.com/hackwithdc/nistcsfhub/issues).

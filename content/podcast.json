@@ -1,51 +1,125 @@
 {
-"_about": "Podcast episodes. Leave audio empty until a recording exists: the site then offers 'listen with your browser's voice', which reads the transcript aloud. Set audio to an mp3 path (e.g. assets/podcast/ep01.mp3) or an https URL to use a real recording. lessons are 'module/lessonIndex' (0-based). transcript and notes use the same Markdown as lessons.",
-"series": [
-  {"id": "concepts", "name": "CSF in 10 minutes", "about": "One concept per episode, explained from zero, with an ABC Technologies example."},
-  {"id": "cases", "name": "Breach Through the CSF", "about": "One real incident per episode, mapped to the CSF outcomes that failed or saved the day."}
-],
-"episodes": [
-{
- "id": "ep01", "series": "concepts", "title": "Why GOVERN sits in the middle", "minutes": 6, "audio": "",
- "summary": "CSF 2.0 added a sixth Function and put it at the centre of the wheel. What GOVERN is, why NIST added it, and what changes for an organization.",
- "lessons": ["09/0", "02/0"], "nist": ["8 | GOVERN (GV) — The organization", "GV.RM-02"],
- "notes": "- GOVERN = strategy, roles, policy, oversight and supply chain risk.\n- It informs how the other five Functions are carried out.\n- New in CSF 2.0; many of its outcomes existed in 1.1 but were scattered.\n- Try it: write a one-line risk appetite statement for ABC Technologies.",
- "transcript": "Welcome to CSF in 10 minutes. Today: GOVERN, the Function that CSF 2.0 put right in the middle of the wheel.\n\nImagine ABC Technologies, a payments company. Its security team patches servers, trains staff and watches alerts. Good. But who decided how much risk ABC is willing to take? Who owns supplier risk? Who checks whether the strategy is working? Without answers, every team pulls in a different direction.\n\nThat is what GOVERN covers. NIST describes it as the organization's cybersecurity risk management strategy, expectations and policy being established, communicated and monitored. In plain words: direction, decision rights and oversight.\n\nGOVERN has six Categories. Organizational Context: know your mission, stakeholders and legal duties. Risk Management Strategy: set risk appetite and tolerance. Roles, Responsibilities and Authorities: name owners and give them resources. Policy. Oversight: check results and adjust. And Cybersecurity Supply Chain Risk Management, with ten outcomes, the biggest Category in the whole Core.\n\nWhy in the middle? Because GOVERN informs how you identify, protect, detect, respond and recover. Without it, those five are activity without direction.\n\nOne thing to try after this episode: write a single sentence describing ABC's risk appetite for customer data. That is GV.RM-02 in action. See you next time."
-},
-{
- "id": "ep02", "series": "concepts", "title": "Risk appetite vs risk tolerance", "minutes": 5, "audio": "",
- "summary": "The interview favourite. Appetite is the broad willingness to take risk; tolerance is the measurable limit. With examples you can reuse.",
- "lessons": ["04/1", "04/2"], "nist": ["GV.RM-02", "15 | risk appetite and tolerance"],
- "notes": "- Appetite: broad, set by leadership, qualitative.\n- Tolerance: specific, measurable, per objective.\n- Both must be written down and communicated (GV.RM-02).\n- Example pair: 'low appetite for data exposure' and 'max 4 hours payment downtime a year'.",
- "transcript": "Welcome back. Today, two words that sound the same and get mixed up in almost every interview: risk appetite and risk tolerance.\n\nRisk appetite is the big picture. How much risk is the organization willing to take to reach its goals? It is usually a sentence or two, set by the board. For ABC Technologies: we have a moderate appetite for launching new products quickly, but a very low appetite for exposing customer data.\n\nRisk tolerance is the measurable limit for one specific objective. It turns appetite into numbers you can monitor. For ABC: the payment portal may be down for no more than four hours in a year. Or: no critical vulnerability stays open longer than seven days.\n\nThink of appetite as the speed limit sign and tolerance as the speedometer reading that triggers a warning.\n\nThe CSF cares about both. GV.RM-02 says risk appetite and risk tolerance statements are established, communicated and maintained. Notice the three verbs. It is not enough to write them; people must know them, and they must be kept up to date.\n\nIn an interview, give one example of each, and say who sets them. That answer alone puts you ahead of most candidates."
-},
-{
- "id": "ep03", "series": "concepts", "title": "Current Profile, Target Profile, gap", "minutes": 7, "audio": "",
- "summary": "How the CSF is actually used: describe today, describe the goal, and turn the gap into a plan.",
- "lessons": ["15/0", "15/1"], "nist": ["11 | A CSF Organizational Profile describes", "12 | 4. Analyze the gaps"],
- "notes": "- Current Profile: what you achieve today.\n- Target Profile: what you need, with priorities.\n- Gap analysis: Target minus Current.\n- Action plan formats: risk register, risk detail report, POA&M.",
- "transcript": ""
-},
-{
- "id": "ep04", "series": "concepts", "title": "Tiers are not a maturity score", "minutes": 6, "audio": "",
- "summary": "Partial, Risk Informed, Repeatable, Adaptive: what the four Tiers describe and the most common way people misuse them.",
- "lessons": ["16/0", "16/1"], "nist": ["12 | Tiers characterize the rigor", "13 | Tiers should complement"],
- "notes": "- Tiers describe rigor of governance and management.\n- Pick the Tier that fits your risk and goals, not the highest one.\n- Use them to set the tone of Targets and to communicate progress.",
- "transcript": ""
-},
-{
- "id": "ep05", "series": "cases", "title": "Equifax: the patch that never happened", "minutes": 8, "audio": "",
- "summary": "A known vulnerability, a patch already available, and around 147 million people affected. Which CSF outcomes failed, and what a GRC analyst would recommend.",
- "lessons": ["18/1", "18/0"], "nist": ["ID.AM-02", "ID.RA-01", "PR.PS-02"],
- "notes": "- March 2017: Apache Struts flaw published with a fix.\n- The internet-facing dispute portal was not patched.\n- Attackers were inside for about 76 days.\n- Outcomes that failed: asset inventory (ID.AM), vulnerability identification (ID.RA-01), software maintenance (PR.PS-02), monitoring (DE.CM).\n- GRC lesson: patching is a governance problem when ownership and asset lists are unclear.",
- "transcript": "Welcome to Breach Through the CSF. Today: Equifax, 2017.\n\nIn March 2017 a serious flaw in Apache Struts, a web framework, was published, together with a fix. Equifax used Struts on an internet-facing portal where consumers could dispute their credit reports. The fix was not applied to that system.\n\nFrom around mid-May, attackers used the flaw to get in. They stayed for roughly 76 days, querying databases and taking personal data of about 147 million people. The activity was finally noticed in late July, helped by renewing an expired certificate on a tool that inspected network traffic. While it was expired, that tool could not see inside encrypted traffic.\n\nNow the CSF lens. IDENTIFY: did Equifax know every system running Struts? That is asset inventory, ID.AM. Were vulnerabilities identified and recorded, ID.RA-01? PROTECT: was software maintained and patched in line with risk, PR.PS-02? DETECT: were networks and services continuously monitored, DE.CM? Each of these had gaps.\n\nThe GRC lesson is not 'patch faster'. It is that nobody can patch what nobody knows about, and that a monitoring tool with an expired certificate is a control that silently stopped working. Ownership, inventories and control testing are governance work.\n\nAfter this episode, open the Equifax lesson and try mapping one more outcome yourself."
-},
-{
- "id": "ep06", "series": "cases", "title": "Colonial Pipeline: one password, no MFA", "minutes": 7, "audio": "",
- "summary": "How one old VPN account without multifactor authentication led to the shutdown of a major US fuel pipeline, and why recovery decisions are business decisions.",
- "lessons": ["18/3"], "nist": ["PR.AA-03", "RC.RP-02"],
- "notes": "- Entry through a VPN account that did not use MFA.\n- The company shut down pipeline operations as a precaution.\n- Outcomes in focus: PR.AA-01, PR.AA-03, RS.MA, RC.RP.\n- GRC lesson: account lifecycle and MFA coverage are board-level risks when operations depend on them.",
- "transcript": ""
-}
-]
+ "_about": "Podcast episodes. Leave audio empty until a recording exists: the site then offers 'listen with your browser's voice', which reads the transcript aloud. Set audio to an mp3 path (e.g. assets/podcast/ep01.mp3) or an https URL to use a real recording. lessons are 'module/lessonIndex' (0-based). transcript and notes use the same Markdown as lessons.",
+ "series": [
+  {
+   "id": "concepts",
+   "name": "CSF in 10 minutes",
+   "about": "One concept per episode, explained from zero, with an ABC Technologies example."
+  },
+  {
+   "id": "cases",
+   "name": "Breach Through the CSF",
+   "about": "One real incident per episode, mapped to the CSF outcomes that failed or saved the day."
+  }
+ ],
+ "episodes": [
+  {
+   "id": "ep01",
+   "series": "concepts",
+   "title": "Why GOVERN sits in the middle",
+   "minutes": 6,
+   "audio": "",
+   "summary": "CSF 2.0 added a sixth Function and put it at the centre of the wheel. What GOVERN is, why NIST added it, and what changes for an organization.",
+   "lessons": [
+    "09/0",
+    "02/0"
+   ],
+   "nist": [
+    "8 | GOVERN (GV) — The organization",
+    "GV.RM-02"
+   ],
+   "notes": "- GOVERN = strategy, roles, policy, oversight and supply chain risk.\n- It informs how the other five Functions are carried out.\n- New in CSF 2.0; many of its outcomes existed in 1.1 but were scattered.\n- Try it: write a one-line risk appetite statement for ABC Technologies.",
+   "transcript": "Welcome to CSF in 10 minutes. Today: GOVERN, the Function that CSF 2.0 put right in the middle of the wheel.\n\nImagine ABC Technologies, a payments company. Its security team patches servers, trains staff and watches alerts. Good. But who decided how much risk ABC is willing to take? Who owns supplier risk? Who checks whether the strategy is working? Without answers, every team pulls in a different direction.\n\nThat is what GOVERN covers. NIST describes it as the organization's cybersecurity risk management strategy, expectations and policy being established, communicated and monitored. In plain words: direction, decision rights and oversight.\n\nGOVERN has six Categories. Organizational Context: know your mission, stakeholders and legal duties. Risk Management Strategy: set risk appetite and tolerance. Roles, Responsibilities and Authorities: name owners and give them resources. Policy. Oversight: check results and adjust. And Cybersecurity Supply Chain Risk Management, with ten outcomes, the biggest Category in the whole Core.\n\nWhy in the middle? Because GOVERN informs how you identify, protect, detect, respond and recover. Without it, those five are activity without direction.\n\nOne thing to try after this episode: write a single sentence describing ABC's risk appetite for customer data. That is GV.RM-02 in action. See you next time."
+  },
+  {
+   "id": "ep02",
+   "series": "concepts",
+   "title": "Risk appetite vs risk tolerance",
+   "minutes": 5,
+   "audio": "",
+   "summary": "The interview favourite. Appetite is the broad willingness to take risk; tolerance is the measurable limit. With examples you can reuse.",
+   "lessons": [
+    "04/1",
+    "04/2"
+   ],
+   "nist": [
+    "GV.RM-02",
+    "15 | risk appetite and tolerance"
+   ],
+   "notes": "- Appetite: broad, set by leadership, qualitative.\n- Tolerance: specific, measurable, per objective.\n- Both must be written down and communicated (GV.RM-02).\n- Example pair: 'low appetite for data exposure' and 'max 4 hours payment downtime a year'.",
+   "transcript": "Welcome back. Today, two words that sound the same and get mixed up in almost every interview: risk appetite and risk tolerance.\n\nRisk appetite is the big picture. How much risk is the organization willing to take to reach its goals? It is usually a sentence or two, set by the board. For ABC Technologies: we have a moderate appetite for launching new products quickly, but a very low appetite for exposing customer data.\n\nRisk tolerance is the measurable limit for one specific objective. It turns appetite into numbers you can monitor. For ABC: the payment portal may be down for no more than four hours in a year. Or: no critical vulnerability stays open longer than seven days.\n\nThink of driving. Your appetite is your driving style: I drive carefully. Your tolerance is the exact limit you set for one road: I never go above 80 kilometres per hour here, and if the speedometer passes 80, I slow down. Appetite is the attitude; tolerance is the number you watch.\n\nThe CSF cares about both. GV.RM-02 says risk appetite and risk tolerance statements are established, communicated and maintained. Notice the three verbs. It is not enough to write them; people must know them, and they must be kept up to date.\n\nIn an interview, give one example of each, and say who sets them. That answer alone puts you ahead of most candidates."
+  },
+  {
+   "id": "ep03",
+   "series": "concepts",
+   "title": "Current Profile, Target Profile, gap",
+   "minutes": 7,
+   "audio": "",
+   "summary": "How the CSF is actually used: describe today, describe the goal, and turn the gap into a plan.",
+   "lessons": [
+    "15/0",
+    "15/1"
+   ],
+   "nist": [
+    "11 | A CSF Organizational Profile describes",
+    "12 | 4. Analyze the gaps"
+   ],
+   "notes": "- Current Profile: what you achieve today.\n- Target Profile: what you need, with priorities.\n- Gap analysis: Target minus Current.\n- Action plan formats: risk register, risk detail report, POA&M.",
+   "transcript": ""
+  },
+  {
+   "id": "ep04",
+   "series": "concepts",
+   "title": "Tiers are not a maturity score",
+   "minutes": 6,
+   "audio": "",
+   "summary": "Partial, Risk Informed, Repeatable, Adaptive: what the four Tiers describe and the most common way people misuse them.",
+   "lessons": [
+    "16/0",
+    "16/1"
+   ],
+   "nist": [
+    "12 | Tiers characterize the rigor",
+    "13 | Tiers should complement"
+   ],
+   "notes": "- Tiers describe rigor of governance and management.\n- Pick the Tier that fits your risk and goals, not the highest one.\n- Use them to set the tone of Targets and to communicate progress.",
+   "transcript": ""
+  },
+  {
+   "id": "ep05",
+   "series": "cases",
+   "title": "Equifax: the patch that never happened",
+   "minutes": 8,
+   "audio": "",
+   "summary": "A known vulnerability, a fix already available, and data of more than 145 million people taken. Which CSF outcomes failed, and what a GRC analyst would recommend.",
+   "lessons": [
+    "18/1",
+    "18/0"
+   ],
+   "nist": [
+    "ID.AM-02",
+    "ID.RA-01",
+    "PR.PS-02"
+   ],
+   "notes": "- March 2017: Apache Struts flaw published with a fix.\n- The internet-facing dispute portal was not patched.\n- Data was taken for about 76 days, from 13 May 2017.\n- Outcomes that failed: asset inventory (ID.AM), vulnerability identification (ID.RA-01), software maintenance (PR.PS-02), monitoring (DE.CM).\n- GRC lesson: patching is a governance problem when ownership and asset lists are unclear.",
+   "transcript": "Welcome to Breach Through the CSF. Today: Equifax, 2017.\n\nIn March 2017 a serious flaw in Apache Struts, a web framework, was published, together with a fix. Equifax used Struts on an internet-facing portal where consumers could dispute their credit reports. The fix was not applied to that system.\n\nAttackers used the flaw to get in around 10 March, and from 13 May they began taking data. That went on for about 76 days, and they took personal data of at least 145.5 million people in the US. The activity was finally noticed on 29 July, after an expired certificate on a device that inspected network traffic was renewed. The certificate had expired about 10 months before the breach, and while it was expired, the device could not see inside encrypted traffic.\n\nNow the CSF lens. IDENTIFY: did Equifax know every system running Struts? That is asset inventory, ID.AM. Were vulnerabilities identified and recorded, ID.RA-01? PROTECT: was software maintained and patched in line with risk, PR.PS-02? DETECT: were networks and services continuously monitored, DE.CM? Each of these had gaps.\n\nThe GRC lesson is not 'patch faster'. It is that nobody can patch what nobody knows about, and that a monitoring tool with an expired certificate is a control that silently stopped working. Ownership, inventories and control testing are governance work.\n\nAfter this episode, open the Equifax lesson and try mapping one more outcome yourself.\n\nSources: US GAO report GAO-18-559 (2018), https://www.gao.gov/assets/700/694347.pdf"
+  },
+  {
+   "id": "ep06",
+   "series": "cases",
+   "title": "Colonial Pipeline: one password, no MFA",
+   "minutes": 7,
+   "audio": "",
+   "summary": "How one old VPN account without multifactor authentication led to the shutdown of a major US fuel pipeline, and why recovery decisions are business decisions.",
+   "lessons": [
+    "18/3"
+   ],
+   "nist": [
+    "PR.AA-03",
+    "RC.RP-02"
+   ],
+   "notes": "- Entry through a legacy VPN account with only a password, no MFA (CEO's Senate testimony, 2021).\n- The company shut down pipeline operations as a precaution.\n- Outcomes in focus: PR.AA-01, PR.AA-03, RS.MA, RC.RP.\n- GRC lesson: account lifecycle and MFA coverage are board-level risks when operations depend on them.",
+   "transcript": ""
+  }
+ ]
 }

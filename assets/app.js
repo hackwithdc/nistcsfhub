@@ -664,6 +664,72 @@
       ${pg === 1 ? "" : `<header class="prun"><span>NIST CSWP 29<br>February 26, 2024</span><span>The NIST Cybersecurity Framework (CSF) 2.0</span></header>`}
       <div class="pbody">${docPage(pg)}</div>
       <footer class="pfoot"><span>${esc(P.label || "")}</span><a href="${PDF}#page=${pg}" target="_blank" rel="noopener" title="Open this page in the PDF">PDF p.${pg}</a></footer></section>`; };
+
+  /* ---------------- hide and recall (on the official text) ---------------- */
+  const RC_STOP = new Set("about above after again against also among another because been before being below between both cannot could does doing during each either every from further have having here into itself just like more most much must only other ought over same should since some such than that their them then there these they this those through under until upon very want were what when where which while whom whose will with within without would your yours".split(" "));
+  const RC_PCT = [0, 0.12, 0.25, 0.42];
+  const RC_KEY = new Set((D.glossary || []).flatMap(g => g.term.toLowerCase().split(/[^a-z]+/)).filter(w => w.length > 4).concat(["govern","identify","protect","detect","respond","recover","outcomes","profile","profiles","tiers","categories","subcategories","functions","risks","governance","management","taxonomy","organizational","current","target","partial","informed","repeatable","adaptive"]));
+  const RC_START = [2, 6, 8, 11, 12];
+  const rcHash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; };
+  const rcNorm = w => w.toLowerCase().normalize("NFKD").replace(/[’']/g, "'").replace(/[^a-z0-9']/g, "");
+  const lev = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; };
+  const rcOk = (typed, word) => { const a = rcNorm(typed), b = rcNorm(word); if (!a) return false; if (a === b) return true; const d = lev(a, b); return b.length >= 9 ? d <= 2 : b.length >= 5 ? d <= 1 : false; };
+  const rcState = pg => { S.recall = S.recall || {}; return S.recall[pg] = S.recall[pg] || { lvl: 1, best: 0, missed: [], tries: 0 }; };
+  function applyRecall(root) {
+    $$(".paper", root).forEach(sheet => {
+      const pg = +sheet.id.slice(1); if (pg === 1 || pg === 4) return;
+      const st = rcState(pg); const missed = new Set(st.missed || []);
+      const walker = document.createTreeWalker($(".pbody", sheet), NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() && n.parentElement.closest(".pp,.pli>div,.pbox,.ptbl td") && !n.parentElement.closest("a,h3,h4,.pcap,figcaption,.pfn,.pterm,sup,.sc") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+      const cands = []; let idx = 0;
+      nodes.forEach((node, ni) => { const re = /[A-Za-z][A-Za-z’'-]{3,}[A-Za-z]/g; let m;
+        while ((m = re.exec(node.nodeValue))) { const w = m[0]; if (RC_STOP.has(w.toLowerCase())) { idx++; continue; }
+          const key = idx++; const strong = (node.parentElement.closest("b,i,strong,em") ? 0.35 : 0) + (RC_KEY.has(w.toLowerCase()) ? 0.3 : 0);
+          cands.push({ ni, at: m.index, w, key, score: rcHash(pg + ":" + key) - strong - Math.min(w.length, 12) / 40 }); } });
+      const want = Math.round(cands.length * RC_PCT[st.lvl]);
+      const pick = new Set(cands.slice().sort((a, b) => a.score - b.score).slice(0, want).map(c => c.key));
+      missed.forEach(k => pick.add(k));
+      const byNode = {}; cands.filter(c => pick.has(c.key)).forEach(c => (byNode[c.ni] = byNode[c.ni] || []).push(c));
+      Object.entries(byNode).forEach(([ni, list]) => { const node = nodes[ni], text = node.nodeValue; let last = 0; const frag = document.createDocumentFragment();
+        list.sort((a, b) => a.at - b.at).forEach(c => { frag.appendChild(document.createTextNode(text.slice(last, c.at)));
+          const inp = document.createElement("input"); inp.className = "rcb" + (missed.has(c.key) ? " again" : ""); inp.dataset.w = c.w; inp.dataset.k = c.key; inp.style.width = (Math.max(4, c.w.length) * 0.62 + 0.8) + "em";
+          inp.setAttribute("aria-label", "Hidden word, " + c.w.length + " letters"); inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("autocapitalize", "off");
+          frag.appendChild(inp); last = c.at + c.w.length; });
+        frag.appendChild(document.createTextNode(text.slice(last))); node.replaceWith(frag); });
+      const total = $$(".rcb", sheet).length; if (!total) return;
+      const bar = document.createElement("div"); bar.className = "rcbar";
+      bar.innerHTML = `<span><b>Recall</b> · level ${st.lvl} of 3 · <span class="rcn">0</span> of ${total} done</span><span><button type="button" class="btn sm" data-rcall>Show all</button></span>`;
+      $(".prun", sheet).after(bar);
+    });
+  }
+  function rcFinishCheck(sheet) {
+    const all = _rcAll(sheet), done = all.filter(i => i.dataset.res && !i.classList.contains("judge")); const n = $(".rcn", sheet); if (n) n.textContent = done.length;
+    if (done.length < all.length || sheet.dataset.rcdone) return; sheet.dataset.rcdone = 1;
+    const pg = +sheet.id.slice(1), st = rcState(pg), right = done.filter(i => i.dataset.res === "ok").length, pct = Math.round(right / all.length * 100);
+    st.missed = done.filter(i => i.dataset.res !== "ok").map(i => +i.dataset.k); st.tries++; st.best = Math.max(st.best || 0, st.lvl * 100 + pct); st.last = Date.now();
+    let msg = `${right} of ${all.length} right (${pct}%).`;
+    if (pct >= 90 && st.lvl < 3) { st.lvl++; st.missed = []; msg += ` Level ${st.lvl} next time: more words will be hidden.`; }
+    else if (pct >= 90) msg += " Top level. You know this page well.";
+    else if (st.missed.length) msg += ` The ${st.missed.length} you missed will be hidden again next time.`;
+    S.recallDays = S.recallDays || {}; S.recallDays[today()] = 1; touch(); save();
+    const bar = $(".rcbar", sheet); if (bar) bar.innerHTML = `<span><b>Recall</b> · ${esc(msg)}</span><span><button type="button" class="btn sm" data-rcagain>Try this page again</button></span>`;
+  }
+  const rcReveal = (inp, ok) => { if (inp.dataset.res) return; inp.dataset.res = ok ? "ok" : "miss"; const sp = document.createElement("span"); sp.className = "rcw " + (ok ? "ok" : "miss"); sp.textContent = inp.dataset.w; sp.dataset.k = inp.dataset.k; sp.dataset.res = inp.dataset.res; inp.replaceWith(sp); return sp; };
+  document.addEventListener("keydown", e => { const inp = e.target.closest && e.target.closest(".rcb"); if (!inp || e.key !== "Enter") return; e.preventDefault();
+    const sheet = inp.closest(".paper"); const v = inp.value.trim();
+    if (!v) { // reveal, then let them judge themselves
+      const sp = rcReveal(inp, false); sp.classList.add("judge"); sp.insertAdjacentHTML("afterend", `<span class="rcj"><button type="button" data-rcj="ok" title="I knew it">Knew it</button><button type="button" data-rcj="miss" title="I did not know it">Missed</button></span>`);
+    } else rcReveal(inp, rcOk(v, inp.dataset.w));
+    const next = $$(".rcb", document).find(x => !x.dataset.res); if (next && sheet.contains(next)) next.focus();
+    rcFinishCheck(sheet); });
+  document.addEventListener("click", e => {
+    const j = e.target.closest("[data-rcj]"); if (j) { const wrap = j.parentElement, sp = wrap.previousElementSibling; sp.dataset.res = j.dataset.rcj; sp.className = "rcw " + (j.dataset.rcj === "ok" ? "ok" : "miss"); wrap.remove(); rcFinishCheck(sp.closest(".paper")); return; }
+    const all = e.target.closest("[data-rcall]"); if (all) { const sheet = all.closest(".paper"); $$(".rcb", sheet).forEach(i => rcReveal(i, false)); rcFinishCheck(sheet); return; }
+    if (e.target.closest("[data-rcagain]")) route();
+  });
+  // the result of a typed or revealed blank is stored on the span; count spans too
+  const _rcAll = sheet => $$(".rcb, .rcw", sheet);
   /* ---------------- reading timer for the document page ---------------- */
   let docTimer = null, lastAct = Date.now(), tickN = 0;
   const fmtT = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h} h ${m} min` : m ? `${m} min ${String(x).padStart(2, "0")} s` : `${x} s`; };
@@ -695,7 +761,7 @@
           ${DOCSECS.map((s, j) => `<a href="#/csf/${s.k}" ${j === i ? 'aria-current="page"' : ""} class="${S.docRead[s.k] ? "ok" : ""}"><i>${S.docRead[s.k] ? "✓" : ""}</i><span><b>${esc(s.t)}</b><small>${esc(s.sub)}</small></span></a>`).join("")}
           <p class="fine" style="margin:12px 0 0"><a href="#/m/08/2">Abstract, Preface or Section 1: which answers what? ›</a></p><p class="fine" style="margin:6px 0 0"><a href="${PDF}" target="_blank" rel="noopener">Open the original PDF ↗</a></p></nav>
         <article class="panel docread">
-          <div class="doctools">${hwToggle()}<button type="button" class="btn sm" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn sm" data-fs="1" aria-label="Bigger text">A+</button><a class="btn sm" href="${PDF}#page=${sec.pages[0]}" target="_blank" rel="noopener">PDF p.${sec.pages[0]} ↗</a></div>
+          <div class="doctools"><button type="button" class="btn sm ${S.rcOn ? "pri" : ""}" data-rcmode aria-pressed="${!!S.rcOn}" title="Hide key words and fill them in from memory">${S.rcOn ? "Recall: on" : "Hide and recall"}</button>${hwToggle()}<button type="button" class="btn sm" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn sm" data-fs="1" aria-label="Bigger text">A+</button><a class="btn sm" href="${PDF}#page=${sec.pages[0]}" target="_blank" rel="noopener">PDF p.${sec.pages[0]} ↗</a></div>
           <p class="kicker">Section ${i + 1} of ${DOCSECS.length}</p><h2 class="h2" style="margin-top:4px">${esc(sec.t)}</h2>
           <div class="docbody paperstack" style="--fs:${size}px">${sec.pages.map(paperPage).join("")}</div>
           <p class="fine">Laid out page by page like the official PDF, with NIST's exact words. The numbers at the foot of each page are NIST's own page numbers.</p>
@@ -703,7 +769,11 @@
             <span class="lstatus ${S.docRead[sec.k] ? "ok" : ""}" id="docstat">${S.docRead[sec.k] ? `${ic("check")} Section read` : "Read to the end and it is marked as read"}</span>
             ${i < DOCSECS.length - 1 ? `<a class="btn" href="#/csf/${DOCSECS[i + 1].k}">${esc(DOCSECS[i + 1].t)} ›</a>` : "<span></span>"}</div>
         </article></div>`;
-    markWords($(".docbody", app)); startDocTimer(sec.k);
+    if (S.rcOn) applyRecall($(".docbody", app)); else markWords($(".docbody", app)); startDocTimer(sec.k);
+    $("[data-rcmode]", app)?.addEventListener("click", () => { S.rcOn = !S.rcOn; save(); route(); });
+    if (S.rcOn) { const tip = document.createElement("div"); tip.className = "rctip"; const st = RC_START.filter(pg => sec.pages.includes(pg));
+      tip.innerHTML = `<b>Hide and recall.</b> Type the hidden word and press Enter. Small spelling mistakes are fine. Not sure? Press Enter on an empty box to see the word, then say if you knew it. Get 90% right and the page hides more words next time. ${st.length ? "" : `Good pages to start with: ${RC_START.map(pg => `<a href="${pdfHref(pg)}">PDF p.${pg}</a>`).join(", ")}.`}`;
+      $(".docbody", app).before(tip); }
     $$("[data-fs]", app).forEach(b => b.addEventListener("click", () => { S.docSize = Math.max(14, Math.min(22, (S.docSize || 17) + +b.dataset.fs)); save(); $(".docbody", app).style.setProperty("--fs", S.docSize + "px"); }));
     if (!S.docRead[sec.k] && "IntersectionObserver" in window) { let tk = null; const endEl = $(".docread .lnav", app);
       const mark = () => { if ((S.docTime || {})[sec.k] >= 45 && !S.docRead[sec.k]) { S.docRead[sec.k] = Date.now(); touch(); save(); clearInterval(tk); io.disconnect(); const st = $("#docstat", app); if (st) { st.className = "lstatus ok"; st.innerHTML = `${ic("check")} Section read`; } const a = $(`.doctoc a[href="#/csf/${sec.k}"]`, app); if (a) { a.classList.add("ok"); a.querySelector("i").textContent = "✓"; } } };
@@ -1211,7 +1281,7 @@
         <label class="fine">Weekly goal <select id="wg" aria-label="Weekly lesson goal">${[1, 2, 3, 4, 5, 7, 10].map(n => `<option ${n === weekGoal() ? "selected" : ""}>${n}</option>`).join("")}</select> lessons a week. A new week starts on Monday.</label></div></div>
       <div class="panel pad"><h2 class="h2">Study time</h2><div class="tstats"><div><strong>${hm(tToday)}</strong><span>today</span></div><div><strong>${hm(tWeek)}</strong><span>last 7 days</span></div><div><strong>${hm(tAll)}</strong><span>in total</span></div></div>
         <div class="tbars" aria-label="Study time, last 14 days">${days14.map(([k, v]) => `<i title="${k}: ${hm(v)}" style="height:${Math.max(3, Math.round(v / maxD * 100))}%" class="${v ? "on" : ""}"></i>`).join("")}</div>
-        <p class="fine">Counts only time you are active on the site. Of this, reading the official document: ${hm(tDoc)}.</p></div>
+        <p class="fine">Counts only time you are active on the site. Of this, reading the official document: ${hm(tDoc)}.</p>${(() => { const r = Object.entries(S.recall || {}).filter(([, v]) => v.tries); if (!r.length) return `<p class="fine">Hide and recall: not started. <a href="#/csf/1">Try it on Section 1</a>.</p>`; const top = r.filter(([, v]) => v.lvl === 3 && (v.missed || []).length === 0).length; return `<p class="fine">Hide and recall: ${r.length} page${r.length === 1 ? "" : "s"} practised, ${top} at the top level. <a href="#/csf/1">Keep practising</a>.</p>`; })()}</div>
       <div class="panel pad"><h2 class="h2">Next step</h2>${nx ? `<p class="soft" style="margin:0 0 4px">Module ${nx[0].id} · ${esc(nx[0].title)}</p><p style="margin:0 0 12px"><b>${esc(nx[0].lessons[nx[1]].title)}</b></p><a class="btn pri" href="#/m/${nx[0].id}/${nx[1]}">Continue ${ic("chevr")}</a>` : `<p>Every lesson is done. Build your Profile next.</p><a class="btn pri" href="#/profile">Profile builder</a>`}
         ${wrong.length ? `<p class="fine" style="margin-top:14px">${wrong.length} question${wrong.length === 1 ? "" : "s"} to retry · <a href="#/retry">retry them now</a></p>` : ""}
         ${!t1 && doneLessons() >= 10 ? `<p class="fine">Ready to check Level 1? <a href="#/test/1">Take the practice test</a></p>` : ""}</div>
@@ -1272,6 +1342,7 @@
       <p class="lede">Six steps. It takes one minute to read. Everything is free, and your progress stays in your own browser.</p>
       <ol class="howto sect">${steps.map(([icn, t, d, h, l], i) => `<li class="panel pad"><span class="hn">${i + 1}</span><div><h2 class="h3">${ic(icn)} ${t}</h2><p>${d}</p>${h ? `<a class="btn sm" href="${h}">${l} ${ic("chevr")}</a>` : ""}</div></li>`).join("")}</ol>
       <p class="soft">Your progress is saved in this browser only. To move it to another device, use <b>Backup</b> on <a href="#/progress">My progress</a>.</p>
+      <div class="panel pad aibox"><h2 class="h3">How this course was made</h2><p>AI (Claude) helped write the lessons, explanations and examples on this site. They were checked against the official NIST document, but they have not yet been reviewed by a GRC expert. If anything here differs from NIST's own text, trust NIST. Real incidents in the case studies link to their sources. Found a mistake? <a href="https://github.com/hackwithdc/nistcsfhub/issues" target="_blank" rel="noopener">Tell us on GitHub</a>.</p></div>
       <div class="row">${nextLesson() ? `<a class="btn pri" href="#/m/${nextLesson()[0].id}/${nextLesson()[1]}">${doneLessons() ? "Continue where you stopped" : "Start the first lesson"} ${ic("chevr")}</a>` : ""}</div>`;
   };
   views.whoami = () => {
