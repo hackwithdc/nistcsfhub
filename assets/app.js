@@ -610,7 +610,7 @@
 
   /* ---------------- the official document, section by section ---------------- */
   const DOCSECS = [
-    { k: "Preface", t: "Front matter", sub: "Abstract, audience and preface", pages: [2, 5] },
+    { k: "Preface", t: "Front matter", sub: "Cover, abstract, contents, preface", pages: [1, 2, 3, 4, 5] },
     { k: "1", t: "1 · CSF Overview", sub: "What the CSF is and who it is for", pages: [6, 7] },
     { k: "2", t: "2 · The CSF Core", sub: "Functions, and Figs. 1 and 2", pages: [8, 9, 10] },
     { k: "3", t: "3 · Profiles and Tiers", sub: "Figs. 3 and 4", pages: [11, 12, 13] },
@@ -633,25 +633,37 @@
     if (/^\d{1,2}$|^[ivx]+$/.test(t.trim())) return "";
     return `<p>${esc(t)}</p>`;
   };
-  const docPage = pg => {
-    const P = D.nist.find(p => p.page === pg); if (!P) return "";
-    const paras = P.paras;
-    if (pg === 20) {
-      const t = paras.findIndex(x => x.startsWith("Table 1.")); const end = paras.findIndex(x => x.startsWith("The CSF Core, Informative"));
-      const table = `<div class="tbl"><table><thead><tr><th>Function</th><th>Category</th><th>Category Identifier</th></tr></thead><tbody>${D.core.map(f => f.categories.map((c, j) => `<tr>${j === 0 ? `<td rowspan="${f.categories.length}"><b>${esc(f.name)} (${f.id})</b></td>` : ""}<td>${esc(c.name)}</td><td><a class="cid" href="#/core/${c.id}">${c.id}</a></td></tr>`).join("")).join("")}</tbody></table></div>`;
-      return paras.slice(0, t).map(docPara).join("") + `<p class="dcap">${esc(paras[t])}</p>` + table + paras.slice(end).map(docPara).join("");
+  /* PDF-style pages: built from content/nist-doc.json (extracted from the official PDF) */
+  const NDOC = D.nistdoc || [];
+  const linkIds = h => h.replace(/<b>((?:[A-Z]{2}\.[A-Z]{2})(?:-\d\d)?):<\/b>/g, (m, id) => `<b><a class="cid" href="#/core/${id}">${id}</a>:</b>`);
+  const pdfHref = pg => { const sec = DOCSECS.find(x => x.pages.includes(pg)); return sec ? `#/csf/${sec.k}#p${pg}` : ""; };
+  const blockHtml = (b, pg) => {
+    switch (b.t) {
+      case "h": return `<h${b.lv === 3 ? 4 : 3} class="ph${b.lv}">${b.html}</h${b.lv === 3 ? 4 : 3}>`;
+      case "li": return `<div class="pli l${b.lv} in${b.in || 0} ${pg >= 20 && pg <= 28 && b.lv === 1 ? "pcat" : ""}"><span class="pmk">${b.mk === "o" ? "o" : esc(b.mk)}</span><div>${linkIds(b.html)}</div></div>`;
+      case "box": return `<div class="pbox">${b.html}</div>`;
+      case "fig": return `<figure class="pfig"><button class="figzoom" type="button" data-fig="${b.n}" aria-label="Enlarge Fig. ${b.n}"><img src="assets/fig/fig${b.n}.jpg" alt="Fig. ${b.n}. ${esc(FIGCAP[b.n])}" loading="lazy"></button><figcaption>${b.html}</figcaption></figure>`;
+      case "cap": return `<p class="pcap">${b.html}</p>`;
+      case "fn": return `<p class="pfn">${b.html}</p>`;
+      case "term": return `<p class="pterm">${b.html}</p>`;
+      case "toc": { const h = b.pdf ? pdfHref(b.pdf) : ""; return `<p class="ptoc ${b.bold ? "b" : ""} t${b.lv}">${h ? `<a href="${h}">` : "<span>"}<span class="tt">${esc(b.title)}</span><span class="dots"></span><span class="tp">${esc(b.label)}</span>${h ? "</a>" : "</span>"}</p>`; }
+      case "table": { const head = b.rows[0], body = b.rows.slice(1);
+        const cell = (c, tag) => c === null ? "" : `<${tag}${c.rs ? ` rowspan="${c.rs}"` : ""}>${(c.p || []).map(x => `<p>${linkIds(x)}</p>`).join("")}</${tag}>`;
+        return `<div class="ptbl"><table><thead><tr>${head.map(c => cell(c, "th")).join("")}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => cell(c, "td")).join("")}</tr>`).join("")}</tbody></table></div>`; }
+      default: return `<p class="pp ${b.size === 10 ? "small" : ""} ${pg >= 20 && pg <= 28 && /^<b>[A-Z]{4,}/.test(b.html) ? "pfun" : ""}">${linkIds(b.html)}</p>`;
     }
-    if (pg === 29 || pg === 30) {
-      if (pg === 30) return `<p class="fine">Tier 4 continues the table above.</p>`;
-      const cap = paras.findIndex(x => x.startsWith("Table 2."));
-      return paras.slice(0, cap).map(docPara).join("") + `<p class="dcap">${esc(paras[cap])}</p>` + `<div class="tbl"><table class="tiertbl"><thead><tr><th>Tier</th><th>Cybersecurity Risk Governance</th><th>Cybersecurity Risk Management</th></tr></thead><tbody>${D.tiers.map(t => `<tr><td><b>Tier ${t.n}:<br>${esc(t.name)}</b></td><td>${t.governance.map(x => `<p>${esc(x)}</p>`).join("")}</td><td>${t.management.map(x => `<p>${esc(x)}</p>`).join("")}</td></tr>`).join("")}</tbody></table></div>`;
-    }
-    if (pg === 31) {
-      const nist = D.glossary.filter(g => g.source === "nist").sort((a, b) => a.term.localeCompare(b.term));
-      return docPara(paras[0]) + `<dl class="dgl">${nist.map(g => `<div><dt>${esc(g.term)}</dt><dd>${esc(g.def)}</dd></div>`).join("")}</dl>`;
-    }
-    return paras.map(docPara).join("");
   };
+  const docPage = pg => {
+    const P = NDOC.find(p => p.pdf === pg); if (!P) return "";
+    if (pg === 1) { const big = P.blocks.filter(b => b.size === 40).map(b => b.html).join(" "); const rest = P.blocks.filter(b => b.size !== 40);
+      return `<div class="pcover"><p class="pct">${big}</p>${rest.map(b => `<p class="${b.size === 14 ? "pco" : "pcs"}">${b.html}</p>`).join("")}</div>`; }
+    return P.blocks.map(b => blockHtml(b, pg)).join("");
+  };
+  const paperPage = pg => { const P = NDOC.find(p => p.pdf === pg) || {};
+    return `<section class="paper ${pg === 1 ? "cover" : ""}" id="p${pg}" aria-label="PDF page ${pg}">
+      ${pg === 1 ? "" : `<header class="prun"><span>NIST CSWP 29<br>February 26, 2024</span><span>The NIST Cybersecurity Framework (CSF) 2.0</span></header>`}
+      <div class="pbody">${docPage(pg)}</div>
+      <footer class="pfoot"><span>${esc(P.label || "")}</span><a href="${PDF}#page=${pg}" target="_blank" rel="noopener" title="Open this page in the PDF">PDF p.${pg}</a></footer></section>`; };
   /* ---------------- reading timer for the document page ---------------- */
   let docTimer = null, lastAct = Date.now(), tickN = 0;
   const fmtT = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h} h ${m} min` : m ? `${m} min ${String(x).padStart(2, "0")} s` : `${x} s`; };
@@ -685,14 +697,14 @@
         <article class="panel docread">
           <div class="doctools">${hwToggle()}<button type="button" class="btn sm" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn sm" data-fs="1" aria-label="Bigger text">A+</button><a class="btn sm" href="${PDF}#page=${sec.pages[0]}" target="_blank" rel="noopener">PDF p.${sec.pages[0]} ↗</a></div>
           <p class="kicker">Section ${i + 1} of ${DOCSECS.length}</p><h2 class="h2" style="margin-top:4px">${esc(sec.t)}</h2>
-          <div class="docbody" style="font-size:${size}px">${sec.pages.map(pg => `<div class="dpage" id="p${pg}"><span class="dpn">PDF page ${pg}</span>${docPage(pg)}</div>`).join("")}</div>
-          <p class="fine">Text taken from the official PDF so it is easy to read and search. Some tables are simplified; the PDF is the authoritative version.</p>
+          <div class="docbody paperstack" style="--fs:${size}px">${sec.pages.map(paperPage).join("")}</div>
+          <p class="fine">Laid out page by page like the official PDF, with NIST's exact words. The numbers at the foot of each page are NIST's own page numbers.</p>
           <div class="lnav">${i > 0 ? `<a class="btn" href="#/csf/${DOCSECS[i - 1].k}">‹ ${esc(DOCSECS[i - 1].t)}</a>` : "<span></span>"}
             <span class="lstatus ${S.docRead[sec.k] ? "ok" : ""}" id="docstat">${S.docRead[sec.k] ? `${ic("check")} Section read` : "Read to the end and it is marked as read"}</span>
             ${i < DOCSECS.length - 1 ? `<a class="btn" href="#/csf/${DOCSECS[i + 1].k}">${esc(DOCSECS[i + 1].t)} ›</a>` : "<span></span>"}</div>
         </article></div>`;
     markWords($(".docbody", app)); startDocTimer(sec.k);
-    $$("[data-fs]", app).forEach(b => b.addEventListener("click", () => { S.docSize = Math.max(14, Math.min(22, (S.docSize || 17) + +b.dataset.fs)); save(); $(".docbody", app).style.fontSize = S.docSize + "px"; }));
+    $$("[data-fs]", app).forEach(b => b.addEventListener("click", () => { S.docSize = Math.max(14, Math.min(22, (S.docSize || 17) + +b.dataset.fs)); save(); $(".docbody", app).style.setProperty("--fs", S.docSize + "px"); }));
     if (!S.docRead[sec.k] && "IntersectionObserver" in window) { let tk = null; const endEl = $(".docread .lnav", app);
       const mark = () => { if ((S.docTime || {})[sec.k] >= 45 && !S.docRead[sec.k]) { S.docRead[sec.k] = Date.now(); touch(); save(); clearInterval(tk); io.disconnect(); const st = $("#docstat", app); if (st) { st.className = "lstatus ok"; st.innerHTML = `${ic("check")} Section read`; } const a = $(`.doctoc a[href="#/csf/${sec.k}"]`, app); if (a) { a.classList.add("ok"); a.querySelector("i").textContent = "✓"; } } };
       const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { mark(); clearInterval(tk); tk = setInterval(() => { if (!document.body.contains(endEl)) { clearInterval(tk); io.disconnect(); return; } mark(); }, 3000); } else clearInterval(tk); });
