@@ -687,7 +687,7 @@
     S.iv = S.iv || {}; const all = IV.groups.flatMap(g => g.qs); const known = all.filter(q => S.iv[q.q]).length; const hide = !!S.ivHide;
     let n = 0;
     app.innerHTML = `<p class="kicker">Interview prep · start of the document</p><h1 class="h1">Interview questions</h1>
-      <p class="lede">${esc(IV.intro)}</p>
+      <p class="lede">${esc(IV.intro)}</p><p class="soft">Each answer is built like a real interview answer: <b>start with</b> one clear line, <b>then add detail</b>, <b>give an example</b>, and be ready for the <b>follow-up</b>. Spoken aloud, that is about one minute.</p>
       <section class="panel pad ivparts"><h2 class="h3">First: three parts, three jobs</h2>
         <p class="soft">The Abstract, Preface and Section 1 all seem to define the CSF. They are not three definitions to learn. Each part answers a different question:</p>
         <div class="ivjobs">
@@ -704,9 +704,12 @@
           <h3><span class="ivn">Q${n}</span>${esc(q.q)}</h3>
           <p class="ivlook">📍 Look in: ${q.look.map(l => `<a class="chip hot" href="#/csf/${ivKey(l)}">${esc(l)}</a>`).join(" ")}</p>
           <div class="ivans" ${hide ? "hidden" : ""}>
-            <p class="ivsay"><b>💬 Say:</b> ${esc(q.say)}</p>
+            <p class="ivsay"><b>💬 Start with:</b> ${esc(q.say)}</p>
             ${q.tip ? `<p class="fine">${esc(q.tip)}</p>` : ""}
+            ${q.more ? `<div class="ivpart"><b>🧠 Then add detail</b><p>${esc(q.more)}</p></div>` : ""}
+            ${q.example ? `<div class="ivpart ivex"><b>🏢 Give an example</b><p>${esc(q.example)}</p></div>` : ""}
             ${q.warn ? `<p class="ivwarn">⚠️ ${esc(q.warn)}</p>` : ""}
+            ${q.follow ? `<details class="ivfol"><summary>↪ Likely follow-up: <b>${esc(q.follow[0])}</b></summary><p>${esc(q.follow[1])}</p></details>` : ""}
             <blockquote class="nistq"><span class="nl">📘 NIST's exact words · PDF page ${pg}</span><p>${esc(q.nist[1])}</p><a class="nread" href="#/csf/${secOfPage(pg)}#p${pg}">Read it in the full document →</a></blockquote>
           </div>
           <div class="row">${hide ? `<button type="button" class="btn sm ivshow">Show answer</button>` : ""}<button type="button" class="btn sm ivok ${ok ? "pri" : ""}">${ok ? "✓ I can answer this" : "I can answer this"}</button></div>
@@ -740,7 +743,7 @@
     ...SUBS.map(s => ({ k: "Outcome · " + s.id, t: s.text, d: D.guide[s.id] ? D.guide[s.id][0] : CAT[s.cat].name, body: s.id + " " + (D.guide[s.id] || []).flat().join(" "), href: `#/core/${s.id}` })),
     ...Object.values(CAT).map(c => ({ k: "Category · " + c.id, t: c.name, d: c.desc, body: c.id, href: `#/core/${c.id}` })),
     ...D.glossary.map(g => ({ k: "Glossary", t: g.term, d: g.def, body: (g.aka || []).join(" "), href: `#/glossary` })),
-    ...((D.interview || { groups: [] }).groups.flatMap(g => g.qs).map(q => ({ k: "Interview", t: q.q, d: q.say, body: q.look.join(" "), href: `#/interview` }))),
+    ...((D.interview || { groups: [] }).groups.flatMap(g => g.qs).map(q => ({ k: "Interview", t: q.q, d: q.say, body: q.look.join(" ") + " " + (q.more || "") + " " + (q.example || ""), href: `#/interview` }))),
   ]);
   function openSearch() {
     openModal(`<h2 class="h2" id="mtitle">Search</h2><div class="sbox"><input type="search" id="sq" placeholder="Try: backup, risk appetite, supplier, GV.SC, MFA…" aria-label="Search lessons, outcomes and glossary" autocomplete="off"></div><div class="sres" id="sres" role="listbox"></div><p class="fine">↑ ↓ to move · Enter to open · Esc to close</p>`);
