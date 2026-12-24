@@ -1271,19 +1271,7 @@
   const DOCSTRIP = [["Preface", "Preface"], ["1", "1 · Overview"], ["2", "2 · Core"], ["3", "3 · Profiles & Tiers"], ["4", "4 · Resources"], ["5", "5 · Integration"], ["A", "App. A · Core"], ["B", "App. B · Tiers"], ["C", "App. C · Glossary"]];
   const levelName = lv => (LEVELS.find(l => l[0] === lv) || [, lv])[1];
   const hlText = (text, hl) => { const t = esc(text); if (!hl) return t; const h = esc(hl); const i = t.indexOf(h); return i < 0 ? t : t.slice(0, i) + "<mark>" + h + "</mark>" + t.slice(i + h.length); };
-  function whereBox(m, li, L) {
-    const refs = L.nist || [];
-    const keys = new Set(refs.map(r => r.key));
-    const first = refs[0];
-    return `<section class="where" aria-label="Where you are">
-      <div class="where-h"><span>Where you are</span><a href="#/map/${m.id}" class="fine">module map ›</a></div>
-      <p class="crumb"><a href="#/learn">${esc(levelName(m.level))}</a> › <a href="#/map/${m.id}">Module ${m.id} · ${esc(m.title)}</a> › Lesson ${li + 1} of ${m.lessons.length}</p>
-      ${first ? `<div class="docstrip" title="Which part of the official NIST CSF 2.0 document this lesson relates to">${DOCSTRIP.map(([k, n]) => `<span class="${keys.has(k) ? "on" : ""}">${n}</span>`).join("")}</div>
-      <p class="fine docwhere">In the NIST document: <b>${esc(first.sec)}</b> · PDF page ${first.page}${refs.length > 1 ? ` · ${refs.length} passages quoted at the end of this lesson` : " · quoted at the end of this lesson"}</p>` : ""}
-      ${L.learn ? `<div class="lw"><div><b>What you'll learn</b><p>${L.learn}</p></div><div><b>Why it matters</b><p>${L.why}</p></div></div>` : ""}
-    </section>`;
-  }
-  function nistPanel(L) {
+  function nistQuotes(L) {
     if (!L.nist || !L.nist.length) return "";
     return `<section class="nistpanel" aria-label="In the official NIST document">
       <div class="np-h"><span>Read it in the official NIST document</span><span class="fine">NIST CSWP 29 · CSF 2.0 · Feb 26, 2024</span></div>
@@ -1330,7 +1318,7 @@
         </div>
         ${ep.notes_html ? `<section class="sect"><h2 class="h2">Show notes</h2><div class="panel pad body">${ep.notes_html}</div></section>` : ""}
         ${ep.lessons?.length ? `<section class="sect"><h2 class="h2">Study it in the course</h2><div class="grid g3">${ep.lessons.map(lessonLink).join("")}</div></section>` : ""}
-        ${ep.nist?.length ? nistPanel({ nist: ep.nist }) : ""}
+        ${ep.nist?.length ? nistQuotes({ nist: ep.nist }) : ""}
         ${ep.transcript_html ? `<section class="sect"><h2 class="h2">Transcript</h2><div class="panel pad body transcript" id="tr">${ep.transcript_html}</div></section>` : ""}
       </div>`;
       if (!ep.audio && canVoice) {
@@ -1376,7 +1364,7 @@
 
   /* NIST panel: three plain steps, nothing else */
   const plainCodes = html => String(html).replace(/<code[^>]*>([^<]*)<\/code>/g, "$1");
-  function nistPanel(m, li, L) {
+  function nistDrawerHtml(m, li, L) {
     const refs = L.nist || []; const first = refs[0];
     const si = first ? DOCSECS.findIndex(s => s.k === secOfPage(first.page)) : -1;
     return `<ol class="np">
@@ -1387,7 +1375,7 @@
     </ol>`;
   }
   function showNist(m, li, L) {
-    openDrawer("nist", "In the NIST document", nistPanel(m, li, L)); markWords(dbody); syncNistBtn();
+    openDrawer("nist", "In the NIST document", nistDrawerHtml(m, li, L)); markWords(dbody); syncNistBtn();
     $$("a", dbody).forEach(a => a.addEventListener("click", () => { if (innerWidth < 1300) closeDrawer(); }));
   }
 
