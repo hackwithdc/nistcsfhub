@@ -106,13 +106,15 @@
   const ic = (n, cls = "") => ICONS[n] ? `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>` : "";
   const fillIcons = (root = document) => root.querySelectorAll("[data-ic]").forEach(el => { if (!el.firstChild) el.innerHTML = ic(el.dataset.ic); });
   /* ---------------- theme + menu ---------------- */
-  const setThemeBtn = () => { const t = document.documentElement.dataset.theme; $("#theme").innerHTML = ic(t === "dark" ? "sun" : "moon") + `<span>${t === "dark" ? "Light mode" : "Dark mode"}</span>`; };
-  $("#theme").addEventListener("click", () => {
+  const themeBtnHtml = () => { const d = document.documentElement.dataset.theme === "dark"; return `<button type="button" class="icon pbtheme" data-theme-toggle title="${d ? "Switch to light mode" : "Switch to dark mode"}" aria-label="${d ? "Switch to light mode" : "Switch to dark mode"}">${ic(d ? "sun" : "moon")}</button>`; };
+  const setThemeBtn = () => $$("[data-theme-toggle]").forEach(b => { b.outerHTML = themeBtnHtml(); });
+  document.addEventListener("click", e => {
+    if (!e.target.closest("[data-theme-toggle]")) return;
     const nx = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = nx; try { localStorage.setItem("nistcsfhub-theme", nx); } catch (e) {}
     setThemeBtn();
   });
-  setThemeBtn(); fillIcons();
+  fillIcons();
   const setSide = o => { $("#side").classList.toggle("open", o); $("#scrim").classList.toggle("on", o); $("#menu").setAttribute("aria-expanded", o); };
   $("#menu").addEventListener("click", () => setSide(!$("#side").classList.contains("open")));
   $("#scrim").addEventListener("click", () => setSide(false));
@@ -189,7 +191,8 @@
         <div class="row" style="margin-top:22px">
           ${nx ? `<a class="btn pri lg" href="#/m/${nx[0].id}/${nx[1]}">${doneLessons() ? "Continue where you stopped" : "Start the first lesson"} ${ic("chevr")}</a>` : `<a class="btn pri lg" href="#/profile">All lessons done · open the Profile builder ${ic("chevr")}</a>`}
         </div>
-        <p class="fine" style="margin-top:12px">A personal learning library by <a href="#/whoami">DC (@hackwithdc)</a>. Free to use for your own learning.</p>
+        <p class="fine" style="margin-top:12px"><a href="#/howto">New here? How to use this course</a> (1 minute)</p>
+        <p class="fine" style="margin-top:4px">A personal learning library by <a href="#/whoami">DC (@hackwithdc)</a>. Free to use for your own learning.</p>
       </div>
       <div>${wheel()}<p class="fine" style="text-align:center">The CSF 2.0 Functions. GOVERN sits in the centre because it informs the other five. Click one.</p></div>
     </section>
@@ -204,7 +207,7 @@
 
   views.learn = () => {
     app.innerHTML = `<p class="kicker">Learning path</p><h1 class="h1">Fundamentals → CSF → applying it</h1>
-    <p class="lede">${D.modules.length} modules, ${allLessons()} lessons. Do them in order the first time; each one builds on the last. A lesson completes by itself when you have answered all its questions.</p>
+    <p class="lede">${D.modules.length} modules, ${allLessons()} lessons. Do them in order the first time; each one builds on the last. A lesson completes by itself when you have answered all its questions. <a href="#/howto">How to use this course</a></p>
     ${LEVELS.map(([k, t, d]) => `<div class="level sect"><h3><b>${t}</b> ${esc(d)}</h3>${modCards(k)}${testCard(k)}</div>`).join("")}`;
   };
 
@@ -997,6 +1000,7 @@
       ${BGROUPS.map(([g, t]) => `<h3 class="bgh">${t}</h3><div class="bshelf">${MASTERY.filter(b => b.group === g).map(tile).join("")}</div>`).join("")}</section>`;
   };
   views.badges = () => { views.progress(); requestAnimationFrame(() => $("#badges")?.scrollIntoView({ block: "start" })); };
+  document.addEventListener("click", e => { const a = e.target.closest('a[href="#/badges"]'); if (a && location.hash === "#/badges") { e.preventDefault(); $("#badges")?.scrollIntoView({ behavior: "smooth", block: "start" }); } });
 
   /* ---------------- history + welcome back ---------------- */
   const ago = t => { const s = (Date.now() - t) / 1000; if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`; if (s < 86400) return `${Math.round(s / 3600)} h ago`; const d = Math.round(s / 86400); return d === 1 ? "yesterday" : `${d} days ago`; };
@@ -1175,6 +1179,7 @@
     const weak = scored.filter(x => x.s.pct < 80).sort((a, b) => a.s.pct - b.s.pct);
     const wrong = wrongList(); const nx = nextLesson(); const t1 = (S.tests || {})["1"];
     S.badges = S.badges || {};
+    const kp2 = x => { const lv = x.s.pct >= 80 ? ["good", "Solid"] : x.s.pct >= 60 ? ["mid", "Getting there"] : ["todo", "Review"]; return `<li><a href="#/m/${x.m.id}/0"><span class="kmod">Module ${x.m.id}</span><b>${esc(x.m.title)}</b></a><span class="kright"><span class="kfrac">${x.s.ok} of ${x.s.a} right</span><span class="kpill ${lv[0]}">${lv[1]}</span></span></li>`; };
     const kp = x => `<li><a href="#/m/${x.m.id}/0">${x.m.id} · ${esc(x.m.title)}</a><span class="${x.s.pct >= 80 ? "good" : x.s.pct >= 60 ? "mid" : "todo"}">${x.s.pct}%</span></li>`;
     app.innerHTML = `<p class="kicker">Tracker</p><h1 class="h1">My progress</h1><p class="lede">What you have done, what you really know, and what to do next.</p>
     <div class="grid g3 sect pgtop">
@@ -1190,9 +1195,11 @@
         ${!t1 && doneLessons() >= 10 ? `<p class="fine">Ready to check Level 1? <a href="#/test/1">Take the practice test</a></p>` : ""}</div>
     </div>
     <section class="grid g2 sect" style="align-items:start">
-      <div class="panel pad"><h2 class="h2">What you know</h2><p class="fine" style="margin-top:0">From your answers to lesson questions${t1 ? ` and the Level 1 test (best ${t1.best}%)` : ""}. A module shows here after 3 answers.</p>
-        ${scored.length ? `<h3 class="bgh">Strong (80% or more)</h3>${strong.length ? `<ul class="klist">${strong.map(kp).join("")}</ul>` : `<p class="fine">None yet.</p>`}
-        <h3 class="bgh">Needs work</h3>${weak.length ? `<ul class="klist">${weak.map(kp).join("")}</ul>` : `<p class="fine">Nothing here. Well done.</p>`}` : `<div class="empty">Answer a few lesson questions and your strong and weak topics appear here.</div>`}</div>
+      <div class="panel pad"><h2 class="h2">What you know</h2>
+        <p class="soft" style="margin-top:0">How many lesson questions you got right in each module, in course order. It is a rough guide, not proof that you know a topic.</p>
+        ${scored.length ? `<p class="ksum">${weak.length ? `<b>Review first:</b> ${weak.map(x => `<a href="#/m/${x.m.id}/0">${esc(x.m.title)}</a>`).join(", ")}.` : `<b>Your answers look solid in every module you have studied.</b>`} ${t1 ? `Your best Level 1 test score is <b>${t1.best}%</b>.` : `The <a href="#/test/1">Level 1 practice test</a> is a better check, because its questions are new.`}</p>
+        <ul class="klist2">${scored.slice().sort((a, b) => a.m.id.localeCompare(b.m.id)).map(kp2).join("")}</ul>
+        <p class="fine"><b>Solid</b> = 80% or more right · <b>Getting there</b> = 60 to 79% · <b>Review</b> = under 60%. A module shows here after you answer 3 of its questions.</p>` : `<div class="empty">Answer a few lesson questions and this shows what you know well and what to review.</div>`}</div>
       <div class="panel pad"><h2 class="h2">Recent activity</h2>${(S.hist || []).length ? `<ol class="whist">${S.hist.slice(0, 7).map(h => `<li><a href="${h.href}"><b>${esc(h.label)}</b><span>${esc(h.sub)}</span></a><small>${ago(h.at)}</small></li>`).join("")}</ol>` : `<p class="soft">Nothing yet.</p>`}
         <h3 class="bgh" style="margin-top:20px">Study calendar</h3><div class="cal" aria-label="Days studied in the last 16 weeks">${cal.join("")}</div><p class="fine">Last 16 weeks. Each filled square is a day you studied.</p></div>
     </section>
@@ -1230,23 +1237,94 @@
   };
 
   /* ---------------- whoami ---------------- */
+  views.howto = () => {
+    const steps = [
+      ["route", "Follow the learning path in order", "Start at module 01. Level 1 teaches the basics the CSF expects you to know: organizations, governance, risk and GRC. Then you read the CSF itself.", "#/learn", "Open the learning path"],
+      ["list", "Open one topic at a time", "Each lesson has short topics. Click a topic to open it, read it, then answer its 1 to 3 questions. A lesson completes by itself when every question is answered.", "", ""],
+      ["type", "Click underlined words", "A dotted underline means a hard word. Click it for a simple meaning. The Glossary has every term.", "#/glossary", "Open the Glossary"],
+      ["bookopen", "Check NIST's own words", "In a lesson, press In the NIST document to see where the topic sits in the official text. Read the CSF 2.0 has the whole document.", "#/csf", "Read the CSF 2.0"],
+      ["clipboard", "Test yourself after each level", "Reading is not the same as knowing. The practice tests use new questions and show what to reread. The desk task and interview questions let you practise real GRC work.", "#/test/1", "Practice tests"],
+      ["pen", "Keep notes and watch your progress", "The Notes button is on every page. My progress shows your weekly goal, study time, what to review and your badges.", "#/progress", "My progress"]
+    ];
+    app.innerHTML = `<p class="kicker">Start here</p><h1 class="h1">How to use this course</h1>
+      <p class="lede">Six steps. It takes one minute to read. Everything is free, and your progress stays in your own browser.</p>
+      <ol class="howto sect">${steps.map(([icn, t, d, h, l], i) => `<li class="panel pad"><span class="hn">${i + 1}</span><div><h2 class="h3">${ic(icn)} ${t}</h2><p>${d}</p>${h ? `<a class="btn sm" href="${h}">${l} ${ic("chevr")}</a>` : ""}</div></li>`).join("")}</ol>
+      <p class="soft">Your progress is saved in this browser only. To move it to another device, use <b>Backup</b> on <a href="#/progress">My progress</a>.</p>
+      <div class="row">${nextLesson() ? `<a class="btn pri" href="#/m/${nextLesson()[0].id}/${nextLesson()[1]}">${doneLessons() ? "Continue where you stopped" : "Start the first lesson"} ${ic("chevr")}</a>` : ""}</div>`;
+  };
   views.whoami = () => {
-    app.innerHTML = `<p class="kicker">About</p><h1 class="h1">whoami</h1>
-    <div class="term sect" aria-label="Terminal"><span class="p">dc@nistcsfhub:~$</span> whoami<br>Diya Chaudhary · <b style="color:var(--hot)">@hackwithdc</b><br><span class="p">dc@nistcsfhub:~$</span> cat about.txt<br>
-    <span class="c"># eJPT-certified Python programmer and aspiring penetration tester, based in New Delhi.</span><br>
-    <span class="c"># CTF player, KRMU alumna, now studying GRC and the NIST Cybersecurity Framework.</span><br>
-    <span class="c"># I build the study tools I wish I'd had, and share them so you don't hit the same walls.</span><br>
-    <span class="p">dc@nistcsfhub:~$</span> ls projects/<br>nistcsfhub/ &nbsp; newsploit/<br><span class="p">dc@nistcsfhub:~$</span> <span class="brandcur">_</span></div>
-    <div class="lib sect"><b>This is my personal learning library.</b><p style="margin:8px 0 0">I built nistcsfhub while learning NIST CSF 2.0 for GRC, because the framework assumes fundamentals most beginners don't have yet. It's free: use it for your own learning, share it with friends, or fork it on GitHub. It's study material, not legal or professional advice, and it isn't affiliated with NIST.</p></div>
-    <h2 class="h2 sect">Find me</h2>
-    <div class="handles">
-      <a class="panel" href="https://github.com/hackwithdc" target="_blank" rel="noopener"><span class="av">GH</span><span><b>GitHub</b><small>@hackwithdc</small></span></a>
-      <a class="panel" href="https://www.instagram.com/hackwithdc/" target="_blank" rel="noopener"><span class="av">IG</span><span><b>Instagram</b><small>@hackwithdc · CTF notes and Python snippets</small></span></a>
-      <a class="panel" href="https://www.linkedin.com/in/diya-chaudhary/" target="_blank" rel="noopener"><span class="av">in</span><span><b>LinkedIn</b><small>Diya Chaudhary</small></span></a>
-      <a class="panel" href="https://hackwithdc.github.io/newsploit/" target="_blank" rel="noopener"><span class="av">NS</span><span><b>newsploit</b><small>Daily cyber news, explained</small></span></a>
-    </div>
-    <h2 class="h2 sect">Why this exists</h2>
-    <p style="max-width:70ch">When I opened the CSF 2.0 PDF, I kept hitting words I didn't really understand: governance, risk appetite, Organizational Profile. So I stepped back, learned the prerequisites first (organizations, governance, risk, GRC), and turned my notes into this site. If you're a beginner, start at module 01 and go in order. If something is unclear or wrong, <a href="https://github.com/hackwithdc/nistcsfhub/issues" target="_blank" rel="noopener">open an issue</a>.</p>`;
+    app.innerHTML = `<div class="comic" aria-label="About me, as a comic">
+      <header class="c-cover">
+        <div class="c-mast"><span class="c-issue">Issue #01 · Dec 2026</span><span class="c-price">Free</span></div>
+        <h1 class="c-title">whoami</h1>
+        <p class="c-sub">The true story of a hacker who opened a 32-page PDF</p>
+        <div class="c-hero">
+          <div class="c-av" aria-hidden="true">DC</div>
+          <div class="c-bubble c-b-right"><p>Hi! I'm <b>Diya Chaudhary</b>, DC for short. Online I'm <b>@hackwithdc</b>.</p></div>
+        </div>
+        <span class="c-burst c-burst-1" aria-hidden="true">GRC!</span>
+      </header>
+
+      <div class="c-grid">
+        <section class="c-panel c-p1">
+          <p class="c-cap">Meet the hero</p>
+          <ul class="c-facts">
+            <li>eJPT-certified Python programmer</li>
+            <li>Aspiring penetration tester</li>
+            <li>CTF player</li>
+            <li>KRMU alumna, based in New Delhi</li>
+            <li>Now studying GRC and the NIST Cybersecurity Framework</li>
+          </ul>
+        </section>
+
+        <section class="c-panel c-p2">
+          <p class="c-cap">Chapter 1 · The PDF</p>
+          <div class="c-bubble"><p>I opened the CSF 2.0 PDF and kept hitting words I didn't really understand. Governance? Risk appetite? Organizational Profile?</p></div>
+          <span class="c-sfx" aria-hidden="true">HUH?!</span>
+        </section>
+
+        <section class="c-panel c-p3">
+          <p class="c-cap">Chapter 2 · Back to basics</p>
+          <div class="c-bubble c-b-think"><p>So I stepped back and learned the basics first: organizations, governance, risk and GRC.</p></div>
+        </section>
+
+        <section class="c-panel c-p4">
+          <p class="c-cap">Chapter 3 · The hub is born</p>
+          <div class="c-bubble"><p>Then I turned my notes into <b>nistcsfhub</b>, so you don't hit the same walls I did.</p></div>
+          <span class="c-sfx c-sfx-2" aria-hidden="true">BUILD!</span>
+        </section>
+      </div>
+
+      <section class="c-panel c-feature">
+        <p class="c-cap c-cap-hot">Also by DC</p>
+        <div class="c-feat-in">
+          <div>
+            <h2 class="c-h">newsploit</h2>
+            <p class="c-lead">Daily cyber security news, explained.</p>
+            <p>My other project. Every story comes with the GRC lesson behind it, so the news teaches you something. It's the perfect partner for this course: learn the CSF here, then see it in real incidents there.</p>
+            <div class="c-row"><a class="c-btn" href="https://hackwithdc.github.io/newsploit/" target="_blank" rel="noopener">Read newsploit</a><a class="c-btn c-btn-2" href="https://github.com/hackwithdc/newsploit" target="_blank" rel="noopener">Code on GitHub</a></div>
+          </div>
+          <div class="c-paper" aria-hidden="true"><b>NEWSPLOIT</b><i></i><i></i><i class="s"></i><i></i><i class="s"></i></div>
+        </div>
+      </section>
+
+      <div class="c-grid c-grid-2">
+        <section class="c-panel c-note">
+          <p class="c-cap">A note from DC</p>
+          <p><b>This is my personal learning library.</b> It's free: use it for your own learning, share it with friends, or fork it on GitHub.</p>
+          <p class="c-small">It's study material, not legal or professional advice, and it isn't affiliated with NIST. New here? Start at module 01 and go in order, or read <a href="#/howto">how to use this course</a>. Found something unclear or wrong? <a href="https://github.com/hackwithdc/nistcsfhub/issues" target="_blank" rel="noopener">Open an issue</a>.</p>
+        </section>
+        <section class="c-panel c-find">
+          <p class="c-cap">Find me</p>
+          <div class="c-stickers">
+            <a href="https://github.com/hackwithdc" target="_blank" rel="noopener"><b>GitHub</b><small>@hackwithdc</small></a>
+            <a href="https://www.instagram.com/hackwithdc/" target="_blank" rel="noopener"><b>Instagram</b><small>@hackwithdc · CTF notes and Python snippets</small></a>
+            <a href="https://www.linkedin.com/in/diya-chaudhary/" target="_blank" rel="noopener"><b>LinkedIn</b><small>Diya Chaudhary</small></a>
+          </div>
+        </section>
+      </div>
+      <p class="c-end">To be continued…</p>
+    </div>`;
   };
 
   /* ---------------- router ---------------- */
@@ -1481,13 +1559,14 @@
     const crumbs = [`<a href="#/">Home</a>`];
     if (v === "m" || v === "map") { const m = mod(a); crumbs.push(`<a href="#/learn">Learning path</a>`); if (m) crumbs.push(`<span>Module ${m.id} · ${esc(m.title)}</span>`); }
     else if (v === "whoami") crumbs.push(`<span>About me</span>`);
+    else if (v === "howto") crumbs.push(`<span>How to use this course</span>`);
     else if (v && label) { if (group) crumbs.push(`<span class="pg">${esc(group)}</span>`); crumbs.push(`<span>${esc(label)}</span>`); }
     else if (v) crumbs.push(`<span>${esc(v.charAt(0).toUpperCase() + v.slice(1))}</span>`);
     let right;
     if (v === "m" && mod(a)) { const p = modProgress(mod(a)); right = `<span class="pbstat"><span class="pbbar"><i style="width:${p.pct}%"></i></span>${p.d} of ${p.n} lessons in this module</span>`; }
     else { const pct = Math.round(doneLessons() / allLessons() * 100); const nx = nextLesson(); const wd = weekDone(), wg = weekGoal(); const nb = Object.keys(S.badges || {}).length;
-      right = `<span class="pbstat"><span class="pbbar"><i style="width:${pct}%"></i></span>${pct}% of the course</span><a class="pbstat" href="#/progress" title="Your weekly goal">${ic("target")}${Math.min(wd, wg)}/${wg} this week</a><a class="pbstat" href="#/progress">${ic("award")}${nb} badge${nb === 1 ? "" : "s"}</a>${nx && v && !["learn", "progress"].includes(v) ? `<a class="btn sm pri" href="#/m/${nx[0].id}/${nx[1]}">Continue ${ic("chevr")}</a>` : ""}`; }
-    pagebar.innerHTML = `<nav class="crumbs" aria-label="You are here">${crumbs.join(`<span class="sep" aria-hidden="true">/</span>`)}</nav><div class="pbright">${right}<button type="button" class="btn sm pbnotes" data-notes>${ic("pen")} Notes</button></div>`;
+      right = `<span class="pbstat"><span class="pbbar"><i style="width:${pct}%"></i></span>${pct}% of the course</span><a class="pbstat" href="#/progress" title="Your weekly goal">${ic("target")}${Math.min(wd, wg)}/${wg} this week</a><a class="pbstat" href="#/badges">${ic("award")}${nb} badge${nb === 1 ? "" : "s"}</a>${nx && v && !["learn", "progress"].includes(v) ? `<a class="btn sm pri" href="#/m/${nx[0].id}/${nx[1]}">Continue ${ic("chevr")}</a>` : ""}`; }
+    pagebar.innerHTML = `<nav class="crumbs" aria-label="You are here">${crumbs.join(`<span class="sep" aria-hidden="true">/</span>`)}</nav><div class="pbright">${right}<button type="button" class="btn sm pbnotes" data-notes>${ic("pen")} Notes</button>${themeBtnHtml()}</div>`;
   }
   function route() {
     keyHandler = null; tip.style.display = "none";
