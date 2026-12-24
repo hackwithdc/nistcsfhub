@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR.DS Data Security · NIST CSF 2.0 explained · nistcsfhub</title>
+<meta name="description" content="PR.DS Data Security: all 4 NIST CSF 2.0 outcomes explained in simple English, with the auditor question and evidence for each.">
+<link rel="canonical" href="https://hackwithdc.github.io/nistcsfhub/core/pr-ds/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="nistcsfhub">
+<meta property="og:title" content="PR.DS Data Security · NIST CSF 2.0 explained · nistcsfhub">
+<meta property="og:description" content="PR.DS Data Security: all 4 NIST CSF 2.0 outcomes explained in simple English, with the auditor question and evidence for each.">
+<meta property="og:url" content="https://hackwithdc.github.io/nistcsfhub/core/pr-ds/">
+<meta property="og:image" content="https://hackwithdc.github.io/nistcsfhub/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/pages.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../">nistcsf<span>hub</span></a><nav><a href="../../learn/">All modules</a><a href="../../core/">CSF Core</a><a class="go" href="../../#/learn">Open the interactive course</a></nav></header>
+<main>
+<p class="kicker">Protect (PR) · CSF 2.0 Category</p><h1>PR.DS · Data Security</h1>
+<blockquote class="nist"><span>NIST's words</span>Data are managed consistent with the organization’s risk strategy to protect the confidentiality, integrity, and availability of information</blockquote>
+<p><a class="btn" href="../../#/core/PR.DS-01">Open this Category in the Core explorer</a></p>
+<section class="sub" id="PR.DS-01"><h2>PR.DS-01</h2><blockquote class="nist"><span>NIST's words</span>The confidentiality, integrity, and availability of data-at-rest are protected</blockquote>
+<p><b>In plain words:</b> Protect stored data (at rest) so it stays confidential, accurate and available.</p><p><b>An auditor might ask:</b> Is sensitive data encrypted where it is stored? Who can read it?</p><p><b>Evidence to look for:</b></p><ul><li>Encryption configuration</li><li>Database access controls</li><li>Key management records</li></ul>
+</section>
+<section class="sub" id="PR.DS-02"><h2>PR.DS-02</h2><blockquote class="nist"><span>NIST's words</span>The confidentiality, integrity, and availability of data-in-transit are protected</blockquote>
+<p><b>In plain words:</b> Protect data while it moves across networks (in transit).</p><p><b>An auditor might ask:</b> Is all external and sensitive internal traffic encrypted?</p><p><b>Evidence to look for:</b></p><ul><li>TLS configuration and scan results</li><li>VPN configuration</li><li>Email encryption settings</li></ul>
+</section>
+<section class="sub" id="PR.DS-10"><h2>PR.DS-10</h2><blockquote class="nist"><span>NIST's words</span>The confidentiality, integrity, and availability of data-in-use are protected</blockquote>
+<p><b>In plain words:</b> Protect data while it is being processed in memory (in use).</p><p><b>An auditor might ask:</b> How do you limit who and what can access sensitive data while it is being processed?</p><p><b>Evidence to look for:</b></p><ul><li>Access controls on processing systems</li><li>Memory protection or confidential computing settings</li><li>Data masking in non-production</li></ul>
+</section>
+<section class="sub" id="PR.DS-11"><h2>PR.DS-11</h2><blockquote class="nist"><span>NIST's words</span>Backups of data are created, protected, maintained, and tested</blockquote>
+<p><b>In plain words:</b> Make backups, protect them, keep them maintained, and test that you can restore from them.</p><p><b>An auditor might ask:</b> When did you last restore from a backup, and how long did it take?</p><p><b>Evidence to look for:</b></p><ul><li>Backup schedule and logs</li><li>Restore test results</li><li>Offline or immutable backup configuration</li></ul>
+</section>
+</main>
+<footer><p>A free learning site for NIST CSF 2.0 by DC (@hackwithdc). Not affiliated with NIST. NIST's words are quoted from NIST CSWP 29; explanations and examples are ours.</p></footer>
+</body>
+</html>

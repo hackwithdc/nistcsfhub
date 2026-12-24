@@ -6,13 +6,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nistcsfhub · learn NIST CSF 2.0 from zero</title>
 <meta name="claude:search" content="An interactive course for learning the NIST Cybersecurity Framework 2.0, from governance and risk fundamentals up to the CSF Core, Profiles and Tiers. Learners read short lessons, answer inline questions, explore all 106 Subcategories, build a Current and Target Profile, and drill with flashcards and quizzes. Clean light and dark themes with a colour-coded Functions wheel.">
-<meta name="description" content="A free, interactive way to learn the NIST Cybersecurity Framework 2.0: fundamentals first, then the Core, Profiles and Tiers, with flashcards, quizzes, notes and a Profile builder.">
+<meta name="description" content="Learn NIST CSF 2.0 from zero, in simple English. Short lessons, the full official text and interview practice. Free, no account.">
 <meta name="theme-color" content="#f7f8fa">
+<link rel="canonical" href="https://hackwithdc.github.io/nistcsfhub/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nistcsfhub">
+<meta property="og:title" content="Learn NIST CSF 2.0 from zero, in simple English">
+<meta property="og:description" content="Short lessons, the full official text and interview practice. Free, no account.">
+<meta property="og:url" content="https://hackwithdc.github.io/nistcsfhub/">
+<meta property="og:image" content="https://hackwithdc.github.io/nistcsfhub/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="nistcsfhub: Learn NIST CSF 2.0 from zero, in simple English">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Learn NIST CSF 2.0 from zero, in simple English">
+<meta name="twitter:description" content="Short lessons, the full official text and interview practice. Free, no account.">
+<meta name="twitter:image" content="https://hackwithdc.github.io/nistcsfhub/assets/og.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=a42926960d">
+<link rel="stylesheet" href="assets/style.css?v=59c237e675">
 </head>
 <body>
 <a href="#app" class="skip">Skip to content</a>
@@ -26,31 +40,31 @@
     <button class="searchbtn" id="searchbtn" type="button" aria-label="Search everything"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
   </div>
   <nav class="site" id="nav" aria-label="Main">
-    <p class="nh">Study</p>
     <a href="#/"><i data-ic="home"></i>Home</a>
     <a href="#/learn"><i data-ic="route"></i>Learning path</a>
     <a href="#/csf"><i data-ic="bookopen"></i>Read the CSF 2.0</a>
-    <a href="#/progress"><i data-ic="chart"></i>My progress</a>
-    <p class="nh">Practise</p>
-    <a href="#/test/1"><i data-ic="clipboard"></i>Practice tests</a>
-    <a href="#/interview"><i data-ic="mic"></i>Interview questions</a>
-    <a href="#/cards"><i data-ic="cards"></i>Flashcards</a>
-    <a href="#/play"><i data-ic="gamepad"></i>Games</a>
-    <p class="nh">Tools</p>
     <a href="#/core"><i data-ic="target"></i>Core explorer</a>
     <a href="#/profile"><i data-ic="grid"></i>Profile builder</a>
-    <a href="#/tiers"><i data-ic="layers"></i>Tier check</a>
-    <p class="nh">Reference</p>
-    <a href="#/glossary"><i data-ic="type"></i>Glossary</a>
-    <a href="#/maps"><i data-ic="map"></i>Mind maps</a>
-    <a href="#/notes"><i data-ic="pen"></i>My notes</a>
-    <a href="#/docs"><i data-ic="file"></i>Official docs</a>
-    <a href="#/news"><i data-ic="news"></i>News</a>
-    <p class="nh">Community</p>
-    <a href="#/people"><i data-ic="users"></i>GRC people</a>
-    <a href="#/papers"><i data-ic="file"></i>Free papers</a>
-    <a href="#/videos"><i data-ic="play"></i>Videos</a>
-    <a href="#/podcast"><i data-ic="headphones"></i>Podcast</a>
+    <a href="#/progress"><i data-ic="chart"></i>My progress</a>
+    <details class="ng" id="ng-practice"><summary><i data-ic="clipboard"></i>Practice<i class="ngc" data-ic="chevr"></i></summary>
+      <a href="#/test/1"><i data-ic="clipboard"></i>Practice tests</a>
+      <a href="#/desk"><i data-ic="file"></i>Desk task</a>
+      <a href="#/interview"><i data-ic="mic"></i>Interview questions</a>
+      <a href="#/cards"><i data-ic="cards"></i>Flashcards</a>
+      <a href="#/tiers"><i data-ic="layers"></i>Tier check</a>
+      <a href="#/play"><i data-ic="gamepad"></i>Games</a>
+    </details>
+    <details class="ng" id="ng-library"><summary><i data-ic="bookopen"></i>Library<i class="ngc" data-ic="chevr"></i></summary>
+      <a href="#/glossary"><i data-ic="type"></i>Glossary</a>
+      <a href="#/maps"><i data-ic="map"></i>Mind maps</a>
+      <a href="#/notes"><i data-ic="pen"></i>My notes</a>
+      <a href="#/docs"><i data-ic="file"></i>Official docs</a>
+      <a href="#/news"><i data-ic="news"></i>News</a>
+      <a href="#/people"><i data-ic="users"></i>GRC people</a>
+      <a href="#/papers"><i data-ic="file"></i>Free papers</a>
+      <a href="#/videos"><i data-ic="play"></i>Videos</a>
+      <a href="#/podcast"><i data-ic="headphones"></i>Podcast</a>
+    </details>
   </nav>
   <div class="side-foot">
     <a class="who" href="#/whoami"><span class="av">DC</span><span><b>About me</b><small>@hackwithdc</small></span></a>
@@ -60,6 +74,7 @@
 <div class="mainwrap">
 <header class="mbar"><button class="icon" id="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Menu"><i data-ic="menu"></i></button><a class="brand" href="#/"><b>nistcsf<span>hub</span></b></a><span class="mbr"><button class="icon" type="button" data-notes aria-label="My notes"><i data-ic="pen"></i></button><button class="icon" id="searchbtn2" type="button" aria-label="Search"><i data-ic="search"></i></button></span></header>
 <div class="pagebar wrap" id="pagebar"></div>
+<noscript><p style="padding:20px">This course needs JavaScript. You can still read <a href="learn/">all modules</a> and <a href="core/">the CSF Core explained</a>.</p></noscript>
 <main id="app" class="wrap" tabindex="-1"><noscript><p>nistcsfhub needs JavaScript for its interactive tools. The learning content is also in the <a href="https://github.com/hackwithdc/nistcsfhub/tree/main/content">content folder on GitHub</a>.</p></noscript></main>
 <footer class="site">
   <div class="wrap">
@@ -74,7 +89,7 @@
 <button class="fab" id="fab" type="button" aria-label="Play a quick NIST practice game" title="Take a short break: play a NIST game"><i data-ic="gamepad"></i></button>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle" hidden><div class="mbox panel"><button class="icon mclose" id="mclose" type="button" aria-label="Close"><i data-ic="x"></i></button><div id="mbody"></div></div></div>
 <div id="tip" role="tooltip"></div>
-<script src="assets/data.js?v=560768396e"></script>
-<script src="assets/app.js?v=f43957941d"></script>
+<script src="assets/data.js?v=b1d80cc780"></script>
+<script src="assets/app.js?v=391b5a9b88"></script>
 </body>
 </html>

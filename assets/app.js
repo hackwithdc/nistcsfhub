@@ -26,9 +26,14 @@
   let saveT, badgeT;
   const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 150);
     clearTimeout(badgeT); badgeT = setTimeout(() => { try { checkBadges(); } catch (e) {} }, 900); };
-  const today = () => new Date().toISOString().slice(0, 10);
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const today = () => ymd(new Date());
+  const weekStart = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
+  const weekGoal = () => S.weekGoal || 3;
+  const weekDone = () => { const ws = weekStart(); return Object.values(S.done).filter(v => typeof v === "number" && v >= ws).length; };
+  const goalWeeks = () => { const g = weekGoal(), c = {}; Object.values(S.done).forEach(v => { if (typeof v === "number") { const w = weekStart(v); c[w] = (c[w] || 0) + 1; } }); return Object.values(c).filter(n => n >= g).length; };
   const touch = () => { const d = today(); if (!S.days.includes(d)) { S.days.push(d); S.days = S.days.slice(-400); save(); } };
-  const streak = () => { let n = 0; const set = new Set(S.days); const d = new Date(); for (;;) { const k = d.toISOString().slice(0, 10); if (set.has(k)) { n++; d.setDate(d.getDate() - 1); } else break; } return n; };
+  const streak = () => { let n = 0; const set = new Set(S.days); const d = new Date(); for (;;) { const k = ymd(d); if (set.has(k)) { n++; d.setDate(d.getDate() - 1); } else break; } return n; };
 
   /* ---------------- helpers ---------------- */
   const mod = id => D.modules.find(m => m.id === id);
@@ -178,13 +183,11 @@
     app.innerHTML = `
     <section class="hero">
       <div>
-        <p class="kicker">NIST CSF 2.0 · from zero to Profiles</p>
-        <h1 class="h1">Learn the NIST Cybersecurity Framework <span>by doing</span>, not by rereading the PDF.</h1>
-        <p class="lede">The CSF assumes you already know what governance, risk and GRC are. nistcsfhub starts there, walks you through the official document, then has you use it: explore all 106 outcomes, build a Profile, check a Tier, and drill it with flashcards and quizzes.</p>
+        <p class="kicker">Free · no account · simple English</p>
+        <h1 class="h1">Learn NIST CSF 2.0 from zero, <span>in simple English.</span></h1>
+        <p class="lede">Short lessons, the full official text and interview practice. Free, no account.</p>
         <div class="row" style="margin-top:22px">
-          ${nx ? `<a class="btn pri" href="#/m/${nx[0].id}/${nx[1]}">${doneLessons() ? "Continue" : "Start"}: ${esc(nx[0].title)} ›</a>` : `<a class="btn pri" href="#/profile">All lessons done · open the Profile builder ›</a>`}
-          <a class="btn" href="#/core">Explore the Core</a>
-          <button class="btn" type="button" id="homeplay">Play</button>
+          ${nx ? `<a class="btn pri lg" href="#/m/${nx[0].id}/${nx[1]}">${doneLessons() ? "Continue where you stopped" : "Start the first lesson"} ${ic("chevr")}</a>` : `<a class="btn pri lg" href="#/profile">All lessons done · open the Profile builder ${ic("chevr")}</a>`}
         </div>
         <p class="fine" style="margin-top:12px">A personal learning library by <a href="#/whoami">DC (@hackwithdc)</a>. Free to use for your own learning.</p>
       </div>
@@ -197,7 +200,6 @@
       <div class="panel pad"><h2 class="h2">Latest CSF news</h2>${D.news.slice(0, 2).map(n => `<p><span class="chip">${n.date}</span><br><a href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.title)}</b></a></p>`).join("")}<a class="btn sm" href="#/news">All news ›</a></div>
       <div class="panel pad"><h2 class="h2">Read the source</h2><p>Everything here is checked against the official document, <b>NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0</b> (February 26, 2024). Text quoted from NIST is labelled; explanations and ABC Technologies examples are ours.</p><div class="row"><a class="btn sm" href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf" target="_blank" rel="noopener">Official PDF ↗</a><a class="btn sm" href="#/docs">All official docs ›</a></div></div>
     </section>`;
-    $("#homeplay").addEventListener("click", () => $("#fab").click());
   };
 
   views.learn = () => {
@@ -740,6 +742,57 @@
   let TS = null; // the run in progress: { k, order, i, picked, right: [], wrong: [] }
   const modName = id => (D.modules.find(m => m.id === id) || {}).title || id;
   const lessonName = (m, l) => ((D.modules.find(x => x.id === m) || { lessons: [] }).lessons[l] || {}).title || "";
+  /* ---------------- desk task (GRC work practice) ---------------- */
+  const DESK = {
+    id: "lotus-vendor",
+    title: "The vendor account nobody switched off",
+    company: "Lotus Lane Logistics",
+    about: "Lotus Lane Logistics is a made-up delivery company in Pune with 400 staff and 12 warehouses. It is not a real company. You are a junior GRC analyst. Your manager hands you three pieces of evidence and asks: which CSF outcomes failed, and what is your finding?",
+    minutes: 10,
+    evidence: [
+      { k: "Evidence 1", t: "Contract summary: FrostLine Cooling", body: "<p>FrostLine Cooling looked after the fridges and temperature sensors in all 12 warehouses. To do this, FrostLine engineers had <b>remote access</b> to the warehouse network.</p><p>The contract <b>ended on 31 March 2026</b>. Lotus Lane moved to a new cooling vendor.</p><p>The contract says nothing about what happens to FrostLine's access when the contract ends.</p>" },
+      { k: "Evidence 2", t: "Access review export, 14 August 2026", body: "<table class=\"dtab\"><tr><th>Account</th><th>Owner</th><th>Status</th><th>Last login</th><th>Groups</th></tr><tr><td>frostline_support</td><td>FrostLine Cooling (vendor)</td><td><b>Active</b></td><td><b>11 Aug 2026, 02:14</b></td><td>Warehouse-Ops</td></tr><tr><td>p.mehta</td><td>Warehouse staff</td><td>Active</td><td>13 Aug 2026, 09:40</td><td>Warehouse-Ops</td></tr></table><p>Note from IT: the <b>Warehouse-Ops</b> group can also reach the <b>billing server</b>. The vendor account was put in this group in 2023 \"to make support easier\". The review was signed off as \"no changes needed\".</p>" },
+      { k: "Evidence 3", t: "Security alert ticket #4471", body: "<p><b>11 Aug 2026, 02:16.</b> Alert: login to the warehouse network from an external vendor account at an unusual hour.</p><p><b>Action taken:</b> closed after 4 minutes. Comment: \"Known vendor account, expected.\" Nobody checked whether the vendor still had a contract.</p><p><b>13 Aug 2026.</b> The finance team reports that customer billing records were copied to an unknown server.</p>" }
+    ],
+    options: [
+      { id: "GV.SC-10", v: "fail", why: "Failed. The contract had no plan for what happens after it ends, so FrostLine's access was never removed (Evidence 1 and 2)." },
+      { id: "PR.AA-05", v: "fail", why: "Failed. A vendor account could reach the billing server it never needed (no least privilege), and the access review approved it anyway (Evidence 2)." },
+      { id: "DE.CM-06", v: "fail", why: "Failed. The vendor's activity was not really monitored: a login from a vendor with no contract was treated as normal (Evidence 3)." },
+      { id: "RS.MA-02", v: "fail", why: "Failed. The alert was closed in 4 minutes without being checked. Incident reports must be triaged and validated (Evidence 3)." },
+      { id: "PR.AA-01", v: "extra", why: "A fair extra pick. The organization did not really manage this vendor identity. But PR.AA-05 and GV.SC-10 describe the main problem more exactly." },
+      { id: "GV.SC-04", v: "no", why: "Not the main failure. Lotus Lane knew who FrostLine was. The problem was what happened after the contract ended, not knowing the supplier." },
+      { id: "ID.AM-01", v: "no", why: "No evidence. Nothing here says the hardware inventory was wrong." },
+      { id: "PR.AT-01", v: "no", why: "Possible in real life, but there is no evidence about training here. A good finding sticks to the evidence." }
+    ],
+    model: "<p><b>Condition (what we found):</b> The FrostLine Cooling vendor account stayed active for more than four months after the contract ended on 31 March 2026. It was in a group that can reach the billing server. On 11 August it was used at 02:14, and the alert was closed without checking.</p><p><b>Criteria (what should happen):</b> Access ends when a supplier relationship ends (GV.SC-10). Access follows least privilege and reviews catch problems (PR.AA-05). Vendor activity is monitored (DE.CM-06). Alerts are triaged and validated (RS.MA-02).</p><p><b>Cause:</b> No offboarding step in vendor contracts, and an access review that approved accounts without asking whether they were still needed.</p><p><b>Effect:</b> Customer billing records were copied. This brings legal, money and trust risk.</p><p><b>Recommendation:</b> Disable all accounts of ended vendors now. Add an access removal clause and checklist to every vendor contract. Remove vendor accounts from staff groups. Make the SOC check the contract status before closing a vendor alert. Owner: IT Head, within 30 days.</p>",
+    tips: ["Condition: what did you find? Use facts and dates from the evidence.", "Criteria: what should have happened? Name the CSF outcomes.", "Cause: why did it happen?", "Effect: why does it matter to the business?", "Recommendation: what should be done, by whom, by when?"]
+  };
+  views.desk = () => {
+    S.desk = S.desk || {}; const st = S.desk[DESK.id] = S.desk[DESK.id] || { picks: [], text: "", shown: false };
+    const subText = id => (SUBS.find(s => s.id === id) || {}).text || "";
+    const draw = () => {
+      app.innerHTML = `<p class="kicker">Desk task · about ${DESK.minutes} minutes</p><h1 class="h1">${esc(DESK.title)}</h1>
+      <p class="lede">${esc(DESK.about)}</p>
+      <section class="sect"><h2 class="h2">Step 1 · Read the evidence</h2><div class="dev">${DESK.evidence.map(e => `<article class="panel pad devi"><p class="kicker">${esc(e.k)}</p><h3 class="h3">${esc(e.t)}</h3>${e.body}</article>`).join("")}</div></section>
+      <section class="sect"><h2 class="h2">Step 2 · Pick the outcomes that failed</h2><p class="soft">Tick every CSF outcome that the evidence shows has failed. There can be more than one.</p>
+        <div class="dopts">${DESK.options.map(o => { const on = st.picks.includes(o.id); const cls = st.shown ? (o.v === "fail" ? (on ? "good" : "miss") : o.v === "extra" ? (on ? "ok" : "") : (on ? "bad" : "")) : ""; return `<label class="dopt ${cls}"><input type="checkbox" value="${o.id}" ${on ? "checked" : ""} ${st.shown ? "disabled" : ""}><span><code>${o.id}</code> ${esc(subText(o.id))}${st.shown ? `<small class="dwhy">${esc(o.why)}</small>` : ""}</span></label>`; }).join("")}</div></section>
+      <section class="sect"><h2 class="h2">Step 3 · Write your finding</h2><p class="soft">A GRC finding has five short parts. Write one or two sentences for each.</p>
+        <ul class="dtips">${DESK.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+        <textarea id="dtext" rows="9" placeholder="Condition: ...&#10;Criteria: ...&#10;Cause: ...&#10;Effect: ...&#10;Recommendation: ..." ${st.shown ? "readonly" : ""}>${esc(st.text)}</textarea>
+        <p class="fine">Saved in your browser as you type.</p></section>
+      <section class="sect">${st.shown ? `<h2 class="h2">Step 4 · Compare with a model answer</h2>
+        <p class="soft">You found <b>${DESK.options.filter(o => o.v === "fail" && st.picks.includes(o.id)).length} of ${DESK.options.filter(o => o.v === "fail").length}</b> main failures${st.picks.filter(id => DESK.options.find(o => o.id === id).v === "no").length ? `, and ticked <b>${st.picks.filter(id => DESK.options.find(o => o.id === id).v === "no").length}</b> that the evidence does not support` : ""}. Each outcome above now says why.</p>
+        <div class="panel pad dmodel">${DESK.model}</div>
+        <p class="soft">Compare your finding with this one. Did you use facts and dates? Did you name an owner and a deadline? A site cannot mark free writing, so be honest with yourself.</p>
+        <div class="row"><button class="btn" id="dreset" type="button">Try again from the start</button><a class="btn" href="#/m/18/0">Read the case studies</a></div>`
+        : `<button class="btn pri" id="dcheck" type="button">Check my answer</button><p class="fine">Pick your outcomes and write your finding first. The model answer shows after you press this.</p>`}</section>`;
+      $$(".dopt input", app).forEach(x => x.addEventListener("change", () => { st.picks = $$(".dopt input:checked", app).map(y => y.value); save(); }));
+      $("#dtext").addEventListener("input", e => { st.text = e.target.value; save(); });
+      $("#dcheck")?.addEventListener("click", () => { st.shown = true; st.date = today(); save(); draw(); $("#dcheck") || window.scrollTo(0, $(".dmodel").offsetTop - 120); });
+      $("#dreset")?.addEventListener("click", () => { S.desk[DESK.id] = { picks: [], text: "", shown: false }; save(); views.desk(); window.scrollTo(0, 0); });
+    };
+    draw();
+  };
   views.test = (k) => {
     k = k || "1"; const t = TESTS[k]; if (!t) return views.notfound();
     S.tests = S.tests || {}; const r = S.tests[k];
@@ -753,6 +806,7 @@
         <li>After each answer you see <b>why the right answer is right and why each wrong one is wrong</b>.</li>
         <li>At the end you get your score <b>for each module</b>, with links to the exact lessons to reread, and you can retry only the ones you missed.</li></ul>
         <p class="fine">Covers: ${mods.map(m => `<span class="chip">${m} ${esc(modName(m))}</span>`).join(" ")}</p></section>
+      <section class="panel pad sect deskad"><p class="kicker">New · desk task</p><h2 class="h3">Try real GRC work: ${esc(DESK.title)}</h2><p class="soft">Read three pieces of evidence, pick the CSF outcomes that failed, write a finding, then compare it with a model answer. About 10 minutes.</p><a class="btn" href="#/desk">Open the desk task ${ic("chevr")}</a></section>
       ${r ? `<section class="panel pad sect"><h2 class="h3">Your last try</h2><p>Last score <b>${r.last}%</b> · best <b>${r.best}%</b> · ${esc(r.date)}</p></section>` : ""}
       <div class="row">${r && r.missed.length ? `<button class="btn pri" id="tretry">Retry the ${r.missed.length} I got wrong</button>` : ""}<button class="btn ${r && r.missed.length ? "" : "pri"}" id="tall">${r ? "Take the whole test again" : `Start: ${t.qs.length} questions`}</button></div>`;
     const start = idx => { TS = { k, order: shuffle(idx), i: 0, picked: null, right: [], wrong: [], partial: idx.length < t.qs.length }; testQuestion(); window.scrollTo(0, 0); };
@@ -785,7 +839,7 @@
     if (TS.partial && prev) { missed = prev.missed.filter(i => !TS.right.includes(i)); }
     else missed = TS.wrong.slice();
     const score = Math.round((t.qs.length - missed.length) / t.qs.length * 100);
-    S.tests[TS.k] = { last: score, best: Math.max(score, prev ? prev.best : 0), missed, date: new Date().toISOString().slice(0, 10) };
+    S.tests[TS.k] = { last: score, best: Math.max(score, prev ? prev.best : 0), missed, date: ymd(new Date()) };
     save(); testResult();
   }
   function testResult() {
@@ -841,7 +895,7 @@
     { id: "m:Governor", group: "start", title: "Governor", kind: "Milestone", icon: "landmark", col: "#b7791f", proof: "Marked every GOVERN outcome as known", reqs: () => { const s = SUBS.filter(x => x.fn === "GV"); return [cnt("Mark every GOVERN outcome as known in the Core explorer", s.filter(x => S.core[x.id] === "known").length, s.length, "#/core")]; } },
     { id: "m:Core master", group: "start", title: "Core master", kind: "Milestone", icon: "target", col: "#344054", proof: "Marked all 106 outcomes as known", reqs: () => [cnt("Mark all 106 outcomes as known in the Core explorer", known(), 106, "#/core")] },
     { id: "m:Profiler", group: "start", title: "Profiler", kind: "Milestone", icon: "map", col: "#2952cc", proof: "Rated 20 outcomes in a Profile", reqs: () => [cnt("Rate at least 20 outcomes in the Profile builder", Object.keys((S.profiles[S.active] || { rows: {} }).rows).length, 20, "#/profile")] },
-    { id: "m:On a roll", group: "start", title: "On a roll", kind: "Milestone", icon: "flame", col: "#d4572a", proof: "Studied seven days in a row", reqs: () => [cnt("Study seven days in a row", streak(), 7, "#/learn")] },
+    { id: "m:On a roll", group: "start", title: "On a roll", kind: "Milestone", icon: "flame", col: "#d4572a", proof: "Reached the weekly lesson goal in two different weeks", reqs: () => [cnt("Reach your weekly goal in two different weeks", goalWeeks(), 2, "#/progress")] },
     { id: "m:Card shark", group: "start", title: "Card shark", kind: "Milestone", icon: "cards", col: "#7c5cdb", proof: "Reviewed 100 flashcards", reqs: () => [cnt("Review 100 flashcards", Object.keys(S.cards || {}).length, 100, "#/cards")] },
     { id: "m:Sharp", group: "start", title: "Sharp", kind: "Milestone", icon: "check", col: "#169b74", proof: "Answered 50 lesson questions correctly", reqs: () => [cnt("Answer 50 lesson questions correctly", checksOk(), 50, "#/learn")] },
     { id: "m:Mindful player", group: "start", title: "Mindful player", kind: "Milestone", icon: "gamepad", col: "#0f766e", proof: "Played ten practice games", reqs: () => [cnt("Play ten practice games", (S.game || {}).played || 0, 10, "#/games")] },
@@ -902,7 +956,7 @@
       ${nm ? `<text x="540" y="790" text-anchor="middle" ${F} font-size="36" font-weight="500" fill="#fff" fill-opacity=".85">${e(nm)}</text>` : ""}
       <line x1="440" x2="640" y1="${nm ? 840 : 790}" y2="${nm ? 840 : 790}" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
       <text x="540" y="${nm ? 890 : 840}" text-anchor="middle" ${F} font-size="26" fill="#fff" fill-opacity=".7">Earned ${e(d)}</text>
-      <text x="540" y="990" text-anchor="middle" ${F} font-size="22" fill="#fff" fill-opacity=".5">nistcsfhub · self-study badge, not an official NIST credential</text></svg>`; };
+      <text x="540" y="962" text-anchor="middle" ${F} font-size="30" font-weight="600" fill="#fff" fill-opacity=".85">hackwithdc.github.io/nistcsfhub</text><text x="540" y="1002" text-anchor="middle" ${F} font-size="21" fill="#fff" fill-opacity=".5">Self-study badge, not an official NIST credential</text></svg>`; };
   const downloadBadge = b => {
     const svg = badgeCard(b); const img = new Image();
     img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 1080; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
@@ -1108,14 +1162,14 @@
   views.progress = () => {
     const pct = Math.round(doneLessons() / allLessons() * 100);
     const C = 2 * Math.PI * 62;
-    const T = S.studyT || {}; const d7 = new Date(); d7.setDate(d7.getDate() - 6); const wk = d7.toISOString().slice(0, 10);
+    const T = S.studyT || {}; const d7 = new Date(); d7.setDate(d7.getDate() - 6); const wk = ymd(d7);
     const tToday = T[today()] || 0, tWeek = Object.entries(T).filter(([d]) => d >= wk).reduce((a, [, v]) => a + v, 0), tAll = Object.values(T).reduce((a, v) => a + v, 0);
     const tDoc = Object.values(S.docTime || {}).reduce((a, v) => a + v, 0);
-    const days14 = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); const k = d.toISOString().slice(0, 10); return [k, T[k] || 0]; });
+    const days14 = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); const k = ymd(d); return [k, T[k] || 0]; });
     const maxD = Math.max(1800, ...days14.map(x => x[1]));
     const days = new Set(S.days);
     const cal = []; const d0 = new Date(); d0.setDate(d0.getDate() - 7 * 16 + 1 - d0.getDay());
-    for (let i = 0; i < 7 * 17; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); if (d > new Date()) break; const k = d.toISOString().slice(0, 10); cal.push(`<i class="${days.has(k) ? "on" : ""}" title="${k}${days.has(k) ? " · studied" : ""}"></i>`); }
+    for (let i = 0; i < 7 * 17; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); if (d > new Date()) break; const k = ymd(d); cal.push(`<i class="${days.has(k) ? "on" : ""}" title="${k}${days.has(k) ? " · studied" : ""}"></i>`); }
     const scored = D.modules.map(m => ({ m, s: modScore(m) })).filter(x => x.s.a >= 3);
     const strong = scored.filter(x => x.s.pct >= 80).sort((a, b) => b.s.pct - a.s.pct);
     const weak = scored.filter(x => x.s.pct < 80).sort((a, b) => a.s.pct - b.s.pct);
@@ -1125,7 +1179,9 @@
     app.innerHTML = `<p class="kicker">Tracker</p><h1 class="h1">My progress</h1><p class="lede">What you have done, what you really know, and what to do next.</p>
     <div class="grid g3 sect pgtop">
       <div class="panel pad pgring"><svg class="ring" viewBox="0 0 150 150" role="img" aria-label="${pct}% of lessons complete"><circle class="bg" cx="75" cy="75" r="62"/><circle class="fg" cx="75" cy="75" r="62" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 75 75)"/><text x="75" y="85" text-anchor="middle">${pct}%</text></svg>
-        <p class="fine">${doneLessons()} of ${allLessons()} lessons · ${known()}/106 outcomes known · ${streak()}-day streak</p></div>
+        <p class="fine">${doneLessons()} of ${allLessons()} lessons · ${known()}/106 outcomes known</p>
+        <div class="wgoal"><div class="spread"><b>This week</b><span>${Math.min(weekDone(), weekGoal())} of ${weekGoal()} lessons</span></div><div class="wdots">${[...Array(weekGoal())].map((_, i) => `<i class="${i < weekDone() ? "on" : ""}"></i>`).join("")}</div>
+        <label class="fine">Weekly goal <select id="wg" aria-label="Weekly lesson goal">${[1, 2, 3, 4, 5, 7, 10].map(n => `<option ${n === weekGoal() ? "selected" : ""}>${n}</option>`).join("")}</select> lessons a week. A new week starts on Monday.</label></div></div>
       <div class="panel pad"><h2 class="h2">Study time</h2><div class="tstats"><div><strong>${hm(tToday)}</strong><span>today</span></div><div><strong>${hm(tWeek)}</strong><span>last 7 days</span></div><div><strong>${hm(tAll)}</strong><span>in total</span></div></div>
         <div class="tbars" aria-label="Study time, last 14 days">${days14.map(([k, v]) => `<i title="${k}: ${hm(v)}" style="height:${Math.max(3, Math.round(v / maxD * 100))}%" class="${v ? "on" : ""}"></i>`).join("")}</div>
         <p class="fine">Counts only time you are active on the site. Of this, reading the official document: ${hm(tDoc)}.</p></div>
@@ -1153,7 +1209,8 @@
     $("#bk").addEventListener("click", () => download(`nistcsfhub-backup-${today()}.json`, JSON.stringify(S, null, 1), "application/json"));
     $("#rs").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.done) throw 0; if (confirm("Replace your current progress with this backup?")) { S = Object.assign(blank(), o); save(); route(); } } catch (err) { alert("That file is not a nistcsfhub backup."); } }); });
     $("#wipe").addEventListener("click", () => { if (confirm("Delete ALL progress, notes, flashcard history and Profiles in this browser? Download a backup first if unsure.")) { S = blank(); save(); route(); } });
-    $("#tcsv").addEventListener("click", () => { const per = {}; Object.values(S.done).forEach(v => { if (typeof v === "number") { const d = new Date(v).toISOString().slice(0, 10); per[d] = (per[d] || 0) + 1; } });
+    $("#wg")?.addEventListener("change", e => { S.weekGoal = +e.target.value; save(); views.progress(); });
+    $("#tcsv").addEventListener("click", () => { const per = {}; Object.values(S.done).forEach(v => { if (typeof v === "number") { const d = ymd(new Date(v)); per[d] = (per[d] || 0) + 1; } });
       const ds = [...new Set([...Object.keys(T), ...Object.keys(per), ...S.days])].sort();
       download(`nistcsfhub-study-log-${today()}.csv`, "date,minutes,lessons_completed\n" + ds.map(d => `${d},${Math.round((T[d] || 0) / 60)},${per[d] || 0}`).join("\n"), "text/csv"); });
   };
@@ -1383,7 +1440,7 @@
   }
 
   /* ---------------- notes: one button on every page, kept day by day ---------------- */
-  const dayKey = t => new Date(t).toISOString().slice(0, 10);
+  const dayKey = t => ymd(new Date(t));
   function migrateNotes() {
     if (S.jnlMig) return; S.jnl = S.jnl || [];
     Object.entries(S.notes || {}).forEach(([k, n]) => { if (!n || !(n.text || "").trim()) return;
@@ -1394,7 +1451,7 @@
   migrateNotes();
   const pageTitle = () => { const last = $$("#pagebar .crumbs > span:not(.sep):not(.pg), #pagebar .crumbs > a").pop(); const h = $("#app h2, #app .h1"); return ($(".lesson .lhead h2")?.textContent || last?.textContent || h?.textContent || "nistcsfhub").trim(); };
   const fmtDay = d => { if (d === "earlier") return "Earlier"; const t = today(); const y = new Date(); y.setDate(y.getDate() - 1);
-    if (d === t) return "Today"; if (d === y.toISOString().slice(0, 10)) return "Yesterday"; return new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
+    if (d === t) return "Today"; if (d === ymd(y)) return "Yesterday"; return new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
   function showNotes() {
     S.jnl = S.jnl || []; const page = location.hash || "#/"; const d = today();
     let cur = S.jnl.find(n => n.d === d && n.page === page);
@@ -1420,7 +1477,7 @@
     if (!pagebar) return;
     const cur = $("nav.site a[aria-current]");
     let group = "", label = "";
-    if (cur) { let p = cur.previousElementSibling; while (p && !p.classList.contains("nh")) p = p.previousElementSibling; group = p ? p.textContent.trim() : ""; label = cur.textContent.trim(); }
+    if (cur) { const dg = cur.closest("details.ng"); group = dg ? dg.querySelector("summary").textContent.trim() : ""; label = cur.textContent.trim(); }
     const crumbs = [`<a href="#/">Home</a>`];
     if (v === "m" || v === "map") { const m = mod(a); crumbs.push(`<a href="#/learn">Learning path</a>`); if (m) crumbs.push(`<span>Module ${m.id} · ${esc(m.title)}</span>`); }
     else if (v === "whoami") crumbs.push(`<span>About me</span>`);
@@ -1428,8 +1485,8 @@
     else if (v) crumbs.push(`<span>${esc(v.charAt(0).toUpperCase() + v.slice(1))}</span>`);
     let right;
     if (v === "m" && mod(a)) { const p = modProgress(mod(a)); right = `<span class="pbstat"><span class="pbbar"><i style="width:${p.pct}%"></i></span>${p.d} of ${p.n} lessons in this module</span>`; }
-    else { const pct = Math.round(doneLessons() / allLessons() * 100); const nx = nextLesson(); const st = streak(); const nb = Object.keys(S.badges || {}).length;
-      right = `<span class="pbstat"><span class="pbbar"><i style="width:${pct}%"></i></span>${pct}% of the course</span>${st ? `<span class="pbstat">${ic("flame")}${st}-day streak</span>` : ""}<a class="pbstat" href="#/progress">${ic("award")}${nb} badge${nb === 1 ? "" : "s"}</a>${nx && v && !["learn", "progress"].includes(v) ? `<a class="btn sm pri" href="#/m/${nx[0].id}/${nx[1]}">Continue ${ic("chevr")}</a>` : ""}`; }
+    else { const pct = Math.round(doneLessons() / allLessons() * 100); const nx = nextLesson(); const wd = weekDone(), wg = weekGoal(); const nb = Object.keys(S.badges || {}).length;
+      right = `<span class="pbstat"><span class="pbbar"><i style="width:${pct}%"></i></span>${pct}% of the course</span><a class="pbstat" href="#/progress" title="Your weekly goal">${ic("target")}${Math.min(wd, wg)}/${wg} this week</a><a class="pbstat" href="#/progress">${ic("award")}${nb} badge${nb === 1 ? "" : "s"}</a>${nx && v && !["learn", "progress"].includes(v) ? `<a class="btn sm pri" href="#/m/${nx[0].id}/${nx[1]}">Continue ${ic("chevr")}</a>` : ""}`; }
     pagebar.innerHTML = `<nav class="crumbs" aria-label="You are here">${crumbs.join(`<span class="sep" aria-hidden="true">/</span>`)}</nav><div class="pbright">${right}<button type="button" class="btn sm pbnotes" data-notes>${ic("pen")} Notes</button></div>`;
   }
   function route() {
@@ -1437,6 +1494,7 @@
     const h = location.hash.replace(/^#\/?/, ""); const [path, anchor] = h.split("#"); const parts = path.split("/").filter(Boolean);
     const [v, a, b] = parts;
     $$("nav.site a, a.who").forEach(x => x.toggleAttribute("aria-current", x.getAttribute("href") === "#/" + (v === "m" ? "learn" : v === "map" ? "maps" : v === "test" ? "test/" + (a || "1") : v === "badges" ? "progress" : (v || ""))));
+    $$("nav.site details.ng").forEach(d => { if (d.querySelector("a[aria-current]")) d.open = true; });
     setSide(false); if (!modal.hidden) closeModal(); closeDrawer();
     app.classList.remove("view-in"); void app.offsetWidth; app.classList.add("view-in");
     if (!v) views.home();
@@ -1447,7 +1505,8 @@
     else views.notfound();
     try { renderPagebar(v, a, b); } catch (e) {}
     if (v !== "m" && v !== "badges" && !(v === "core" && (a || anchor))) window.scrollTo(0, 0);
-    document.title = (v ? v.charAt(0).toUpperCase() + v.slice(1) + " · " : "") + "nistcsfhub";
+    try { const L = v === "m" && mod(a) ? mod(a).lessons[+b] : null; const t = !v ? "" : L ? `${L.title} · Module ${a}` : v === "m" && mod(a) ? `Module ${a} · ${mod(a).title}` : pageTitle();
+      document.title = t && t !== "nistcsfhub" ? `${t} · nistcsfhub` : "nistcsfhub · learn NIST CSF 2.0 from zero"; } catch (e) { document.title = "nistcsfhub"; }
     try { logVisit(v, a, b); } catch (e) {}
     setTimeout(() => { try { checkBadges(); } catch (e) {} }, 400);
   }

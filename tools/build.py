@@ -705,11 +705,119 @@ def main():
     lessons = sum(len(m["lessons"]) for m in modules)
     print(f"built {OUT.relative_to(ROOT)}: {len(modules)} modules, {lessons} lessons, {checks} questions, "
           f"{len(glossary)} glossary terms, {n_sub} subcategories")
+    n_pages = write_static(modules, core, guide)
+    print(f"wrote {n_pages} pages to sitemap.xml (learn/, core/)")
     stamp_assets()
     for p in problems:
         print("PROBLEM:", p)
     if problems and "--check" in sys.argv:
         sys.exit(1)
+
+
+SITE = "https://hackwithdc.github.io/nistcsfhub/"
+
+
+def slugify(t):
+    return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")[:60]
+
+
+def page_shell(title, desc, path, body, depth):
+    up = "../" * depth
+    e = html.escape
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE}{path}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="nistcsfhub">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{SITE}{path}">
+<meta property="og:image" content="{SITE}assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{up}assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{up}assets/pages.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="{up}">nistcsf<span>hub</span></a><nav><a href="{up}learn/">All modules</a><a href="{up}core/">CSF Core</a><a class="go" href="{up}#/learn">Open the interactive course</a></nav></header>
+<main>
+{body}
+</main>
+<footer><p>A free learning site for NIST CSF 2.0 by DC (@hackwithdc). Not affiliated with NIST. NIST's words are quoted from NIST CSWP 29; explanations and examples are ours.</p></footer>
+</body>
+</html>
+"""
+
+
+def fix_links(h, up):
+    h = h.replace('href="#/', f'href="{up}#/').replace('src="assets/', f'src="{up}assets/')
+    return h
+
+
+def write_static(modules, core, guide):
+    """Plain HTML pages for each module and each CSF Category, so search engines can read them."""
+    urls = [""]
+    learn_dir = ROOT / "learn"
+    core_dir = ROOT / "core"
+    mod_links = []
+    for m in modules:
+        slug = f"{m['id']}-{slugify(m['title'])}"
+        path = f"learn/{slug}/"
+        up = "../../"
+        parts = [f'<p class="kicker">Module {m["id"]} · {m["minutes"]} minutes</p><h1>{html.escape(m["title"])}</h1>',
+                 f'<p class="lede">{html.escape(m["summary"])}</p>',
+                 f'<p><a class="btn" href="{up}#/m/{m["id"]}/0">Start this module in the interactive course</a></p>',
+                 '<nav class="toc"><h2>Lessons</h2><ol>' + "".join(f'<li><a href="#l{i}">{html.escape(l["title"])}</a></li>' for i, l in enumerate(m["lessons"])) + "</ol></nav>"]
+        for i, l in enumerate(m["lessons"]):
+            parts.append(f'<section class="lesson" id="l{i}"><h2>{html.escape(l["title"])}</h2>')
+            parts.append(fix_links(l["html"], up))
+            parts.append(f'<p><a href="{up}#/m/{m["id"]}/{i}">Answer this lesson\'s questions in the interactive course</a></p></section>')
+        title = f'{m["title"]} · NIST CSF 2.0 module {m["id"]} · nistcsfhub'
+        (ROOT / path).mkdir(parents=True, exist_ok=True)
+        (ROOT / path / "index.html").write_text(page_shell(title, m["summary"], path, "\n".join(parts), 2), encoding="utf-8")
+        urls.append(path)
+        mod_links.append(f'<li><a href="{slug}/"><b>Module {m["id"]} · {html.escape(m["title"])}</b></a><br>{html.escape(m["summary"])}</li>')
+    learn_dir.mkdir(exist_ok=True)
+    (learn_dir / "index.html").write_text(page_shell("All modules · learn NIST CSF 2.0 from zero · nistcsfhub",
+        "Twenty free modules that teach NIST CSF 2.0 from zero: organizations, governance, risk, GRC, then the six Functions, Profiles and Tiers.",
+        "learn/", '<h1>All modules</h1><p class="lede">Twenty modules, from "What is an organization?" to building a CSF Profile.</p><ul class="cards">' + "".join(mod_links) + "</ul>", 1), encoding="utf-8")
+    urls.append("learn/")
+
+    cat_links = []
+    for f in core:
+        cat_links.append(f'<li class="fn"><b>{html.escape(f["name"])} ({f["id"]})</b></li>')
+        for c in f["categories"]:
+            slug = c["id"].lower().replace(".", "-")
+            path = f"core/{slug}/"
+            up = "../../"
+            parts = [f'<p class="kicker">{html.escape(f["name"])} ({f["id"]}) · CSF 2.0 Category</p><h1>{c["id"]} · {html.escape(c["name"])}</h1>',
+                     f'<blockquote class="nist"><span>NIST\'s words</span>{html.escape(c["desc"])}</blockquote>',
+                     f'<p><a class="btn" href="{up}#/core/{c["subcategories"][0]["id"]}">Open this Category in the Core explorer</a></p>']
+            for x in c["subcategories"]:
+                g = guide.get(x["id"])
+                parts.append(f'<section class="sub" id="{x["id"]}"><h2>{x["id"]}</h2><blockquote class="nist"><span>NIST\'s words</span>{html.escape(x["text"])}</blockquote>')
+                if g:
+                    parts.append(f'<p><b>In plain words:</b> {html.escape(g[0])}</p><p><b>An auditor might ask:</b> {html.escape(g[1])}</p>'
+                                 '<p><b>Evidence to look for:</b></p><ul>' + "".join(f"<li>{html.escape(ev)}</li>" for ev in g[2]) + "</ul>")
+                parts.append("</section>")
+            desc = f'{c["id"]} {c["name"]}: all {len(c["subcategories"])} NIST CSF 2.0 outcomes explained in simple English, with the auditor question and evidence for each.'
+            (ROOT / path).mkdir(parents=True, exist_ok=True)
+            (ROOT / path / "index.html").write_text(page_shell(f'{c["id"]} {c["name"]} · NIST CSF 2.0 explained · nistcsfhub', desc, path, "\n".join(parts), 2), encoding="utf-8")
+            urls.append(path)
+            cat_links.append(f'<li><a href="{slug}/">{c["id"]} · {html.escape(c["name"])}</a></li>')
+    core_dir.mkdir(exist_ok=True)
+    (core_dir / "index.html").write_text(page_shell("The NIST CSF 2.0 Core explained in simple English · nistcsfhub",
+        "All 22 Categories and 106 Subcategories of NIST CSF 2.0, each explained in simple English with an auditor question and the evidence to look for.",
+        "core/", '<h1>The CSF 2.0 Core</h1><p class="lede">6 Functions, 22 Categories and 106 outcomes. Pick a Category.</p><ul class="cats">' + "".join(cat_links) + "</ul>", 1), encoding="utf-8")
+    urls.append("core/")
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        "".join(f"  <url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8")
+    return len(urls)
 
 
 def stamp_assets():
