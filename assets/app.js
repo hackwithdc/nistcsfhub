@@ -213,99 +213,49 @@
     const next = li < m.lessons.length - 1 ? `#/m/${m.id}/${li + 1}` : idx < D.modules.length - 1 ? `#/m/${D.modules[idx + 1].id}/0` : null;
     S.lastAt = `#/m/${m.id}/${li}`; save();
     const p = modProgress(m);
-    const wide = innerWidth > 1900;
-    const tab = ["notes", "src"].includes(S.sideTab) ? S.sideTab : "nist";
-    app.innerHTML = `<div class="reader">
-      <nav class="panel toc ${wide ? "" : "shut"}" aria-label="Lessons in this module">
-        <button type="button" class="toc-sum" aria-expanded="${wide}"><span class="kicker">Module ${m.id} · ${p.d}/${p.n} lessons done</span><b>${esc(m.title)}</b><span class="fine toc-more">lessons ▾</span></button>
-        <div class="toc-in">
-        <p class="kicker toc-k">Module ${m.id}</p><h2 class="toc-t">${esc(m.title)}</h2>${bar(p.pct)}<p class="fine">${p.d}/${p.n} lessons done</p>
-        ${m.lessons.map((l, i) => `<a href="#/m/${m.id}/${i}" ${i === li ? 'aria-current="page"' : ""} class="${S.done[`${m.id}:${i}`] ? "ok" : ""}"><i>${S.done[`${m.id}:${i}`] ? "✓" : String(i + 1).padStart(2, "0")}</i><span>${esc(l.title)}</span></a>
-          ${i === li && (l.topics || []).length ? `<div class="toc-topics">${l.topics.map((t, k) => `<button type="button" data-topic="${k + 1}">${k + 1}. ${esc(t)}</button>`).join("")}</div>` : ""}`).join("")}
-        <p style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm" href="#/map/${m.id}">${ic("map")} Mind map &amp; summary</a></p>
-        </div>
-      </nav>
-      <article class="panel lesson ${m.function ? "fn fn-" + m.function : ""}">
-        <p class="kicker">Lesson ${li + 1} of ${m.lessons.length} · <a href="#/learn">${esc(levelName(m.level))}</a> › <a href="#/map/${m.id}">Module ${m.id}</a>${m.function ? " · " + FN[m.function].name.toUpperCase() : ""}</p>
-        <div class="lhead"><h2>${esc(L.title)}</h2><div class="lmeta"><span>${(L.topics || []).length ? `${L.topics.length} topics` : ""}${(L.checks || []).length ? ` · ${L.checks.length} questions` : ""}</span>${hwToggle()}</div></div>
-        ${li === 0 ? `<p class="lede">${esc(m.summary)}</p>${m.map ? `<div class="bigpic"><p class="kicker">Start with the big picture</p>${m.map}<p class="fine"><a href="#/map/${m.id}">Open the mind map, one-page summary and key terms ›</a></p></div>` : ""}` : ""}
+    const nav = where => `<div class="lbar ${where}">
+        ${prev ? `<a class="btn sm" href="${prev}" aria-label="Previous lesson">${ic("chevl")}<span class="lbl">Previous</span></a>` : `<span></span>`}
+        <details class="lpick"><summary><span>Lesson ${li + 1} of ${m.lessons.length}</span><small>Module ${m.id} · ${p.d}/${p.n} done</small>${ic("chevr")}</summary>
+          <div class="lpick-in"><p class="kicker">Module ${m.id} · ${esc(m.title)}</p>${m.lessons.map((l, i) => `<a href="#/m/${m.id}/${i}" ${i === li ? 'aria-current="page"' : ""} class="${S.done[`${m.id}:${i}`] ? "ok" : ""}"><i>${S.done[`${m.id}:${i}`] ? ic("check") : i + 1}</i><span>${esc(l.title)}</span></a>`).join("")}
+          <a class="lpmap" href="#/map/${m.id}">${ic("map")} Mind map and one-page summary</a></div></details>
+        ${next ? `<a class="btn sm nextl ${S.done[key] ? "pri" : ""}" href="${next}" aria-label="Next lesson"><span class="lbl">Next</span>${ic("chevr")}</a>` : `<a class="btn sm" href="#/progress"><span class="lbl">My progress</span>${ic("chevr")}</a>`}
+      </div>`;
+    app.innerHTML = `<article class="panel lesson ${m.function ? "fn fn-" + m.function : ""}">
+        ${nav("top")}
+        <div class="lhead"><h2>${esc(L.title)}</h2><div class="lmeta">${hwToggle()}<button type="button" class="btn sm nistbtn" id="nistbtn" aria-expanded="false">${ic("bookopen")} In the NIST document</button></div></div>
+        ${li === 0 && m.map ? `<details class="tg bigpic-t"><summary><span class="tg-t">The big picture: module mind map</span>${ic("chevr")}</summary><div class="tg-b">${m.map}<p class="fine"><a href="#/map/${m.id}">Open the mind map, one-page summary and key terms ›</a></p></div></details>` : ""}
         <div class="body">${L.html}</div>
-        <div class="lnav">
-          ${prev ? `<a class="btn" href="${prev}">${ic("chevl")} Previous lesson</a>` : "<span></span>"}
-          <span class="lstatus" id="lstat"></span>
-          ${next ? `<a class="btn" id="nextl" href="${next}">Next lesson ${ic("chevr")}</a>` : `<a class="btn" id="nextl" href="#/progress">See my progress ${ic("chevr")}</a>`}
-        </div>
-      </article>
-      <aside class="panel side2" aria-label="NIST framework and notes">
-        <div class="tabs2" role="tablist"><button role="tab" type="button" data-tab="nist" aria-selected="${tab === "nist"}">${ic("compass")}Framework</button><button role="tab" type="button" data-tab="src" aria-selected="${tab === "src"}">${ic("quote")}NIST text${(L.nist || []).length ? ` <span class="cnt">${L.nist.length}</span>` : ""}</button><button role="tab" type="button" data-tab="notes" aria-selected="${tab === "notes"}">${ic("pen")}Notes${S.notes[key] ? ' <span class="dot"></span>' : ""}</button></div>
-        <div class="tabp" data-p="nist" ${tab === "nist" ? "" : "hidden"}>${sideFramework(m, li, L)}</div>
-        <div class="tabp" data-p="src" ${tab === "src" ? "" : "hidden"}>${sideSource(L)}</div>
-        <div class="tabp" data-p="notes" ${tab === "notes" ? "" : "hidden"}><p class="fine" style="margin-top:0">Explain the lesson in your own words, and write one question you still have.</p><textarea id="note" placeholder="My notes for: ${esc(L.title)}">${esc(S.notes[key]?.text || "")}</textarea><div class="saved" id="saved"></div><p class="fine">Notes stay in this browser. Export them from the <a href="#/notes">My notes</a> page.</p></div>
-      </aside>
-    </div>`;
-    const lstat = () => { const n = L.checks.length, a = L.checks.filter((_, i) => S.checks[`${key}:${i}`]).length; const el = $("#lstat", app); if (!el) return;
-      el.className = "lstatus" + (S.done[key] ? " ok" : ""); el.innerHTML = S.done[key] ? `${ic("check")} Lesson complete` : `${a} of ${n} questions answered · the lesson completes when all are answered`;
-      const nb = $("#nextl", app); if (nb) nb.classList.toggle("pri", !!S.done[key]); };
-    $$(".check", app).forEach(el => renderCheck(el, L.checks[+el.dataset.i], `${key}:${el.dataset.i}`, () => { if (!S.done[key] && L.checks.every((_, i) => S.checks[`${key}:${i}`])) { S.done[key] = Date.now(); if (L.cat) SUBS.filter(s => s.cat === L.cat && !S.core[s.id]).forEach(s => S.core[s.id] = "learning"); save(); } lstat(); }));
-    markWords($(".lesson .body", app)); markWords($(".side2 .tabp[data-p=nist]", app)); markWords($(".side2 .tabp[data-p=src]", app));
-    /* step-by-step lesson: Overview, one topic at a time, then Review */
-    const body = $(".lesson .body", app); const topicsEls = $$(":scope > section.topic", body);
-    if (topicsEls.length) {
-      const pre = [...body.children].filter(el => !el.classList.contains("topic"));
-      const bigpic = $(".lesson .bigpic", app), lede = $(".lesson > .lede", app);
-      const steps = [{ t: "Overview", els: [lede, bigpic, ...pre].filter(Boolean) }, ...topicsEls.map((el, k) => ({ t: (L.topics || [])[k] || `Topic ${k + 1}`, els: [el] })), { t: "Review", els: [] }];
-      const review = document.createElement("section"); review.className = "review"; body.appendChild(review); steps[steps.length - 1].els = [review];
-      const stepNav = document.createElement("nav"); stepNav.className = "steps"; stepNav.setAttribute("aria-label", "Steps in this lesson");
-      $(".lesson .lhead", app).after(stepNav);
-      const pager = document.createElement("div"); pager.className = "steppager"; body.after(pager);
-      const chk = k => { const qs = $$(".check", topicsEls[k]).map(c => S.checks[`${key}:${c.dataset.i}`]); return { n: qs.length, done: qs.filter(Boolean).length, ok: qs.filter(x => x && x.ok).length }; };
-      S.step = S.step || {};
-      let cur = Math.min(S.step[key] || 0, steps.length - 1);
-      const all = () => !!S.oneLesson;
-      const draw = () => {
-        const one = all();
-        stepNav.innerHTML = `<ol>${steps.map((s, i) => { const c = i > 0 && i < steps.length - 1 ? chk(i - 1) : null; const st = c && c.n && c.done === c.n ? "done" : "";
-          return `<li><button type="button" data-s="${i}" class="${st} ${!one && i === cur ? "on" : ""}" ${!one && i === cur ? 'aria-current="step"' : ""}><span class="sn">${st ? ic("check") : i === 0 ? ic("list") : i === steps.length - 1 ? ic("check") : i}</span><span class="st">${esc(s.t)}</span></button></li>`; }).join("")}</ol>
-          <button type="button" class="linkbtn" id="onepage">${one ? "Show one step at a time" : "Show the whole lesson on one page"}</button>`;
-        steps.forEach((s, i) => s.els.forEach(el => el.hidden = !one && i !== cur));
-        review.hidden = one ? true : cur !== steps.length - 1;
-        if (cur === steps.length - 1 || one) {
-          const rows = topicsEls.map((_, k) => { const c = chk(k); return `<li><button type="button" class="linkbtn" data-s="${k + 1}">${esc(steps[k + 1].t)}</button><span class="${c.n && c.ok === c.n ? "good" : c.done < c.n ? "todo" : "mid"}">${c.n ? (c.done < c.n ? `${c.n - c.done} question${c.n - c.done > 1 ? "s" : ""} not answered` : `${c.ok}/${c.n} correct`) : ""}</span></li>`; }).join("");
-          review.innerHTML = `<h3>Review</h3><p class="soft">The lesson completes by itself once every question is answered. Go back to any topic you are not sure about.</p><ol class="revlist">${rows}</ol>
-            ${L.learn ? `<div class="revobj"><b>Can you now explain this?</b><p>${L.learn}</p></div>` : ""}`;
-          $$("[data-s]", review).forEach(b => b.addEventListener("click", () => go(+b.dataset.s)));
-        }
-        pager.innerHTML = one || cur === steps.length - 1 ? "" : `${cur > 0 ? `<button type="button" class="btn" data-go="-1">${ic("chevl")} ${esc(steps[cur - 1].t)}</button>` : "<span></span>"}<span class="stepof">Step ${cur + 1} of ${steps.length}</span>${cur < steps.length - 1 ? `<button type="button" class="btn pri" data-go="1">${cur === 0 ? "Start topic 1" : cur === steps.length - 2 ? "Review" : "Next topic"} ${ic("chevr")}</button>` : "<span></span>"}`;
-        $(".lesson .lnav", app).hidden = !one && cur !== steps.length - 1;
-        $$("[data-s]", stepNav).forEach(b => b.addEventListener("click", () => { if (all()) { const t = steps[+b.dataset.s].els[0]; t && t.scrollIntoView({ behavior: "smooth", block: "start" }); } else go(+b.dataset.s); }));
-        $$("[data-go]", pager).forEach(b => b.addEventListener("click", () => go(cur + +b.dataset.go)));
-        $("#onepage").addEventListener("click", () => { S.oneLesson = !S.oneLesson; save(); draw(); });
-      };
-      const go = i => { cur = Math.max(0, Math.min(i, steps.length - 1)); S.step[key] = cur; save(); draw(); $(".lesson", app).scrollIntoView({ block: "start" }); };
-      body.addEventListener("click", e => { if (e.target.closest(".opt")) setTimeout(draw, 0); });
-      draw();
-    }
-    $$("[data-jump]", app).forEach(b => b.addEventListener("click", () => { const t = document.getElementById(b.dataset.jump); if (t) { t.open = true; t.scrollIntoView({ behavior: "smooth", block: "start" }); } }));
-    $(".toc-sum", app).addEventListener("click", () => { const t = $(".toc", app); t.classList.toggle("shut"); $(".toc-sum", app).setAttribute("aria-expanded", !t.classList.contains("shut")); });
-    $$("[data-tabgo]", app).forEach(b => b.addEventListener("click", () => $(`.tabs2 [data-tab="${b.dataset.tabgo}"]`, app).click()));
-    $$(".tabs2 button", app).forEach(b => b.addEventListener("click", () => {
-      S.sideTab = b.dataset.tab; save();
-      $$(".tabs2 button", app).forEach(x => x.setAttribute("aria-selected", x === b));
-      $$(".tabp", app).forEach(x => x.hidden = x.dataset.p !== b.dataset.tab);
-    }));
-    $$("[data-topic]", app).forEach(b => b.addEventListener("click", () => { const sb = $(`.steps [data-s="${b.dataset.topic}"]`, app); if (sb) sb.click(); else document.getElementById("topic-" + b.dataset.topic)?.scrollIntoView({ behavior: "smooth", block: "start" }); }));
-    const tops = $$(".topic", app);
-    if (tops.length && "IntersectionObserver" in window) {
-      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const n = e.target.id.split("-")[1]; $$("[data-topic]", app).forEach(b => b.classList.toggle("on", b.dataset.topic === n)); } }), { rootMargin: "-20% 0px -70% 0px" });
-      tops.forEach(t => io.observe(t));
-    }
-    lstat();
-    const ta = $("#note");
-    ta.addEventListener("input", () => {
-      S.notes[key] = { text: ta.value, title: `${m.id} · ${m.title} — ${L.title}`, at: Date.now() };
-      if (!ta.value.trim()) delete S.notes[key];
-      save(); $("#saved").textContent = "saved " + new Date().toLocaleTimeString();
+        <div class="lend"><span class="lstatus" id="lstat"></span></div>
+        ${nav("bottom")}
+      </article>`;
+    markWords($(".lesson .body", app));
+    /* topics as toggle headings */
+    const body = $(".lesson .body", app); const topics = $$(":scope > section.topic", body);
+    S.lastTopic = S.lastTopic || {};
+    const tstat = (sec) => { const qs = $$(".check", sec).map(c => S.checks[`${key}:${c.dataset.i}`]); return { n: qs.length, a: qs.filter(Boolean).length }; };
+    const firstOpen = (() => { const k = S.lastTopic[key]; if (k && topics[k - 1]) return k - 1; const u = topics.findIndex(t => { const s = tstat(t); return s.a < s.n; }); return u < 0 ? 0 : u; })();
+    topics.forEach((sec, k) => {
+      const h = $(".topic-h", sec); const title = $("h3", h).textContent;
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "tg-h"; btn.setAttribute("aria-expanded", "false");
+      const mark = () => { const s = tstat(sec); btn.innerHTML = `<span class="tg-n ${s.n && s.a === s.n ? "ok" : ""}">${s.n && s.a === s.n ? ic("check") : k + 1}</span><span class="tg-t">${esc(title)}</span><span class="tg-s">${s.n ? (s.a === s.n ? "done" : `${s.n - s.a} question${s.n - s.a === 1 ? "" : "s"}`) : ""}</span>${ic("chevr")}`; };
+      mark(); h.replaceWith(btn); sec.classList.add("tg");
+      const setOpen = (o, scroll) => { sec.classList.toggle("open", o); btn.setAttribute("aria-expanded", o); if (o) { S.lastTopic[key] = k + 1; save(); if (scroll) btn.scrollIntoView({ behavior: "smooth", block: "start" }); } };
+      btn.addEventListener("click", () => setOpen(!sec.classList.contains("open"), false));
+      sec._open = setOpen; sec._mark = mark;
+      setOpen(k === firstOpen, false);
     });
+    const lstat = () => { const n = L.checks.length, a = L.checks.filter((_, i) => S.checks[`${key}:${i}`]).length; const el = $("#lstat", app); if (!el) return;
+      el.className = "lstatus" + (S.done[key] ? " ok" : ""); el.innerHTML = S.done[key] ? `${ic("check")} Lesson complete` : `${a} of ${n} questions answered. The lesson completes when all are answered.`;
+      $$(".nextl", app).forEach(nb => nb.classList.toggle("pri", !!S.done[key])); };
+    $$(".check", app).forEach(el => renderCheck(el, L.checks[+el.dataset.i], `${key}:${el.dataset.i}`, () => {
+      if (!S.done[key] && L.checks.every((_, i) => S.checks[`${key}:${i}`])) { S.done[key] = Date.now(); if (L.cat) SUBS.filter(s => s.cat === L.cat && !S.core[s.id]).forEach(s => S.core[s.id] = "learning"); save(); }
+      lstat(); const sec = el.closest("section.topic"); if (sec && sec._mark) { sec._mark(); const s = tstat(sec); const k = topics.indexOf(sec);
+        if (s.a === s.n && topics[k + 1] && !topics[k + 1].classList.contains("open")) { const nb = document.createElement("button"); nb.type = "button"; nb.className = "btn sm tg-next"; nb.innerHTML = `Next topic: ${esc($(".tg-t", topics[k + 1]).textContent)} ${ic("chevr")}`; if (!$(".tg-next", sec)) { sec.appendChild(nb); nb.addEventListener("click", () => { nb.remove(); sec._open(false); topics[k + 1]._open(true, true); }); } } } }));
+    $$("[data-jump]", app).forEach(b => b.addEventListener("click", () => { const t = document.getElementById(b.dataset.jump); if (t) { t.open = true; t.scrollIntoView({ behavior: "smooth", block: "start" }); } }));
+    $$(".lpick", app).forEach(d => d.addEventListener("toggle", () => { if (d.open) $$(".lpick", app).forEach(x => x !== d && (x.open = false)); }));
+    lstat();
+    $("#nistbtn").addEventListener("click", () => { if (drawerKind === "nist") { S.nistOpen = false; save(); closeDrawer(); syncNistBtn(); } else { S.nistOpen = true; save(); showNist(m, li, L); } });
+    if (S.nistOpen && innerWidth >= 1300) showNist(m, li, L);
     window.scrollTo(0, 0);
   };
 
@@ -512,16 +462,20 @@
 
   /* ---------------- notes ---------------- */
   views.notes = () => {
-    const keys = Object.keys(S.notes).filter(k => k !== "scratch").sort();
-    app.innerHTML = `<p class="kicker">Your notebook</p><h1 class="h1">Notes</h1><p class="lede">Notes you write next to lessons collect here. Everything is stored only in this browser, so export a backup now and then.</p>
-      <div class="row sect"><button class="btn pri" id="md" type="button">Export notes (Markdown)</button><a class="btn" href="#/progress">Back up all progress in My progress ›</a></div>
-      <div class="panel pad sect"><h2 class="h2">Scratchpad</h2><textarea id="scr" placeholder="Anything: questions for your mentor, exam reminders, links…">${esc(S.notes.scratch?.text || "")}</textarea></div>
-      <div class="sect grid">${keys.length ? keys.map(k => { const n = S.notes[k]; const [mid, li] = k.split(":"); return `<div class="panel pad"><div class="spread"><b class="mono">${esc(n.title || k)}</b><a class="fine" href="#/m/${mid}/${li}">open lesson ›</a></div><p style="white-space:pre-wrap">${esc(n.text)}</p></div>`; }).join("") : `<div class="empty">No lesson notes yet. Open any lesson and use the notes panel on the right.</div>`}</div>`;
-    $("#scr").addEventListener("input", e => { S.notes.scratch = { text: e.target.value, title: "Scratchpad", at: Date.now() }; save(); });
+    S.jnl = S.jnl || [];
+    const notes = S.jnl.filter(n => (n.text || "").trim());
+    const days = [...new Set(notes.map(n => n.d))].sort((a, b) => a === "earlier" ? 1 : b === "earlier" ? -1 : b.localeCompare(a));
+    app.innerHTML = `<p class="kicker">Your notebook</p><h1 class="h1">My notes</h1><p class="lede">Every note you write with the <b>Notes</b> button, day by day. Each note remembers the page you wrote it on.</p>
+      <div class="row sect"><button class="btn pri" id="nwrite" type="button">${ic("pen")} Write a note for today</button><button class="btn" id="md" type="button">Export notes (Markdown)</button></div>
+      ${days.length ? days.map(d => `<section class="sect jday"><h2 class="h2">${fmtDay(d)}<span class="fine"> · ${notes.filter(n => n.d === d).length} note${notes.filter(n => n.d === d).length === 1 ? "" : "s"}</span></h2>
+        ${notes.filter(n => n.d === d).sort((a, b) => b.at - a.at).map(n => `<article class="panel pad jnote"><div class="spread"><b>${esc(n.title)}</b>${n.page ? `<a class="fine" href="${n.page}">open page ›</a>` : ""}</div><textarea data-id="${esc(n.id)}" aria-label="Note: ${esc(n.title)}">${esc(n.text)}</textarea></article>`).join("")}</section>`).join("")
+        : `<div class="empty sect">No notes yet. Press the <b>Notes</b> button at the bottom right of any page to write one.</div>`}`;
+    $$("textarea[data-id]", app).forEach(t => { const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; }; fit();
+      t.addEventListener("input", () => { const n = S.jnl.find(x => x.id === t.dataset.id); if (n) { n.text = t.value; save(); } fit(); }); });
+    $("#nwrite").addEventListener("click", showNotes);
     $("#md").addEventListener("click", () => {
       let md = `# My NIST CSF 2.0 notes (nistcsfhub)\n\n_Exported ${new Date().toLocaleString()}_\n\n`;
-      if (S.notes.scratch?.text) md += `## Scratchpad\n\n${S.notes.scratch.text}\n\n`;
-      keys.forEach(k => md += `## ${S.notes[k].title || k}\n\n${S.notes[k].text}\n\n`);
+      days.forEach(d => { md += `## ${fmtDay(d)}${d !== "earlier" ? ` (${d})` : ""}\n\n`; notes.filter(n => n.d === d).forEach(n => md += `### ${n.title}\n\n${n.text}\n\n`); });
       download("nistcsfhub-notes.md", md, "text/markdown");
     });
   };
@@ -704,13 +658,12 @@
     S.docRead = S.docRead || {}; const nRead = DOCSECS.filter(s => S.docRead[s.k]).length;
     const size = S.docSize || 17;
     app.innerHTML = `<p class="kicker">The official document · NIST CSWP 29 · February 26, 2024</p><h1 class="h1">NIST CSF 2.0</h1>
-      <p class="lede">The whole official text, section by section, with NIST's own figures. The words are NIST's, exactly as published. Hard English words are underlined: tap one for a simple meaning.</p>
-      <a class="qahint" href="#/m/08/2"><b>Confused because the Abstract, Preface and Section 1 all seem to define the CSF?</b><span>See which part answers which question, with 12 common questions and short answers →</span></a>
+      <p class="lede">NIST's exact words, section by section. Tap an underlined word for a simple meaning.</p>
       <div class="docwrap">
         <nav class="panel doctoc" aria-label="Sections of the document"><p class="kicker">${nRead}/${DOCSECS.length} sections read</p>${bar(Math.round(nRead / DOCSECS.length * 100))}
           <p class="rttotal">Total reading time <b id="rttot">${fmtT(docTotal())}</b></p>
           ${DOCSECS.map((s, j) => `<a href="#/csf/${s.k}" ${j === i ? 'aria-current="page"' : ""} class="${S.docRead[s.k] ? "ok" : ""}"><i>${S.docRead[s.k] ? "✓" : ""}</i><span><b>${esc(s.t)}</b><small>${esc(s.sub)}</small><small class="tsec">${(S.docTime || {})[s.k] ? "" + fmtT(S.docTime[s.k]) : ""}</small></span></a>`).join("")}
-          <p class="fine" style="margin:12px 0 0"><a href="${PDF}" target="_blank" rel="noopener">Open the original PDF ↗</a></p></nav>
+          <p class="fine" style="margin:12px 0 0"><a href="#/m/08/2">Abstract, Preface or Section 1: which answers what? ›</a></p><p class="fine" style="margin:6px 0 0"><a href="${PDF}" target="_blank" rel="noopener">Open the original PDF ↗</a></p></nav>
         <article class="panel docread">
           <div class="doctools"><span class="rtimer" title="Counts only while this page is open and you are reading. It pauses when you switch tabs or stop for 90 seconds.">This section <b id="rtsec">${fmtT((S.docTime || {})[sec.k])}</b> <span id="rtstate">● reading</span></span>${hwToggle()}<button type="button" class="btn sm" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn sm" data-fs="1" aria-label="Bigger text">A+</button><a class="btn sm" href="${PDF}#page=${sec.pages[0]}" target="_blank" rel="noopener">PDF p.${sec.pages[0]} ↗</a></div>
           <p class="kicker">Section ${i + 1} of ${DOCSECS.length}</p><h2 class="h2" style="margin-top:4px">${esc(sec.t)}</h2>
@@ -875,7 +828,7 @@
   const ivKnown = () => Object.keys(S.iv || {}).length;
   const docSecs = () => Object.keys(S.docRead || {}).filter(k => S.docRead[k]).length;
   const docMins = () => Math.floor(Object.values(S.docTime || {}).reduce((a, v) => a + v, 0) / 60);
-  const lessonNotes = () => Object.keys(S.notes || {}).filter(k => k !== "scratch" && (S.notes[k].text || "").trim()).length;
+  const lessonNotes = () => new Set((S.jnl || []).filter(n => (n.text || "").trim() && (n.page || "").startsWith("#/m/")).map(n => n.page)).size;
   const checksOk = () => Object.values(S.checks || {}).filter(c => c.ok).length;
   const MASTERY = [
     // Milestones: the original set, ids kept so earned ones stay earned
@@ -1009,8 +962,8 @@
     if (shown || S.noWelcome || !H.length || !prevSeen || Date.now() - prevSeen < 20 * 60 * 1000) return;
     const last = H.find(h => h.kind === "Lesson") || H[0];
     let where = "";
-    if (last.kind === "Lesson") { const [, , mid, li] = last.href.split("/"); const m = mod(mid); const L = m?.lessons[+li]; const k = `${mid}:${li}`; const st = (S.step || {})[k] || 0; const nT = (L?.topics || []).length;
-      where = nT ? (st === 0 ? "at the overview" : st > nT ? "at the review step" : `on topic ${st}: ${L.topics[st - 1]}`) : ""; }
+    if (last.kind === "Lesson") { const [, , mid, li] = last.href.split("/"); const m = mod(mid); const L = m?.lessons[+li]; const k = `${mid}:${li}`; const st = (S.lastTopic || {})[k] || (S.step || {})[k] || 0; const nT = (L?.topics || []).length;
+      where = nT && st >= 1 && st <= nT ? `on topic ${st}: ${L.topics[st - 1]}` : ""; }
     const lvl1 = S.tests?.["1"];
     const earned = Object.keys(S.badges || {}).length;
     openModal(`<div class="wback"><p class="kicker">Welcome back</p><h2 class="h2" id="mtitle">Pick up where you left off</h2>
@@ -1341,21 +1294,6 @@
     </section>`;
   }
   const isHead = t => t.length < 120 && /^(\d\.(\d\.)? [A-Z]|Appendix [A-C]\.|Preface$|Abstract$)/.test(t);
-  function sideFramework(m, li, L) {
-    const refs = L.nist || []; const keys = new Set(refs.map(r => r.key)); const first = refs[0];
-    return `<section class="ns-block"><h4 class="ns-k">${ic("pin")}Where this sits in the document</h4>
-        <div class="docstrip">${DOCSTRIP.map(([k, n]) => `<a href="#/csf/${k}" class="${keys.has(k) ? "on" : ""}">${n}</a>`).join("")}</div>
-        ${first ? `<p class="ns-sec">${esc(first.sec)}, PDF page ${first.page}</p><a class="btn sm" href="#/csf/${secOfPage(first.page)}#p${first.page}">${ic("bookopen")} Open this part of the document</a>` : `<p class="fine">This lesson is background knowledge. The CSF assumes you already know it.</p>`}</section>
-      ${L.relate || L.why ? `<section class="ns-block"><h4 class="ns-k">${ic("link")}How this connects to CSF 2.0</h4><p class="ns-rel">${L.relate || L.why}</p></section>` : ""}
-      ${refs.length ? `<button type="button" class="linkbtn ns-more" data-tabgo="src">Read NIST's exact words (${refs.length}) ${ic("chevr")}</button>` : ""}`;
-  }
-  function sideSource(L) {
-    const refs = L.nist || [];
-    if (!refs.length) return `<p class="fine">No NIST passage for this lesson. Use the <a href="#/csf">full document</a> to read along.</p>`;
-    return `<p class="fine" style="margin-top:0">NIST's exact words. The <mark class="key">highlighted</mark> part is the key phrase.</p>` + refs.map((r, n) => `<figure class="nsq"><figcaption><span class="nsn">${n + 1}</span>${esc(r.sec)} · page ${r.page}</figcaption>
-      <blockquote>${r.core ? `<a class="cid" href="#/core/${r.core}">${esc(r.core)}</a> ${esc(r.text.slice(r.core.length + 1))}` : hlText(r.text, r.hl).replace("<mark>", '<mark class="key">')}</blockquote>
-      <div class="nsb"><a class="lnk" href="#/csf/${secOfPage(r.page)}#p${r.page}">In the full document</a><button type="button" class="lnk" data-read="${r.page}" data-para="${r.para}">Quick view</button><a class="lnk" href="${PDF}#page=${r.page}" target="_blank" rel="noopener">PDF</a></div></figure>`).join("");
-  }
   function openReader(page, para) {
     const P = D.nist.find(p => p.page === page); if (!P) return;
     const maxP = D.nist[D.nist.length - 1].page;
@@ -1424,6 +1362,67 @@
   };
   addEventListener("hashchange", stopVoice);
 
+  /* ---------------- side drawer (one at a time: NIST panel or notes) ---------------- */
+  const drawer = $("#drawer"), dbody = $("#dbody"), dtitle = $("#dtitle");
+  let drawerKind = null;
+  function openDrawer(kind, title, html) {
+    drawerKind = kind; dtitle.textContent = title; dbody.innerHTML = html; drawer.hidden = false; document.body.classList.add("has-drawer");
+    requestAnimationFrame(() => drawer.classList.add("on"));
+  }
+  function closeDrawer() { if (drawer.hidden) return; drawer.classList.remove("on"); document.body.classList.remove("has-drawer"); drawerKind = null; setTimeout(() => { if (!drawer.classList.contains("on")) drawer.hidden = true; }, 200); }
+  $("#dclose").addEventListener("click", () => { if (drawerKind === "nist") { S.nistOpen = false; save(); syncNistBtn(); } closeDrawer(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !drawer.hidden && modal.hidden) $("#dclose").click(); });
+  const syncNistBtn = () => { const b = $("#nistbtn"); if (b) b.setAttribute("aria-expanded", drawerKind === "nist"); };
+
+  /* NIST panel: three plain steps, nothing else */
+  const plainCodes = html => String(html).replace(/<code[^>]*>([^<]*)<\/code>/g, "$1");
+  function nistPanel(m, li, L) {
+    const refs = L.nist || []; const first = refs[0];
+    const si = first ? DOCSECS.findIndex(s => s.k === secOfPage(first.page)) : -1;
+    return `<ol class="np">
+      <li><h4>Where this is in the document</h4>${first ? `<p>${esc(first.sec)}, on page ${first.page} of the official document.${si >= 0 ? ` That is part ${si + 1} of ${DOCSECS.length}.` : ""}</p>
+        <a class="btn sm" href="#/csf/${secOfPage(first.page)}#p${first.page}">${ic("bookopen")} Open that page</a>` : `<p>This lesson is background knowledge. The CSF expects you to know it, so it is not in one place in the document.</p>`}</li>
+      ${L.relate || L.why ? `<li><h4>Why it matters for the CSF</h4><p>${plainCodes(L.relate || L.why)}</p></li>` : ""}
+      ${refs.length ? `<li><h4>NIST's exact words</h4>${refs.map(r => `<blockquote class="npq">${r.core ? `<b>${esc(r.core)}</b> ${esc(r.text.slice(r.core.length + 1))}` : hlText(r.text, r.hl).replace("<mark>", '<mark class="key">')}<cite>${esc(r.sec)} · page ${r.page} · <a href="#/csf/${secOfPage(r.page)}#p${r.page}">read around it</a></cite></blockquote>`).join("")}</li>` : ""}
+    </ol>`;
+  }
+  function showNist(m, li, L) {
+    openDrawer("nist", "In the NIST document", nistPanel(m, li, L)); markWords(dbody); syncNistBtn();
+    $$("a", dbody).forEach(a => a.addEventListener("click", () => { if (innerWidth < 1300) closeDrawer(); }));
+  }
+
+  /* ---------------- notes: one button on every page, kept day by day ---------------- */
+  const dayKey = t => new Date(t).toISOString().slice(0, 10);
+  function migrateNotes() {
+    if (S.jnlMig) return; S.jnl = S.jnl || [];
+    Object.entries(S.notes || {}).forEach(([k, n]) => { if (!n || !(n.text || "").trim()) return;
+      const page = k === "scratch" ? "" : `#/m/${k.split(":")[0]}/${k.split(":")[1]}`;
+      S.jnl.push({ id: "old-" + k, d: n.at ? dayKey(n.at) : "earlier", at: n.at || 0, page, title: n.title || (k === "scratch" ? "Scratchpad" : k), text: n.text }); });
+    S.jnlMig = 1; save();
+  }
+  migrateNotes();
+  const pageTitle = () => { const last = $$("#pagebar .crumbs > span:not(.sep):not(.pg), #pagebar .crumbs > a").pop(); const h = $("#app h2, #app .h1"); return ($(".lesson .lhead h2")?.textContent || last?.textContent || h?.textContent || "nistcsfhub").trim(); };
+  const fmtDay = d => { if (d === "earlier") return "Earlier"; const t = today(); const y = new Date(); y.setDate(y.getDate() - 1);
+    if (d === t) return "Today"; if (d === y.toISOString().slice(0, 10)) return "Yesterday"; return new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
+  function showNotes() {
+    S.jnl = S.jnl || []; const page = location.hash || "#/"; const d = today();
+    let cur = S.jnl.find(n => n.d === d && n.page === page);
+    const todays = S.jnl.filter(n => n.d === d && n !== cur && (n.text || "").trim());
+    openDrawer("notes", "My notes", `<p class="fine" style="margin-top:0">${fmtDay(d)} · this page: <b>${esc(pageTitle())}</b></p>
+      <textarea id="jtxt" placeholder="Write what you learned here, in your own words, and one question you still have.">${esc(cur?.text || "")}</textarea>
+      <p class="fine" id="jsaved">${cur?.at ? "Saved " + new Date(cur.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Saved automatically, by day and page."}</p>
+      ${todays.length ? `<h4 class="jh">Your other notes today</h4><ul class="jlist">${todays.map(n => `<li><a href="${n.page || "#/notes"}">${esc(n.title)}</a><p>${esc(n.text.slice(0, 140))}${n.text.length > 140 ? "…" : ""}</p></li>`).join("")}</ul>` : ""}
+      <a class="btn sm" href="#/notes">${ic("pen")} All notes, day by day</a>`);
+    const ta = $("#jtxt"); ta.focus();
+    ta.addEventListener("input", () => {
+      if (!cur) { cur = { id: "n" + Date.now(), d, at: Date.now(), page, title: pageTitle(), text: "" }; S.jnl.push(cur); }
+      cur.text = ta.value; cur.at = Date.now(); if (!ta.value.trim()) { S.jnl = S.jnl.filter(n => n !== cur); cur = null; }
+      touch(); save(); $("#jsaved").textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    });
+    $$(".jlist a, #dbody > a.btn", dbody).forEach(a => a.addEventListener("click", closeDrawer));
+  }
+  document.addEventListener("click", e => { if (e.target.closest("[data-notes]")) drawerKind === "notes" ? closeDrawer() : showNotes(); });
+
   /* ---------------- page header bar ---------------- */
   const pagebar = $("#pagebar");
   function renderPagebar(v, a, b) {
@@ -1440,14 +1439,14 @@
     if (v === "m" && mod(a)) { const p = modProgress(mod(a)); right = `<span class="pbstat"><span class="pbbar"><i style="width:${p.pct}%"></i></span>${p.d} of ${p.n} lessons in this module</span>`; }
     else { const pct = Math.round(doneLessons() / allLessons() * 100); const nx = nextLesson(); const st = streak(); const nb = Object.keys(S.badges || {}).length;
       right = `<span class="pbstat"><span class="pbbar"><i style="width:${pct}%"></i></span>${pct}% of the course</span>${st ? `<span class="pbstat">${ic("flame")}${st}-day streak</span>` : ""}<a class="pbstat" href="#/progress">${ic("award")}${nb} badge${nb === 1 ? "" : "s"}</a>${nx && v && !["learn", "progress"].includes(v) ? `<a class="btn sm pri" href="#/m/${nx[0].id}/${nx[1]}">Continue ${ic("chevr")}</a>` : ""}`; }
-    pagebar.innerHTML = `<nav class="crumbs" aria-label="You are here">${crumbs.join(`<span class="sep" aria-hidden="true">/</span>`)}</nav><div class="pbright">${right}</div>`;
+    pagebar.innerHTML = `<nav class="crumbs" aria-label="You are here">${crumbs.join(`<span class="sep" aria-hidden="true">/</span>`)}</nav><div class="pbright">${right}<button type="button" class="btn sm pbnotes" data-notes>${ic("pen")} Notes</button></div>`;
   }
   function route() {
     keyHandler = null; tip.style.display = "none";
     const h = location.hash.replace(/^#\/?/, ""); const [path, anchor] = h.split("#"); const parts = path.split("/").filter(Boolean);
     const [v, a, b] = parts;
     $$("nav.site a, a.who").forEach(x => x.toggleAttribute("aria-current", x.getAttribute("href") === "#/" + (v === "m" ? "learn" : v === "map" ? "maps" : v === "test" ? "test/" + (a || "1") : v === "badges" ? "progress" : (v || ""))));
-    setSide(false); if (!modal.hidden) closeModal();
+    setSide(false); if (!modal.hidden) closeModal(); closeDrawer();
     app.classList.remove("view-in"); void app.offsetWidth; app.classList.add("view-in");
     if (!v) views.home();
     else if (v === "m") views.module(a, b);
