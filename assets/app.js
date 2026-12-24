@@ -910,40 +910,83 @@
     }
     return best;
   };
+  const levelReq = (lvl, label) => { const ms = D.modules.filter(m => m.level === lvl); const n = ms.reduce((a, m) => a + m.lessons.length, 0), d = ms.reduce((a, m) => a + modProgress(m).d, 0); return { t: `Finish every lesson in ${label}`, have: d, need: n, href: "#/learn" }; };
+  const cnt = (t, have, need, href, unit) => ({ t, have: Math.min(have, need), need, href, unit });
+  const ivKnown = () => Object.keys(S.iv || {}).length;
+  const docSecs = () => Object.keys(S.docRead || {}).filter(k => S.docRead[k]).length;
+  const docMins = () => Math.floor(Object.values(S.docTime || {}).reduce((a, v) => a + v, 0) / 60);
+  const lessonNotes = () => Object.keys(S.notes || {}).filter(k => k !== "scratch" && (S.notes[k].text || "").trim()).length;
+  const checksOk = () => Object.values(S.checks || {}).filter(c => c.ok).length;
   const MASTERY = [
-    ...D.core.map((f, i) => { const mid = String(9 + i).padStart(2, "0"); return { id: "fn-" + f.id, title: f.name.charAt(0) + f.name.slice(1).toLowerCase(), kind: "Function badge", fn: f.id, icon: FN_ICON[f.id], col: FN_COL[f.id],
+    // Milestones: the original set, ids kept so earned ones stay earned
+    { id: "m:First step", group: "start", title: "First step", kind: "Milestone", icon: "rocket", col: "#2952cc", proof: "Completed a first lesson", reqs: () => [cnt("Complete any lesson", doneLessons(), 1, "#/learn")] },
+    { id: "m:Foundations", group: "start", title: "Foundations", kind: "Milestone", icon: "blocks", col: "#475467", proof: "Finished Level 1", reqs: () => [levelReq("foundations", "Level 1 (Foundations)")] },
+    { id: "m:Read the source", group: "start", title: "Read the source", kind: "Milestone", icon: "book", col: "#0e7490", proof: "Finished Level 2", reqs: () => [levelReq("essentials", "Level 2 (CSF essentials)")] },
+    { id: "m:Governor", group: "start", title: "Governor", kind: "Milestone", icon: "landmark", col: "#b7791f", proof: "Marked every GOVERN outcome as known", reqs: () => { const s = SUBS.filter(x => x.fn === "GV"); return [cnt("Mark every GOVERN outcome as known in the Core explorer", s.filter(x => S.core[x.id] === "known").length, s.length, "#/core")]; } },
+    { id: "m:Core master", group: "start", title: "Core master", kind: "Milestone", icon: "target", col: "#344054", proof: "Marked all 106 outcomes as known", reqs: () => [cnt("Mark all 106 outcomes as known in the Core explorer", known(), 106, "#/core")] },
+    { id: "m:Profiler", group: "start", title: "Profiler", kind: "Milestone", icon: "map", col: "#2952cc", proof: "Rated 20 outcomes in a Profile", reqs: () => [cnt("Rate at least 20 outcomes in the Profile builder", Object.keys((S.profiles[S.active] || { rows: {} }).rows).length, 20, "#/profile")] },
+    { id: "m:On a roll", group: "start", title: "On a roll", kind: "Milestone", icon: "flame", col: "#d4572a", proof: "Studied seven days in a row", reqs: () => [cnt("Study seven days in a row", streak(), 7, "#/learn")] },
+    { id: "m:Card shark", group: "start", title: "Card shark", kind: "Milestone", icon: "cards", col: "#7c5cdb", proof: "Reviewed 100 flashcards", reqs: () => [cnt("Review 100 flashcards", Object.keys(S.cards || {}).length, 100, "#/cards")] },
+    { id: "m:Sharp", group: "start", title: "Sharp", kind: "Milestone", icon: "check", col: "#169b74", proof: "Answered 50 lesson questions correctly", reqs: () => [cnt("Answer 50 lesson questions correctly", checksOk(), 50, "#/learn")] },
+    { id: "m:Mindful player", group: "start", title: "Mindful player", kind: "Milestone", icon: "gamepad", col: "#0f766e", proof: "Played ten practice games", reqs: () => [cnt("Play ten practice games", (S.game || {}).played || 0, 10, "#/games")] },
+    { id: "m:Graduate", group: "start", title: "Graduate", kind: "Milestone", icon: "award", col: "#9a6b00", proof: "Finished every module", reqs: () => [cnt("Finish every lesson in all 20 modules", doneLessons(), allLessons(), "#/learn")] },
+    // Study habits
+    { id: "doc-reader", group: "start", title: "Document reader", kind: "Milestone", icon: "bookopen", col: "#1d4ed8", proof: "Read every section of the CSF 2.0 document", reqs: () => [cnt("Mark all 9 sections of the CSF 2.0 document as read", docSecs(), DOCSECS.length, "#/csf")] },
+    { id: "deep-reader", group: "start", title: "Deep reader", kind: "Milestone", icon: "clock", col: "#155e75", proof: "Spent two hours reading the official document", reqs: () => [cnt("Spend 120 minutes reading the CSF 2.0 document", docMins(), 120, "#/csf", " min")] },
+    { id: "note-taker", group: "start", title: "Note taker", kind: "Milestone", icon: "pen", col: "#6941c6", proof: "Wrote notes for ten lessons", reqs: () => [cnt("Write your own notes in ten lessons", lessonNotes(), 10, "#/notes")] },
+    // The six Functions
+    ...D.core.map((f, i) => { const mid = String(9 + i).padStart(2, "0"); return { id: "fn-" + f.id, group: "fn", title: f.name.charAt(0) + f.name.slice(1).toLowerCase(), kind: "Function badge", fn: f.id, icon: FN_ICON[f.id], col: FN_COL[f.id],
       proof: `Finished every ${f.name} lesson and scored 80%+ on its quiz`, reqs: () => [lessonsReq(mid), quizReq(mid)] }; }),
-    { id: "profiles", title: "Organizational Profiles", kind: "Skill badge", icon: "grid", col: "#2952cc",
+    // Skills
+    { id: "profiles", group: "skill", title: "Organizational Profiles", kind: "Skill badge", icon: "grid", col: "#2952cc",
       proof: "Built a Current and Target Profile across all six Functions and prioritized its gaps",
       reqs: () => { const p = profStats(); return [lessonsReq("15"),
         { t: "In the Profile builder, rate both Current and Target for at least 20 outcomes", have: Math.min(p.both, 20), need: 20, href: "#/profile" },
         { t: "Cover all 6 Functions in that Profile", have: p.fns, need: 6, href: "#/profile" },
         { t: "Give a priority to at least 5 gaps (Target higher than Current)", have: Math.min(p.prio, 5), need: 5, href: "#/profile" }]; } },
-    { id: "tiers", title: "CSF Tiers", kind: "Skill badge", icon: "layers", col: "#0e7490",
+    { id: "tiers", group: "skill", title: "CSF Tiers", kind: "Skill badge", icon: "layers", col: "#0e7490",
       proof: "Finished the Tiers lessons, scored 80%+ on the quiz and assessed an organization's Tier",
       reqs: () => [lessonsReq("16"), quizReq("16"), { t: "Use the Tier check to choose a Tier for both governance and management", have: ["governance", "management"].filter(k => (S.tierPick || {})[k]).length, need: 2, href: "#/tiers" }] },
-    { id: "foundations", title: "GRC Foundations", kind: "Level badge", icon: "blocks", col: "#475467",
+    { id: "case-solver", group: "skill", title: "Case solver", kind: "Skill badge", icon: "alert", col: "#c4320a", proof: "Worked through every real incident case study", reqs: () => [lessonsReq("18")] },
+    { id: "interview-ready", group: "skill", title: "Interview ready", kind: "Skill badge", icon: "mic", col: "#7a2e8e", proof: "Can answer 20 interview questions on CSF 2.0", reqs: () => [cnt("On the Interview questions page, mark 20 questions as \"I can answer this\"", ivKnown(), 20, "#/interview")] },
+    // Levels and mastery
+    { id: "foundations", group: "top", title: "GRC Foundations", kind: "Level badge", icon: "blocks", col: "#475467",
       proof: "Scored 80%+ on the Level 1 practice test",
       reqs: () => [{ t: "Score 80% or more on the Level 1 practice test", have: Math.min((S.tests?.["1"]?.best) ?? 0, 80), need: 80, unit: "%", shown: S.tests?.["1"] ? `best ${S.tests["1"].best}%` : "not taken yet", href: "#/test/1" }] },
-    { id: "core", title: "CSF Core", kind: "Master badge", icon: "target", col: "#101828",
+    { id: "core", group: "top", title: "CSF Core", kind: "Master badge", icon: "target", col: "#101828",
       proof: "Earned all six Function badges",
-      reqs: () => [{ t: "Earn all six Function badges", have: D.core.filter(f => (S.badges || {})["fn-" + f.id]).length, need: 6, href: "#/badges" }] },
+      reqs: () => [{ t: "Earn all six Function badges", have: D.core.filter(f => (S.badges || {})["fn-" + f.id]).length, need: 6, href: "#/progress" }] },
   ];
+  const BGROUPS = [["start", "Milestones"], ["fn", "The six Functions"], ["skill", "Skills"], ["top", "Levels and mastery"]];
   const reqDone = r => r.have >= r.need;
   const badgeState = b => { const rs = b.reqs(); const got = !!(S.badges || {})[b.id]; const pct = Math.round(rs.reduce((a, r) => a + Math.min(1, r.have / r.need), 0) / rs.length * 100); return { rs, got, pct: got ? 100 : pct, ready: rs.every(reqDone) }; };
-  const emblem = (b, size = 96, dim = false) => { const c = dim ? "#98a2b3" : b.col; return `<svg class="emblem" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6 106 32v56L60 114 14 88V32z" fill="${dim ? "none" : c}" fill-opacity="${dim ? 0 : .12}" stroke="${c}" stroke-width="4"/><path d="M60 18 96 38v44L60 102 24 82V38z" fill="${dim ? "none" : c}" stroke="${c}" stroke-width="${dim ? 2 : 0}" stroke-dasharray="${dim ? "4 4" : "0"}"/><g transform="translate(36 36) scale(2)" fill="none" stroke="${dim ? c : "#fff"}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[b.icon] || ""}</g></svg>`; };
-  // Shareable 1080x1080 card. Deliberately not styled like a certificate and carries no NIST logo.
+  const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const m = v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f); return "#" + [m(r), m(g), m(b)].map(v => v.toString(16).padStart(2, "0")).join(""); };
+  // One badge family: a faceted hexagon medal. Earned = full colour; locked = quiet outline.
+  const medal = (b, locked, uid) => { const c = b.col, lt = shade(c, .28), dk = shade(c, -.32);
+    const icon = `<g transform="translate(36 37) scale(2)" fill="none" stroke="${locked ? "currentColor" : "#fff"}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[b.icon] || ""}</g>`;
+    if (locked) return `<path d="M60 8 105 34v52L60 112 15 86V34z" fill="var(--panel2)" stroke="var(--line)" stroke-width="2.5"/><path d="M60 19 95 39.5v41L60 101 25 80.5v-41z" fill="none" stroke="var(--line)" stroke-width="1.5"/><g style="color:var(--soft);opacity:.75">${icon}</g>`;
+    return `<defs><linearGradient id="g${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${dk}"/></linearGradient><linearGradient id="r${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="${shade(c, .55)}"/><stop offset="1" stop-color="${shade(c, -.15)}"/></linearGradient></defs>
+      <path d="M60 4 109 32v56L60 116 11 88V32z" fill="url(#r${uid})"/><path d="M60 11 102.5 35.5v49L60 109 17.5 84.5v-49z" fill="url(#g${uid})"/>
+      <path d="M60 11 102.5 35.5 60 60 17.5 35.5z" fill="#fff" opacity=".10"/><path d="M60 21 93.5 40.5v39L60 99 26.5 79.5v-39z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>${icon}`; };
+  let medalN = 0;
+  const emblem = (b, size = 96, dim = false) => `<svg class="emblem" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">${medal(b, dim, "e" + (++medalN))}</svg>`;
+  const ring = (pct, size = 116) => { const r = size / 2 - 3, C = 2 * Math.PI * r;
+    return `<svg class="bring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--hot)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C * pct / 100} ${C}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`; };
+  // Shareable 1080x1080 image. Not styled like a certificate and carries no NIST logo.
   const badgeCard = b => { const d = (S.badges || {})[b.id] || today(); const nm = (S.badgeName || "").trim();
-    const e = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><rect width="1080" height="1080" fill="#f6f7f9"/><rect x="60" y="60" width="960" height="960" rx="48" fill="#fff" stroke="#e2e6ec" stroke-width="3"/><rect x="60" y="60" width="960" height="18" rx="9" fill="${b.col}"/>
-      <g transform="translate(390 170) scale(2.5)"><path d="M60 6 106 32v56L60 114 14 88V32z" fill="${b.col}" fill-opacity=".12" stroke="${b.col}" stroke-width="4"/><path d="M60 18 96 38v44L60 102 24 82V38z" fill="${b.col}"/><g transform="translate(36 36) scale(2)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[b.icon]}</g></g>
-      <text x="540" y="560" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="30" font-weight="600" letter-spacing="4" fill="#667085">${e(b.kind.toUpperCase())}</text>
-      <text x="540" y="640" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="70" font-weight="700" fill="#101828">${e(b.title)}</text>
-      <text x="540" y="700" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="28" fill="#344054">NIST CSF 2.0 learning path</text>
-      <foreignObject x="170" y="730" width="740" height="110"><div xmlns="http://www.w3.org/1999/xhtml" style="font:26px/1.45 Inter,Segoe UI,Arial,sans-serif;color:#475467;text-align:center">${e(b.proof)}</div></foreignObject>
-      ${nm ? `<text x="540" y="880" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="34" font-weight="600" fill="#101828">${e(nm)}</text>` : ""}
-      <text x="540" y="${nm ? 925 : 900}" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" fill="#667085">Earned ${e(d)} · nistcsfhub, a personal learning library</text>
-      <text x="540" y="975" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="20" fill="#98a2b3">Self-study badge. Not an official NIST credential.</text></svg>`; };
+    const e = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); const F = 'font-family="Inter,Segoe UI,Arial,sans-serif"';
+    const dk = shade(b.col, -.55), dk2 = shade(b.col, -.75);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><defs><radialGradient id="bg" cx=".5" cy=".36" r=".75"><stop offset="0" stop-color="${dk}"/><stop offset="1" stop-color="${dk2}"/></radialGradient><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${shade(b.col, .2)}" stop-opacity=".45"/><stop offset="1" stop-color="${b.col}" stop-opacity="0"/></radialGradient></defs>
+      <rect width="1080" height="1080" fill="url(#bg)"/><circle cx="540" cy="390" r="330" fill="url(#glow)"/>
+      <rect x="40" y="40" width="1000" height="1000" rx="36" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+      <text x="540" y="128" text-anchor="middle" ${F} font-size="26" font-weight="600" letter-spacing="8" fill="#fff" fill-opacity=".6">NIST CSF 2.0 · ${e(b.kind.toUpperCase())}</text>
+      <g transform="translate(330 170) scale(3.5)">${medal(b, false, "dl")}</g>
+      <text x="540" y="715" text-anchor="middle" ${F} font-size="82" font-weight="700" fill="#fff">${e(b.title)}</text>
+      ${nm ? `<text x="540" y="790" text-anchor="middle" ${F} font-size="36" font-weight="500" fill="#fff" fill-opacity=".85">${e(nm)}</text>` : ""}
+      <line x1="440" x2="640" y1="${nm ? 840 : 790}" y2="${nm ? 840 : 790}" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
+      <text x="540" y="${nm ? 890 : 840}" text-anchor="middle" ${F} font-size="26" fill="#fff" fill-opacity=".7">Earned ${e(d)}</text>
+      <text x="540" y="990" text-anchor="middle" ${F} font-size="22" fill="#fff" fill-opacity=".5">nistcsfhub · self-study badge, not an official NIST credential</text></svg>`; };
   const downloadBadge = b => {
     const svg = badgeCard(b); const img = new Image();
     img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 1080; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
@@ -952,39 +995,38 @@
     img.onerror = () => { const a = document.createElement("a"); a.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); a.download = `nistcsfhub-badge-${b.id}.svg`; a.click(); };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   };
-  function showBadge(b, fresh) {
-    openModal(`<div class="bmodal"><p class="kicker">${fresh ? "New badge earned" : b.kind}</p>${emblem(b, 132)}<h2 class="h2" id="mtitle">${esc(b.title)}</h2><p class="soft">${esc(b.proof)}.</p>
-      <p class="fine">Earned ${esc(S.badges[b.id])}</p>
-      <label class="bname"><span>Name on the downloaded badge (optional)</span><input type="text" id="bname" value="${esc(S.badgeName || "")}" placeholder="Your name" maxlength="40"></label>
-      <div class="row" style="justify-content:center"><button class="btn pri" type="button" id="bdl">${ic("file")} Download badge</button><a class="btn" href="#/badges">All badges</a></div>
-      <p class="fine">A self-study badge from this site, not an official NIST credential.</p></div>`);
-    $("#bname").addEventListener("input", e => { S.badgeName = e.target.value; save(); });
-    $("#bdl").addEventListener("click", () => downloadBadge(b));
+  function showBadge(b, fresh, more = 0) {
+    const st = badgeState(b); const got = st.got;
+    openModal(`<div class="bmodal"><div class="bhero" style="--bc:${b.col}">${emblem(b, 148, !got)}</div>
+      <p class="kicker">${fresh ? "New badge earned" : esc(b.kind)}</p><h2 class="h2" id="mtitle">${esc(b.title)}</h2>
+      ${got ? `<p class="soft">${esc(b.proof)}.</p><p class="fine">Earned ${esc(S.badges[b.id])}</p>
+        <div class="bdl"><label class="bname"><span>Name on the image (optional)</span><input type="text" id="bname" value="${esc(S.badgeName || "")}" placeholder="Your name" maxlength="40"></label>
+        <button class="btn pri" type="button" id="bdl">${ic("file")} Download badge</button></div>
+        ${more ? `<p class="fine">You also earned ${more} more badge${more === 1 ? "" : "s"}. See them in <a href="#/progress">My progress</a>.</p>` : ""}`
+      : `<p class="soft">${st.pct}% of the way there. Here is what this badge needs:</p>
+        <ol class="breqs">${st.rs.map(r => `<li class="${reqDone(r) ? "ok" : ""}"><span class="bk">${reqDone(r) ? ic("check") : ""}</span><span><a href="${r.href}">${esc(r.t)}</a><small>${r.shown || `${r.have}${r.unit || ""} of ${r.need}${r.unit || ""}`}</small></span></li>`).join("")}</ol>`}
+      <p class="fine bnote">Self-study badge from this site, not an official NIST credential.</p></div>`);
+    $$(".breqs a", mbody).forEach(a => a.addEventListener("click", () => closeModal()));
+    if (got) { $("#bname").addEventListener("input", e => { S.badgeName = e.target.value; save(); }); $("#bdl").addEventListener("click", () => downloadBadge(b)); }
   }
   let badgeQ = [];
   function checkBadges() {
     S.badges = S.badges || {};
-    let changed = false;
-    // master badge depends on the others, so check twice
-    for (let pass = 0; pass < 2; pass++) MASTERY.forEach(b => { if (!S.badges[b.id] && b.reqs().every(reqDone)) { S.badges[b.id] = today(); changed = true; badgeQ.push(b); } });
-    if (changed) save();
-    if (badgeQ.length && modal.hidden) { const b = badgeQ.shift(); showBadge(b, true); }
+    const fresh = [];
+    // the master badge depends on the others, so check twice
+    for (let pass = 0; pass < 2; pass++) MASTERY.forEach(b => { if (!S.badges[b.id] && b.reqs().every(reqDone)) { S.badges[b.id] = today(); fresh.push(b); } });
+    if (fresh.length) { save(); badgeQ.push(fresh); }
+    if (badgeQ.length && modal.hidden) { const g = badgeQ.shift(); showBadge(g[0], true, g.length - 1); }
   }
-  views.badges = () => {
-    S.badges = S.badges || {};
-    const card = b => { const st = badgeState(b);
-      return `<article class="panel bcard ${st.got ? "got" : ""}">${emblem(b, 76, !st.got)}<div class="bmain"><p class="kicker">${b.kind}</p><h3>${esc(b.title)}</h3>
-        ${st.got ? `<p class="fine">Earned ${esc(S.badges[b.id])}</p><div class="row"><button class="btn sm pri" type="button" data-show="${b.id}">View and download</button></div>`
-          : `${bar(st.pct)}<ul class="breqs">${st.rs.map(r => `<li class="${reqDone(r) ? "ok" : ""}">${ic(reqDone(r) ? "check" : "chevr")}<span><a href="${r.href}">${esc(r.t)}</a><small>${r.shown || (r.unit ? `${r.have}${r.unit} of ${r.need}${r.unit}` : `${r.have} of ${r.need}`)}</small></span></li>`).join("")}</ul>`}</div></article>`; };
+  const badgeShelf = () => {
     const got = MASTERY.filter(b => S.badges[b.id]).length;
-    app.innerHTML = `<p class="kicker">Your achievements</p><h1 class="h1">Badges</h1>
-      <p class="lede">Badges show understanding, not clicks. Each one needs finished lessons <b>and</b> proof: a quiz or test score, or a Profile you actually built. When you earn one, you can download it as an image to share.</p>
-      <p class="soft">${got} of ${MASTERY.length} earned</p>
-      <h2 class="h2 sect">The six Functions</h2><div class="bgrid">${MASTERY.filter(b => b.fn).map(card).join("")}</div>
-      <h2 class="h2 sect">Skills and levels</h2><div class="bgrid">${MASTERY.filter(b => !b.fn).map(card).join("")}</div>
-      <p class="fine sect">Badges are saved in this browser. Earned badges stay earned. They are self-study badges, not official NIST credentials.</p>`;
-    $$("[data-show]", app).forEach(x => x.addEventListener("click", () => showBadge(MASTERY.find(b => b.id === x.dataset.show), false)));
+    const tile = b => { const st = badgeState(b);
+      return `<button type="button" class="btile ${st.got ? "got" : ""}" data-show="${b.id}" aria-label="${esc(b.title)}: ${st.got ? "earned" : st.pct + "% done"}. Open details">
+        <span class="bmed">${st.got || !st.pct ? "" : ring(st.pct, 104)}${emblem(b, st.got ? 96 : 76, !st.got)}</span><b>${esc(b.title)}</b><small>${st.got ? "Earned" : st.pct ? st.pct + "%" : "Not started"}</small></button>`; };
+    return `<section class="panel pad sect" id="badges"><div class="spread"><h2 class="h2">Badges</h2><span class="fine">${got} of ${MASTERY.length} earned · tap a badge for details</span></div>
+      ${BGROUPS.map(([g, t]) => `<h3 class="bgh">${t}</h3><div class="bshelf">${MASTERY.filter(b => b.group === g).map(tile).join("")}</div>`).join("")}</section>`;
   };
+  views.badges = () => { views.progress(); requestAnimationFrame(() => $("#badges")?.scrollIntoView({ block: "start" })); };
 
   /* ---------------- history + welcome back ---------------- */
   const ago = t => { const s = (Date.now() - t) / 1000; if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`; if (s < 86400) return `${Math.round(s / 3600)} h ago`; const d = Math.round(s / 86400); return d === 1 ? "yesterday" : `${d} days ago`; };
@@ -1150,24 +1192,7 @@
     const days = new Set(S.days);
     const cal = []; const d0 = new Date(); d0.setDate(d0.getDate() - 7 * 16 + 1 - d0.getDay());
     for (let i = 0; i < 7 * 17; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); if (d > new Date()) break; const k = d.toISOString().slice(0, 10); cal.push(`<i class="${days.has(k) ? "on" : ""}" title="${k}${days.has(k) ? " · studied" : ""}"></i>`); }
-    const modDone = lvl => D.modules.filter(m => m.level === lvl).every(m => modProgress(m).pct === 100);
-    const fnKnown = id => SUBS.filter(s => s.fn === id).every(s => S.core[s.id] === "known");
-    const prof = S.profiles[S.active] || { rows: {} };
     S.badges = S.badges || {};
-    const BADGES = [
-      ["rocket", "First step", "Complete a lesson", doneLessons() > 0],
-      ["blocks", "Foundations", "Finish Level 1", modDone("foundations")],
-      ["book", "Read the source", "Finish Level 2", modDone("essentials")],
-      ["landmark", "Governor", "Know all of GOVERN", fnKnown("GV")],
-      ["target", "Core master", "Know all 106 outcomes", known() === 106],
-      ["map", "Profiler", "Rate 20+ outcomes in a Profile", Object.keys(prof.rows).length >= 20],
-      ["flame", "On a roll", "7-day streak", streak() >= 7],
-      ["cards", "Card shark", "See 100 flashcards", seenCards >= 100],
-      ["check", "Sharp", "50 correct answers", checksOk >= 50],
-      ["gamepad", "Mindful player", "Play 10 games", S.game.played >= 10],
-      ["award", "Graduate", "Finish every module", D.modules.every(m => modProgress(m).pct === 100)],
-    ];
-    BADGES.forEach(b => { if (b[3] && !S.badges["m:" + b[1]]) { S.badges["m:" + b[1]] = today(); save(); } });
     app.innerHTML = `<p class="kicker">Tracker</p><h1 class="h1">My progress</h1><p class="lede">Everything you've done, in one place. Click any square in the Core map to change its status.</p>
     <div class="grid g3 sect" style="align-items:stretch">
       <div class="panel pad" style="display:grid;place-items:center;text-align:center"><svg class="ring" viewBox="0 0 150 150" role="img" aria-label="${pct}% of lessons complete"><defs><linearGradient id="rg"><stop offset="0" stop-color="var(--hot)"/><stop offset="1" stop-color="var(--alt)"/></linearGradient></defs><circle class="bg" cx="75" cy="75" r="62"/><circle class="fg" cx="75" cy="75" r="62" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 75 75)"/><text x="75" y="85" text-anchor="middle">${pct}%</text></svg><p class="fine">${doneLessons()} of ${allLessons()} lessons</p></div>
@@ -1182,7 +1207,8 @@
       <div><div class="panel pad"><h2 class="h2">Quiz bests</h2>${Object.keys(S.quiz).length ? Object.entries(S.quiz).map(([k, v]) => `<div class="hrow" style="grid-template-columns:minmax(0,1fr) 120px 50px"><span>${esc(mod(k) ? "Module " + k : k)}</span>${bar(v)}<span>${v}%</span></div>`).join("") : `<p class="soft">No quizzes yet. <a href="#/quiz">Take one</a>.</p>`}</div>
       <div class="panel pad sect"><h2 class="h2">Games</h2><p>Zen sort best streak <b>${S.game.zenBest}</b> · Memory best <b>${S.game.mem ?? "–"}</b> moves · Incidents handled <b>${S.game.flow}</b></p><button class="btn sm" type="button" id="pl">Play now</button></div></div>
     </section>
-    <section class="sect"><div class="row" style="justify-content:space-between"><h2 class="h2">Milestones</h2><a class="btn" href="#/badges">${ic("award")} Mastery badges</a></div><div class="badges">${BADGES.map(b => `<div class="badge ${b[3] || (S.badges || {})["m:" + b[1]] ? "got" : ""}"><span class="em">${ic(b[0])}</span><b>${b[1]}</b><small>${b[2]}${b[3] || (S.badges || {})["m:" + b[1]] ? " ✓" : ""}</small></div>`).join("")}</div></section>`;
+    ${badgeShelf()}`;
+    $$("[data-show]", app).forEach(x => x.addEventListener("click", () => showBadge(MASTERY.find(b => b.id === x.dataset.show), false)));
     $$(".heat button").forEach(b => b.addEventListener("click", () => { const id = b.dataset.id; const nx = { undefined: "learning", learning: "known", known: undefined }[S.core[id]]; if (nx) S.core[id] = nx; else delete S.core[id]; touch(); save(); views.progress(); }));
     $("#pl").addEventListener("click", () => $("#fab").click());
   };
@@ -1395,11 +1421,29 @@
   };
   addEventListener("hashchange", stopVoice);
 
+  /* ---------------- page header bar ---------------- */
+  const pagebar = $("#pagebar");
+  function renderPagebar(v, a, b) {
+    if (!pagebar) return;
+    const cur = $("nav.site a[aria-current]");
+    let group = "", label = "";
+    if (cur) { let p = cur.previousElementSibling; while (p && !p.classList.contains("nh")) p = p.previousElementSibling; group = p ? p.textContent.trim() : ""; label = cur.textContent.trim(); }
+    const crumbs = [`<a href="#/">Home</a>`];
+    if (v === "m" || v === "map") { const m = mod(a); crumbs.push(`<a href="#/learn">Learning path</a>`); if (m) crumbs.push(`<span>Module ${m.id} · ${esc(m.title)}</span>`); }
+    else if (v === "whoami") crumbs.push(`<span>About me</span>`);
+    else if (v && label) { if (group) crumbs.push(`<span class="pg">${esc(group)}</span>`); crumbs.push(`<span>${esc(label)}</span>`); }
+    else if (v) crumbs.push(`<span>${esc(v.charAt(0).toUpperCase() + v.slice(1))}</span>`);
+    let right;
+    if (v === "m" && mod(a)) { const p = modProgress(mod(a)); right = `<span class="pbstat"><span class="pbbar"><i style="width:${p.pct}%"></i></span>${p.d} of ${p.n} lessons in this module</span>`; }
+    else { const pct = Math.round(doneLessons() / allLessons() * 100); const nx = nextLesson(); const st = streak(); const nb = Object.keys(S.badges || {}).length;
+      right = `<span class="pbstat"><span class="pbbar"><i style="width:${pct}%"></i></span>${pct}% of the course</span>${st ? `<span class="pbstat">${ic("flame")}${st}-day streak</span>` : ""}<a class="pbstat" href="#/progress">${ic("award")}${nb} badge${nb === 1 ? "" : "s"}</a>${nx && v !== "learn" ? `<a class="btn sm pri" href="#/m/${nx[0].id}/${nx[1]}">Continue ${ic("chevr")}</a>` : ""}`; }
+    pagebar.innerHTML = `<nav class="crumbs" aria-label="You are here">${crumbs.join(`<span class="sep" aria-hidden="true">/</span>`)}</nav><div class="pbright">${right}</div>`;
+  }
   function route() {
     keyHandler = null; tip.style.display = "none";
     const h = location.hash.replace(/^#\/?/, ""); const [path, anchor] = h.split("#"); const parts = path.split("/").filter(Boolean);
     const [v, a, b] = parts;
-    $$("nav.site a, a.who").forEach(x => x.toggleAttribute("aria-current", x.getAttribute("href") === "#/" + (v === "m" ? "learn" : v === "map" ? "maps" : v === "test" ? "test/" + (a || "1") : (v || ""))));
+    $$("nav.site a, a.who").forEach(x => x.toggleAttribute("aria-current", x.getAttribute("href") === "#/" + (v === "m" ? "learn" : v === "map" ? "maps" : v === "test" ? "test/" + (a || "1") : v === "badges" ? "progress" : (v || ""))));
     setSide(false); if (!modal.hidden) closeModal();
     app.classList.remove("view-in"); void app.offsetWidth; app.classList.add("view-in");
     if (!v) views.home();
@@ -1408,7 +1452,8 @@
     else if (v === "core") { views.core(a || anchor); if (anchor && !a) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" }), 30); }
     else if (views[v]) views[v](a);
     else views.notfound();
-    if (v !== "m" && !(v === "core" && (a || anchor))) window.scrollTo(0, 0);
+    try { renderPagebar(v, a, b); } catch (e) {}
+    if (v !== "m" && v !== "badges" && !(v === "core" && (a || anchor))) window.scrollTo(0, 0);
     document.title = (v ? v.charAt(0).toUpperCase() + v.slice(1) + " · " : "") + "nistcsfhub";
     try { logVisit(v, a, b); } catch (e) {}
     setTimeout(() => { try { checkBadges(); } catch (e) {} }, 400);
