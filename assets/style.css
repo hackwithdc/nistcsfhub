@@ -876,3 +876,35 @@ table th{font-family:var(--sans)!important;letter-spacing:.03em}
 code,kbd,pre,.cid,.code{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace!important}
 .cid{font-size:.92em}
 .term,.term *{font-family:"JetBrains Mono",ui-monospace,monospace!important}
+/* badges */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.bcard{display:flex;gap:16px;padding:18px;align-items:flex-start}
+.bcard .emblem{flex:none}
+.bcard .bmain{flex:1}
+.bcard h3{font-size:18px;margin:2px 0 10px}
+.bcard .bar-p{margin:0 0 10px}
+.breqs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.breqs li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.45}
+.breqs li .ico{width:16px;height:16px;margin-top:2px;color:var(--soft)}
+.breqs li.ok .ico{color:var(--ok)}
+.breqs li a{color:var(--body);text-decoration:none}.breqs li a:hover{color:var(--hot)}
+.breqs li.ok a{color:var(--soft);text-decoration:line-through}
+.breqs small{display:block;color:var(--soft);font-size:12.5px}
+.bcard.got{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.bmodal{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 4px}
+.bmodal .h2{margin:6px 0 0}
+.bname{display:flex;flex-direction:column;gap:4px;width:min(320px,100%);text-align:left;font-size:13px;color:var(--soft);margin:6px 0}
+.bname input{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:15px var(--sans)}
+/* welcome back */
+.wback{display:flex;flex-direction:column;gap:12px}
+.wlast{display:flex;flex-direction:column;gap:4px;padding:16px 18px;text-decoration:none;border-left:3px solid var(--hot)!important}
+.wlast b{font-size:18px;color:var(--ink)}
+.wk{font:600 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--hot)}
+.wh{font-size:14px;margin:8px 0 0;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.whist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.whist li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+.whist li:first-child{border-top:0}
+.whist a{display:flex;flex-direction:column;text-decoration:none;color:var(--ink)}
+.whist a span{font-size:13px;color:var(--soft)}
+.whist small{color:var(--soft);white-space:nowrap}
+.wstats{margin:0}.wno{display:flex;gap:6px;align-items:center}
