@@ -77,20 +77,22 @@ These summaries use widely reported public facts and are simplified for learning
 @nist ID.AM-02
 @nist ID.RA-01
 @nist PR.PS-02
-@intro A patch was available for months, yet 147 million people's data was stolen. This case shows the gap between having a policy and achieving an outcome.
+@intro A fix was available two months before the data theft began, yet the data of more than 145 million people was stolen. This case shows the gap between having a policy and achieving an outcome.
 @relate The failures map to IDENTIFY (ID.AM, ID.RA), PROTECT (PR.PS) and DETECT (DE.CM, DE.AE) in Appendix A. The panel quotes each of those outcomes, so you can compare NIST's wording with what actually happened.
 
 ### What happened
 
 :::flow Equifax breach timeline
-March 2017 | Apache Struts flaw published, patch available
-Not patched | The internet-facing dispute portal was missed
-May–July 2017 | Attackers inside for about 76 days
-July 2017 | Detected, partly due to an expired certificate on a monitoring tool
-Impact | About 147 million people's data exposed
+March 2017 | Apache Struts flaw published, fix available
+Not patched | The online dispute portal was missed
+May–July 2017 | Data taken for about 76 days
+29 July 2017 | Detected after an expired certificate on a monitoring device was renewed
+Impact | Data of at least 145.5 million people in the US
 :::
 
-**What happened.** In March 2017 a critical vulnerability in the Apache Struts web framework was made public, with a patch available. Equifax did not patch one of its internet-facing dispute portals. Attackers exploited it from May 2017 and stayed for weeks, accessing personal data of roughly 147 million people. A security device that should have inspected the traffic was not working because its certificate had expired months earlier, so the data theft went unseen.
+**What happened.** In March 2017 a critical vulnerability in the Apache Struts web framework was made public, with a fix available. Equifax did not patch the server for its online dispute portal. Attackers got in around 10 March 2017 and began taking data on 13 May. They went unseen for about 76 days and took personal data of at least 145.5 million people in the US. A device that should have inspected the network traffic was not working, because its certificate had expired about 10 months before the breach, so the data theft went unseen. The intrusion was found on 29 July 2017, after the certificate was renewed.
+
+Sources: [US GAO report GAO-18-559 (2018)](https://www.gao.gov/assets/700/694347.pdf) · [US House Oversight Committee report (2018)](https://oversight.house.gov/wp-content/uploads/2018/12/Equifax-Report.pdf)
 
 ?? Why did Equifax's data theft go unseen for weeks?
 - The attackers deleted all logs
@@ -143,7 +145,9 @@ Malware on tills | Card data scraped from point-of-sale terminals
 Alerts ignored | Security tools fired, but nobody acted
 :::
 
-**What happened.** Attackers stole network credentials from Target's heating and air-conditioning contractor. They used that access to move into Target's network and install malware on point-of-sale terminals. About 40 million payment cards and the personal details of around 70 million customers were stolen during the holiday season. Target's security monitoring did raise alerts about the malware, but they were not acted on in time.
+**What happened.** Attackers stole network credentials from Fazio Mechanical, Target's heating, air-conditioning and refrigeration contractor, reportedly through emails carrying malware. They used that access to get into Target's network and install malware on point-of-sale terminals. About 40 million payment cards and the personal details of up to 70 million customers were stolen during the 2013 holiday season. Target's security monitoring did raise alerts about the malware, but they were not acted on in time. Target had been certified as PCI DSS compliant in September 2013, a few weeks before the breach.
+
+Source: [US Senate Commerce Committee, "A Kill Chain Analysis of the 2013 Target Data Breach" (2014)](https://www.commerce.senate.gov/services/files/24d3c229-4f2f-405d-b8db-a3a67f183883)
 
 ?? What did Target's security tools do when the malware appeared?
 - Nothing, they had no tools
@@ -182,12 +186,14 @@ Supplier criticality is not about the supplier's size or contract value, it is a
 @why It shows identity controls and business continuity working (or not) together.
 @nist PR.AA-03
 @nist RC.RP-02
-@intro One old VPN password shut down the largest fuel pipeline on the US East Coast. This case shows how cheap controls prevent expensive disasters.
+@intro One old VPN password led to the shutdown of a 5,500-mile US fuel pipeline. This case shows how cheap controls prevent expensive disasters.
 @relate The failures map to PROTECT's identity Category (PR.AA), GOVERN roles (GV.RR) and business context (GV.OC, ID.AM). Each one is a short outcome in Appendix A that would have cost little to achieve.
 
 ### What happened
 
-**What happened.** In May 2021 the DarkSide ransomware group got into Colonial Pipeline, the largest fuel pipeline on the US East Coast, using the password of an old VPN account that did not require multi-factor authentication. The ransomware hit business IT systems. As a precaution, the company shut down pipeline operations for several days, causing fuel shortages and panic buying. It paid a ransom of about 4.4 million US dollars, part of which the US Department of Justice later recovered.
+**What happened.** In May 2021 the DarkSide ransomware group got into Colonial Pipeline, which runs a 5,500-mile fuel pipeline in the US. The attackers used a legacy VPN account that was no longer meant to be in use and that had only a password, with no multi-factor authentication. The ransomware hit business IT systems. On 7 May, as a precaution, the company shut down the whole pipeline to stop the attack spreading to operational systems. All lines were running again on 12 May. Colonial paid a ransom of about 75 bitcoin, reported as about 4.4 million US dollars. The US Department of Justice later seized 63.7 of those bitcoin, worth about 2.3 million dollars at the time.
+
+Sources: [CEO Joseph Blount's written testimony to the US Senate (2021)](https://www.hsgac.senate.gov/imo/media/doc/Testimony-Blount-2021-06-08.pdf) · [Senate hearing transcript (2021)](https://www.govinfo.gov/content/pkg/CHRG-117shrg46569/html/CHRG-117shrg46569.htm) · [US Department of Justice (2021)](https://www.justice.gov/archives/opa/pr/department-justice-seizes-23-million-cryptocurrency-paid-ransomware-extortionists-darkside)
 
 ?? Why did Colonial shut down pipeline operations when the ransomware hit business IT?
 + As a precaution, partly because of uncertainty about which systems supported operations
@@ -226,12 +232,14 @@ Two cheap outcomes (remove unused accounts, require MFA on remote access) would 
 @why It's why CSF 2.0 put so much weight on supply chain risk.
 @nist GV.SC-01
 @nist GV.SC-05
-@intro Around 18,000 customers installed a signed, legitimate-looking update that contained a backdoor. This case shows why "trusted supplier" is not a control.
+@intro Up to 18,000 customers may have installed a signed, legitimate-looking update that contained a backdoor. This case shows why "trusted supplier" is not a control.
 @relate The failures map to PROTECT (PR.PS-06 secure software development, PR.AA, PR.IR), IDENTIFY (ID.RA-09 software integrity) and DETECT. It is a textbook example of the supply chain risk that GV.SC addresses.
 
 ### What happened
 
-**What happened.** Attackers broke into SolarWinds' software build environment and inserted malicious code (later called SUNBURST) into updates of its Orion IT monitoring product. The signed, legitimate-looking updates were installed by around 18,000 customers. The attackers then selectively went deeper into a smaller number of high-value targets, including US government agencies and technology companies.
+**What happened.** Attackers broke into the build system for SolarWinds' Orion IT monitoring product and inserted malicious code (later called SUNBURST) into its updates. The code was not in Orion's source code, only in the built updates released between March and June 2020. SolarWinds told US regulators that fewer than 18,000 customers may have installed an affected update. The attackers then selectively went deeper into a much smaller number of high-value targets, including US government agencies and technology companies.
+
+Source: [SolarWinds filing to the US SEC, Form 8-K (14 December 2020)](https://www.sec.gov/Archives/edgar/data/1739942/000162828020017451/swi-20201214.htm)
 
 ?? Where did the attackers insert the malicious code?
 - On each customer's firewall
@@ -276,7 +284,9 @@ Two cheap outcomes (remove unused accounts, require MFA on remote access) would 
 
 ### What happened
 
-**What happened.** In June 2017 the NotPetya malware, spread through a compromised update of Ukrainian accounting software, destroyed IT systems at companies worldwide. The shipping giant Maersk lost most of its servers and tens of thousands of computers within hours, and port terminals had to work manually. A key part of the rebuild relied on a domain controller in Ghana that had been offline during the attack because of a power outage, giving Maersk a clean copy of its directory. Maersk estimated the cost at up to about 300 million US dollars.
+**What happened.** In June 2017 the NotPetya malware destroyed IT systems at companies worldwide. It was first delivered through M.E.Doc, Ukrainian accounting software whose development environment the attackers had broken into. The shipping company Maersk lost most of its servers and tens of thousands of computers within hours, and port terminals had to work manually. A key part of the rebuild relied on a domain controller in Ghana that had been offline during the attack because of a power outage, giving Maersk a clean copy of its directory. Maersk estimated the cost at 200 to 300 million US dollars.
+
+Sources: [US CISA alert TA17-181A (2017)](https://cisa.gov/ncas/alerts/TA17-181A) · [Maersk's cost estimate, reported by CNBC (2017)](https://www.cnbc.com/amp/2017/08/16/maersk-says-notpetya-cyberattack-could-cost-300-million.html) · [The Ghana domain controller and the rebuild: WIRED (2018)](https://www.wired.com/story/notpetya-cyberattack-ukraine-russia-code-crashed-the-world/)
 
 ?? How did NotPetya first reach companies?
 + Through a compromised update of Ukrainian accounting software
@@ -321,7 +331,9 @@ Recovery should never depend on luck. Offline or immutable backups of critical s
 
 ### What happened
 
-**What happened.** On 19 July 2024 a faulty content update for CrowdStrike's Falcon endpoint security sensor caused Windows computers to crash and fail to restart. Microsoft estimated about 8.5 million devices were affected. Airlines, hospitals, banks and broadcasters were disrupted. It was **not** a cyber attack, but it was a major availability incident caused by a trusted security supplier.
+**What happened.** On 19 July 2024 a faulty content update for CrowdStrike's Falcon endpoint security sensor caused Windows computers to crash and fail to restart. Microsoft estimated that about 8.5 million Windows devices were affected, less than one percent of all Windows machines. Airlines, hospitals, banks and broadcasters were disrupted. It was **not** a cyber attack, but it was a major availability incident caused by a trusted security supplier.
+
+Source: [Microsoft (20 July 2024)](https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/)
 
 ?? Was the CrowdStrike outage caused by attackers?
 - Yes, a state hacking group
