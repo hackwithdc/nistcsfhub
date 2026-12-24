@@ -635,3 +635,28 @@ details.ns-block:not([open])>summary::after{content:" ▸"}
 .rtimer b{font-family:var(--mono);color:var(--ink)}
 #rtstate{font:600 11px var(--mono);margin-left:6px;color:var(--soft)}
 #rtstate.on{color:var(--ok)}
+.qahint{display:flex;flex-direction:column;gap:4px;margin:0 0 18px;padding:14px 16px;border:1px solid rgb(var(--hotrgb) / .45);background:rgb(var(--hotrgb) / .07);border-radius:12px;color:inherit;text-decoration:none}
+.qahint:hover{background:rgb(var(--hotrgb) / .13)}
+.qahint span{color:var(--soft);font-size:.95em}
+/* interview questions */
+.ivparts{margin:0 0 18px}
+.ivjobs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}
+.ivjobs a{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:inherit;text-decoration:none}
+.ivjobs a:hover{border-color:rgb(var(--hotrgb) / .5)}
+.ivjobs b{font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--hot)}
+.ivjobs span{font-size:17px;font-weight:650;color:var(--ink)}
+.ivjobs small{color:var(--soft)}
+.ivbar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 0;background:var(--bg)}
+.ivbar .bar-p{flex:1;min-width:120px}
+.ivg{margin:28px 0 10px}
+.ivq{padding:18px 20px;margin:0 0 14px}
+.ivq.done{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.ivq h3{margin:0 0 10px;font-size:18px;line-height:1.4;display:flex;gap:12px;align-items:baseline}
+.ivn{font:700 12px var(--mono);color:var(--hot);flex:none;padding:3px 7px;border:1px solid rgb(var(--hotrgb) / .4);border-radius:6px}
+.ivlook{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft)}
+.ivlook a{text-decoration:none}
+.ivsay{font-size:16.5px;line-height:1.65;margin:0 0 8px}
+.ivwarn{margin:10px 0;padding:10px 12px;border-radius:10px;background:rgb(255 176 32 / .1);border:1px solid rgb(255 176 32 / .4)}
+.ivq .nistq{margin:12px 0 12px}
+.ivq .nread{text-decoration:none}
+@media (max-width:760px){.ivjobs{grid-template-columns:1fr}.ivq{padding:14px}}

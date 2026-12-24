@@ -32,6 +32,7 @@ def inline(text):
     t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", t)
     t = re.sub(r"\[\[(.+?)\]\]", lambda m: f'<a class="gl" data-term="{m.group(1)}">{m.group(1)}</a>', t)
     t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', t)
+    t = re.sub(r"\[([^\]]+)\]\((#/[^)\s]+)\)", r'<a href="\2">\1</a>', t)
     # Core identifiers become links into the Core Explorer
     t = re.sub(r"(?<![\w/#.-])((?:GV|ID|PR|DE|RS|RC)\.[A-Z]{2}(?:-\d\d)?)(?![\w-])",
                r'<a class="cid" href="#/core/\1">\1</a>', t)
@@ -661,7 +662,19 @@ def main():
         for url in [l["url"] for l in x.get("links", [])] + ([x["url"]] if "url" in x else []):
             if not url.startswith("https://"):
                 problems.append(f"community: link is not https: {url}")
+    iv = load("interview.json")
+    LOOKS = {"Abstract", "Audience", "Supplemental Content", "Note to Readers", "Preface"} | {f"Section {i}" for i in range(1, 6)}
+    ntext = {i + 1: norm_q(" ".join(p["paras"])) for i, p in enumerate(json.load(open(ROOT / "content" / "nist-text.json")))}
+    for g in iv["groups"]:
+        for q in g["qs"]:
+            for l in q["look"]:
+                if l not in LOOKS:
+                    problems.append(f"interview.json: '{q['q']}': unknown part '{l}'")
+            pg, t = q["nist"]
+            if norm_q(t) not in ntext.get(pg, ""):
+                problems.append(f"interview.json: '{q['q']}': NIST quote not found on page {pg}")
     data = {
+        "interview": iv,
         "community": com,
         "words": words,
         "core": core,
