@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("nistcsfhub-theme")||"neon"}catch(e){document.documentElement.dataset.theme="neon"}</script>
+<script>try{var t=localStorage.getItem("nistcsfhub-theme");document.documentElement.dataset.theme=(t==="dark"||t==="neon"||t==="matrix"||t==="amber"||t==="ice")?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nistcsfhub · learn NIST CSF 2.0 from zero</title>
-<meta name="claude:search" content="An interactive course for learning the NIST Cybersecurity Framework 2.0, from governance and risk fundamentals up to the CSF Core, Profiles and Tiers. Learners read short lessons, answer inline questions, explore all 106 Subcategories, build a Current and Target Profile, and drill with flashcards and quizzes. Dark terminal-style look with a colour-coded Functions wheel.">
+<meta name="claude:search" content="An interactive course for learning the NIST Cybersecurity Framework 2.0, from governance and risk fundamentals up to the CSF Core, Profiles and Tiers. Learners read short lessons, answer inline questions, explore all 106 Subcategories, build a Current and Target Profile, and drill with flashcards and quizzes. Clean light and dark themes with a colour-coded Functions wheel.">
 <meta name="description" content="A free, interactive way to learn the NIST Cybersecurity Framework 2.0: fundamentals first, then the Core, Profiles and Tiers, with flashcards, quizzes, notes and a Profile builder.">
-<meta name="theme-color" content="#07060f">
+<meta name="theme-color" content="#f7f8fa">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,50 +26,52 @@
     <button class="searchbtn" id="searchbtn" type="button" aria-label="Search everything"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
   </div>
   <nav class="site" id="nav" aria-label="Main">
-    <p class="nh">Learn</p>
-    <a href="#/"><i>⌂</i>Home</a>
-    <a href="#/learn"><i>▤</i>Learning path</a>
-    <a href="#/csf"><i>📘</i>NIST CSF 2.0</a>
-    <a href="#/interview"><i>🎤</i>Interview questions</a>
-    <a href="#/progress"><i>◔</i>My progress</a>
-    <a href="#/podcast"><i>🎧</i>Podcast</a>
+    <p class="nh">Study</p>
+    <a href="#/"><i data-ic="home"></i>Home</a>
+    <a href="#/learn"><i data-ic="route"></i>Learning path</a>
+    <a href="#/csf"><i data-ic="bookopen"></i>Read the CSF 2.0</a>
+    <a href="#/progress"><i data-ic="chart"></i>My progress</a>
     <p class="nh">Practise</p>
-    <a href="#/core"><i>◎</i>Core explorer</a>
-    <a href="#/profile"><i>▦</i>Profile builder</a>
-    <a href="#/tiers"><i>▲</i>Tier check</a>
-    <a href="#/cards"><i>❏</i>Flashcards</a>
-    <a href="#/quiz"><i>?</i>Quiz</a>
-    <a href="#/play"><i>✦</i>Play</a>
+    <a href="#/test/1"><i data-ic="clipboard"></i>Practice tests</a>
+    <a href="#/interview"><i data-ic="mic"></i>Interview questions</a>
+    <a href="#/cards"><i data-ic="cards"></i>Flashcards</a>
+    <a href="#/quiz"><i data-ic="help"></i>Quiz</a>
+    <a href="#/play"><i data-ic="gamepad"></i>Games</a>
+    <p class="nh">Tools</p>
+    <a href="#/core"><i data-ic="target"></i>Core explorer</a>
+    <a href="#/profile"><i data-ic="grid"></i>Profile builder</a>
+    <a href="#/tiers"><i data-ic="layers"></i>Tier check</a>
     <p class="nh">Reference</p>
-    <a href="#/maps"><i>✳</i>Mind maps</a>
-    <a href="#/glossary"><i>Aa</i>Glossary</a>
-    <a href="#/notes"><i>✎</i>Notes</a>
-    <a href="#/news"><i>≋</i>News</a>
-    <a href="#/docs"><i>⎘</i>Official docs</a>
-    <p class="nh">Learn from others</p>
-    <a href="#/people"><i>👥</i>GRC people</a>
-    <a href="#/papers"><i>📄</i>Free papers</a>
-    <a href="#/videos"><i>▶</i>Videos</a>
+    <a href="#/glossary"><i data-ic="type"></i>Glossary</a>
+    <a href="#/maps"><i data-ic="map"></i>Mind maps</a>
+    <a href="#/notes"><i data-ic="pen"></i>My notes</a>
+    <a href="#/docs"><i data-ic="file"></i>Official docs</a>
+    <a href="#/news"><i data-ic="news"></i>News</a>
+    <p class="nh">Community</p>
+    <a href="#/people"><i data-ic="users"></i>GRC people</a>
+    <a href="#/papers"><i data-ic="file"></i>Free papers</a>
+    <a href="#/videos"><i data-ic="play"></i>Videos</a>
+    <a href="#/podcast"><i data-ic="headphones"></i>Podcast</a>
   </nav>
   <div class="side-foot">
-    <a class="who" href="#/whoami"><span class="av">DC</span><span><b>$ whoami</b><small>@hackwithdc</small></span></a>
-    <button class="icon" id="theme" type="button" title="Change colour theme">theme</button>
+    <a class="who" href="#/whoami"><span class="av">DC</span><span><b>About me</b><small>@hackwithdc</small></span></a>
+    <button class="icon themebtn" id="theme" type="button" title="Switch light or dark mode">theme</button>
   </div>
 </aside>
 <div class="mainwrap">
-<header class="mbar"><button class="icon" id="menu" type="button" aria-controls="side" aria-expanded="false">☰ menu</button><a class="brand" href="#/"><b>nistcsf<span>hub</span></b></a><button class="icon" id="searchbtn2" type="button" aria-label="Search">🔍</button></header>
+<header class="mbar"><button class="icon" id="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="Menu"><i data-ic="menu"></i></button><a class="brand" href="#/"><b>nistcsf<span>hub</span></b></a><button class="icon" id="searchbtn2" type="button" aria-label="Search"><i data-ic="search"></i></button></header>
 <main id="app" class="wrap" tabindex="-1"><noscript><p>nistcsfhub needs JavaScript for its interactive tools. The learning content is also in the <a href="https://github.com/hackwithdc/nistcsfhub/tree/main/content">content folder on GitHub</a>.</p></noscript></main>
 <footer class="site">
   <div class="wrap">
-    <span>📚 A personal learning library by <a href="#/whoami">DC (@hackwithdc)</a>. Free to use for your own learning. Progress stays in your browser · <a href="#/notes">back up progress</a></span>
+    <span>A personal learning library by <a href="#/whoami">DC (@hackwithdc)</a>. Free to use for your own learning. Progress stays in your browser · <a href="#/notes">back up progress</a></span>
     <span>Not affiliated with NIST. Official text quoted from <a href="https://doi.org/10.6028/NIST.CSWP.29" target="_blank" rel="noopener">NIST CSWP 29</a> · <a href="https://github.com/hackwithdc/nistcsfhub" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.instagram.com/hackwithdc/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.linkedin.com/in/diya-chaudhary/" target="_blank" rel="noopener">LinkedIn</a> · sister project <a href="https://hackwithdc.github.io/newsploit/" target="_blank" rel="noopener">newsploit</a></span>
   </div>
 </footer>
 </div>
 </div>
 <div id="scrim"></div>
-<button class="fab" id="fab" type="button" aria-label="Play a quick NIST practice game" title="Take a mindful break: play a NIST game">🎮</button>
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle" hidden><div class="mbox panel"><button class="icon mclose" id="mclose" type="button" aria-label="Close">✕</button><div id="mbody"></div></div></div>
+<button class="fab" id="fab" type="button" aria-label="Play a quick NIST practice game" title="Take a short break: play a NIST game"><i data-ic="gamepad"></i></button>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle" hidden><div class="mbox panel"><button class="icon mclose" id="mclose" type="button" aria-label="Close"><i data-ic="x"></i></button><div id="mbody"></div></div></div>
 <div id="tip" role="tooltip"></div>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
