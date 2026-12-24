@@ -43,14 +43,68 @@
   const bar = pct => `<div class="bar-p" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;
   const fnTag = id => `<span class="fn fn-${id}"><span class="tag-fn">${id}</span></span>`;
 
+  /* ---------------- icons (line icons, Lucide-style, 24px grid) ---------------- */
+  const ICONS = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+    route: '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/>',
+    book: '<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2"/><path d="M4 19.5A2 2 0 0 0 6 21.5h14"/>',
+    bookopen: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5M8 22h8"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+    headphones: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+    cards: '<rect x="2" y="6" width="15" height="15" rx="2"/><path d="M7 3h13a2 2 0 0 1 2 2v13"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>',
+    gamepad: '<rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 10.5v4M5 12.5h4"/><path d="M15.5 12h.01M18 14h.01"/>',
+    map: '<path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    type: '<path d="M4 7V4h16v3"/><path d="M12 4v16M9 20h6"/>',
+    pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/>',
+    news: '<path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/>',
+    file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6 6 0 0 1 3.5 6"/>',
+    play: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+    clipboard: '<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    quote: '<path d="M7 7h4v5c0 2.5-1.5 4-4 5"/><path d="M14 7h4v5c0 2.5-1.5 4-4 5"/>',
+    pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+    alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+    building: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01M9 15h.01M15 15h.01"/><path d="M10 21v-3h4v3"/>',
+    volume: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+    printer: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>',
+    flame: '<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8a7 7 0 0 0 7 7z"/>',
+    shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+    rocket: '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15 6 12c2-5 6-9 14-9 0 8-4 12-9 14z"/><circle cx="15" cy="9" r="1.5"/>',
+    blocks: '<rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><rect x="8" y="3" width="8" height="8" rx="1"/>',
+    landmark: '<path d="M3 21h18M5 21V10M19 21V10M9.5 21V10M14.5 21V10"/><path d="m12 3 9 5H3z"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
+    wind: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+    siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M4 21h16M5 18h14"/><path d="M12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
+    chevl: '<path d="m15 18-6-6 6-6"/>', chevr: '<path d="m9 18 6-6-6-6"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  };
+  const ic = (n, cls = "") => ICONS[n] ? `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>` : "";
+  const fillIcons = (root = document) => root.querySelectorAll("[data-ic]").forEach(el => { if (!el.firstChild) el.innerHTML = ic(el.dataset.ic); });
   /* ---------------- theme + menu ---------------- */
-  const THEMES = ["neon", "matrix", "amber", "ice", "paper"];
+  const setThemeBtn = () => { const t = document.documentElement.dataset.theme; $("#theme").innerHTML = ic(t === "dark" ? "sun" : "moon") + `<span>${t === "dark" ? "Light mode" : "Dark mode"}</span>`; };
   $("#theme").addEventListener("click", () => {
-    const cur = document.documentElement.dataset.theme; const nx = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+    const nx = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = nx; try { localStorage.setItem("nistcsfhub-theme", nx); } catch (e) {}
-    $("#theme").textContent = nx;
+    setThemeBtn();
   });
-  $("#theme").textContent = document.documentElement.dataset.theme;
+  setThemeBtn(); fillIcons();
   const setSide = o => { $("#side").classList.toggle("open", o); $("#scrim").classList.toggle("on", o); $("#menu").setAttribute("aria-expanded", o); };
   $("#menu").addEventListener("click", () => setSide(!$("#side").classList.contains("open")));
   $("#scrim").addEventListener("click", () => setSide(false));
@@ -127,9 +181,9 @@
         <div class="row" style="margin-top:22px">
           ${nx ? `<a class="btn pri" href="#/m/${nx[0].id}/${nx[1]}">${doneLessons() ? "Continue" : "Start"}: ${esc(nx[0].title)} ›</a>` : `<a class="btn pri" href="#/profile">All lessons done · open the Profile builder ›</a>`}
           <a class="btn" href="#/core">Explore the Core</a>
-          <button class="btn" type="button" id="homeplay">🎮 Play</button>
+          <button class="btn" type="button" id="homeplay">Play</button>
         </div>
-        <p class="fine" style="margin-top:12px">📚 A personal learning library by <a href="#/whoami">DC (@hackwithdc)</a>. Free to use for your own learning.</p>
+        <p class="fine" style="margin-top:12px">A personal learning library by <a href="#/whoami">DC (@hackwithdc)</a>. Free to use for your own learning.</p>
         <div class="stats">
           <div class="panel stat"><strong>${pct}%</strong><span>course complete</span></div>
           <div class="panel stat"><strong>${known()}/106</strong><span>outcomes you know</span></div>
@@ -165,7 +219,7 @@
     S.lastAt = `#/m/${m.id}/${li}`; save();
     const p = modProgress(m);
     const wide = innerWidth > 1900;
-    const tab = S.sideTab === "notes" ? "notes" : "nist";
+    const tab = ["notes", "src"].includes(S.sideTab) ? S.sideTab : "nist";
     app.innerHTML = `<div class="reader">
       <nav class="panel toc ${wide ? "" : "shut"}" aria-label="Lessons in this module">
         <button type="button" class="toc-sum" aria-expanded="${wide}"><span class="kicker">Module ${m.id} · ${p.d}/${p.n} lessons done</span><b>${esc(m.title)}</b><span class="fine toc-more">lessons ▾</span></button>
@@ -173,36 +227,75 @@
         <p class="kicker toc-k">Module ${m.id}</p><h2 class="toc-t">${esc(m.title)}</h2>${bar(p.pct)}<p class="fine">${p.d}/${p.n} lessons done</p>
         ${m.lessons.map((l, i) => `<a href="#/m/${m.id}/${i}" ${i === li ? 'aria-current="page"' : ""} class="${S.done[`${m.id}:${i}`] ? "ok" : ""}"><i>${S.done[`${m.id}:${i}`] ? "✓" : String(i + 1).padStart(2, "0")}</i><span>${esc(l.title)}</span></a>
           ${i === li && (l.topics || []).length ? `<div class="toc-topics">${l.topics.map((t, k) => `<button type="button" data-topic="${k + 1}">${k + 1}. ${esc(t)}</button>`).join("")}</div>` : ""}`).join("")}
-        <p style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm" href="#/map/${m.id}">🧠 Mind map &amp; summary</a><a class="btn sm" href="#/quiz/${m.id}">Module quiz ›</a></p>
+        <p style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm" href="#/map/${m.id}">${ic("map")} Mind map &amp; summary</a><a class="btn sm" href="#/quiz/${m.id}">Module quiz ›</a></p>
         </div>
       </nav>
       <article class="panel lesson ${m.function ? "fn fn-" + m.function : ""}">
         <p class="kicker">Lesson ${li + 1} of ${m.lessons.length} · <a href="#/learn">${esc(levelName(m.level))}</a> › <a href="#/map/${m.id}">Module ${m.id}</a>${m.function ? " · " + FN[m.function].name.toUpperCase() : ""}</p>
-        <div class="lhead"><h2>${esc(L.title)}</h2>${hwToggle()}</div>
+        <div class="lhead"><h2>${esc(L.title)}</h2><div class="lmeta"><span>${(L.topics || []).length ? `${L.topics.length} topics` : ""}${(L.checks || []).length ? ` · ${L.checks.length} questions` : ""}</span>${hwToggle()}</div></div>
         ${li === 0 ? `<p class="lede">${esc(m.summary)}</p>${m.map ? `<div class="bigpic"><p class="kicker">Start with the big picture</p>${m.map}<p class="fine"><a href="#/map/${m.id}">Open the mind map, one-page summary and key terms ›</a></p></div>` : ""}` : ""}
         <div class="body">${L.html}</div>
         <div class="lnav">
-          ${prev ? `<a class="btn" href="${prev}">‹ Previous</a>` : "<span></span>"}
-          <button class="btn ${S.done[key] ? "" : "pri"}" id="done" type="button">${S.done[key] ? "✓ Completed · undo" : "Mark complete and continue ›"}</button>
-          ${next ? `<a class="btn" href="${next}">Next ›</a>` : "<span></span>"}
+          ${prev ? `<a class="btn" href="${prev}">${ic("chevl")} Previous lesson</a>` : "<span></span>"}
+          <button class="btn ${S.done[key] ? "" : "pri"}" id="done" type="button">${S.done[key] ? "Completed · undo" : "Mark complete and continue"}</button>
+          ${next ? `<a class="btn" href="${next}">Next lesson ${ic("chevr")}</a>` : "<span></span>"}
         </div>
       </article>
       <aside class="panel side2" aria-label="NIST framework and notes">
-        <div class="tabs2" role="tablist"><button role="tab" type="button" data-tab="nist" aria-selected="${tab === "nist"}">🧭 In the NIST framework</button><button role="tab" type="button" data-tab="notes" aria-selected="${tab === "notes"}">📝 My notes${S.notes[key] ? " •" : ""}</button></div>
-        <div class="tabp" data-p="nist" ${tab === "nist" ? "" : "hidden"}>${nistSide(m, li, L)}</div>
-        <div class="tabp" data-p="notes" ${tab === "notes" ? "" : "hidden"}><p class="fine" style="margin-top:0">Explain the lesson in your own words, and write one question you still have.</p><textarea id="note" placeholder="My notes for: ${esc(L.title)}">${esc(S.notes[key]?.text || "")}</textarea><div class="saved" id="saved"></div><p class="fine">Notes stay in this browser. Export them from the <a href="#/notes">Notes</a> page.</p></div>
+        <div class="tabs2" role="tablist"><button role="tab" type="button" data-tab="nist" aria-selected="${tab === "nist"}">${ic("compass")}Framework</button><button role="tab" type="button" data-tab="src" aria-selected="${tab === "src"}">${ic("quote")}NIST text${(L.nist || []).length ? ` <span class="cnt">${L.nist.length}</span>` : ""}</button><button role="tab" type="button" data-tab="notes" aria-selected="${tab === "notes"}">${ic("pen")}Notes${S.notes[key] ? ' <span class="dot"></span>' : ""}</button></div>
+        <div class="tabp" data-p="nist" ${tab === "nist" ? "" : "hidden"}>${sideFramework(m, li, L)}</div>
+        <div class="tabp" data-p="src" ${tab === "src" ? "" : "hidden"}>${sideSource(L)}</div>
+        <div class="tabp" data-p="notes" ${tab === "notes" ? "" : "hidden"}><p class="fine" style="margin-top:0">Explain the lesson in your own words, and write one question you still have.</p><textarea id="note" placeholder="My notes for: ${esc(L.title)}">${esc(S.notes[key]?.text || "")}</textarea><div class="saved" id="saved"></div><p class="fine">Notes stay in this browser. Export them from the <a href="#/notes">My notes</a> page.</p></div>
       </aside>
     </div>`;
     $$(".check", app).forEach(el => renderCheck(el, L.checks[+el.dataset.i], `${key}:${el.dataset.i}`));
-    markWords($(".lesson .body", app)); markWords($(".side2 .tabp[data-p=nist]", app));
+    markWords($(".lesson .body", app)); markWords($(".side2 .tabp[data-p=nist]", app)); markWords($(".side2 .tabp[data-p=src]", app));
+    /* step-by-step lesson: Overview, one topic at a time, then Review */
+    const body = $(".lesson .body", app); const topicsEls = $$(":scope > section.topic", body);
+    if (topicsEls.length) {
+      const pre = [...body.children].filter(el => !el.classList.contains("topic"));
+      const bigpic = $(".lesson .bigpic", app), lede = $(".lesson > .lede", app);
+      const steps = [{ t: "Overview", els: [lede, bigpic, ...pre].filter(Boolean) }, ...topicsEls.map((el, k) => ({ t: (L.topics || [])[k] || `Topic ${k + 1}`, els: [el] })), { t: "Review", els: [] }];
+      const review = document.createElement("section"); review.className = "review"; body.appendChild(review); steps[steps.length - 1].els = [review];
+      const stepNav = document.createElement("nav"); stepNav.className = "steps"; stepNav.setAttribute("aria-label", "Steps in this lesson");
+      $(".lesson .lhead", app).after(stepNav);
+      const pager = document.createElement("div"); pager.className = "steppager"; body.after(pager);
+      const chk = k => { const qs = $$(".check", topicsEls[k]).map(c => S.checks[`${key}:${c.dataset.i}`]); return { n: qs.length, done: qs.filter(Boolean).length, ok: qs.filter(x => x && x.ok).length }; };
+      S.step = S.step || {};
+      let cur = Math.min(S.step[key] || 0, steps.length - 1);
+      const all = () => !!S.oneLesson;
+      const draw = () => {
+        const one = all();
+        stepNav.innerHTML = `<ol>${steps.map((s, i) => { const c = i > 0 && i < steps.length - 1 ? chk(i - 1) : null; const st = c && c.n && c.done === c.n ? "done" : "";
+          return `<li><button type="button" data-s="${i}" class="${st} ${!one && i === cur ? "on" : ""}" ${!one && i === cur ? 'aria-current="step"' : ""}><span class="sn">${st ? ic("check") : i === 0 ? ic("list") : i === steps.length - 1 ? ic("check") : i}</span><span class="st">${esc(s.t)}</span></button></li>`; }).join("")}</ol>
+          <button type="button" class="linkbtn" id="onepage">${one ? "Show one step at a time" : "Show the whole lesson on one page"}</button>`;
+        steps.forEach((s, i) => s.els.forEach(el => el.hidden = !one && i !== cur));
+        review.hidden = one ? true : cur !== steps.length - 1;
+        if (cur === steps.length - 1 || one) {
+          const rows = topicsEls.map((_, k) => { const c = chk(k); return `<li><button type="button" class="linkbtn" data-s="${k + 1}">${esc(steps[k + 1].t)}</button><span class="${c.n && c.ok === c.n ? "good" : c.done < c.n ? "todo" : "mid"}">${c.n ? (c.done < c.n ? `${c.n - c.done} question${c.n - c.done > 1 ? "s" : ""} not answered` : `${c.ok}/${c.n} correct`) : ""}</span></li>`; }).join("");
+          review.innerHTML = `<h3>Review</h3><p class="soft">Before you mark this lesson complete, check each topic. Go back to any topic you are not sure about.</p><ol class="revlist">${rows}</ol>
+            ${L.learn ? `<div class="revobj"><b>Can you now explain this?</b><p>${L.learn}</p></div>` : ""}`;
+          $$("[data-s]", review).forEach(b => b.addEventListener("click", () => go(+b.dataset.s)));
+        }
+        pager.innerHTML = one || cur === steps.length - 1 ? "" : `${cur > 0 ? `<button type="button" class="btn" data-go="-1">${ic("chevl")} ${esc(steps[cur - 1].t)}</button>` : "<span></span>"}<span class="stepof">Step ${cur + 1} of ${steps.length}</span>${cur < steps.length - 1 ? `<button type="button" class="btn pri" data-go="1">${cur === 0 ? "Start topic 1" : cur === steps.length - 2 ? "Review" : "Next topic"} ${ic("chevr")}</button>` : "<span></span>"}`;
+        $(".lesson .lnav", app).hidden = !one && cur !== steps.length - 1;
+        $$("[data-s]", stepNav).forEach(b => b.addEventListener("click", () => { if (all()) { const t = steps[+b.dataset.s].els[0]; t && t.scrollIntoView({ behavior: "smooth", block: "start" }); } else go(+b.dataset.s); }));
+        $$("[data-go]", pager).forEach(b => b.addEventListener("click", () => go(cur + +b.dataset.go)));
+        $("#onepage").addEventListener("click", () => { S.oneLesson = !S.oneLesson; save(); draw(); });
+      };
+      const go = i => { cur = Math.max(0, Math.min(i, steps.length - 1)); S.step[key] = cur; save(); draw(); $(".lesson", app).scrollIntoView({ block: "start" }); };
+      body.addEventListener("click", e => { if (e.target.closest(".opt")) setTimeout(draw, 0); });
+      draw();
+    }
     $$("[data-jump]", app).forEach(b => b.addEventListener("click", () => { const t = document.getElementById(b.dataset.jump); if (t) { t.open = true; t.scrollIntoView({ behavior: "smooth", block: "start" }); } }));
     $(".toc-sum", app).addEventListener("click", () => { const t = $(".toc", app); t.classList.toggle("shut"); $(".toc-sum", app).setAttribute("aria-expanded", !t.classList.contains("shut")); });
+    $$("[data-tabgo]", app).forEach(b => b.addEventListener("click", () => $(`.tabs2 [data-tab="${b.dataset.tabgo}"]`, app).click()));
     $$(".tabs2 button", app).forEach(b => b.addEventListener("click", () => {
       S.sideTab = b.dataset.tab; save();
       $$(".tabs2 button", app).forEach(x => x.setAttribute("aria-selected", x === b));
       $$(".tabp", app).forEach(x => x.hidden = x.dataset.p !== b.dataset.tab);
     }));
-    $$("[data-topic]", app).forEach(b => b.addEventListener("click", () => document.getElementById("topic-" + b.dataset.topic)?.scrollIntoView({ behavior: "smooth", block: "start" })));
+    $$("[data-topic]", app).forEach(b => b.addEventListener("click", () => { const sb = $(`.steps [data-s="${b.dataset.topic}"]`, app); if (sb) sb.click(); else document.getElementById("topic-" + b.dataset.topic)?.scrollIntoView({ behavior: "smooth", block: "start" }); }));
     const tops = $$(".topic", app);
     if (tops.length && "IntersectionObserver" in window) {
       const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const n = e.target.id.split("-")[1]; $$("[data-topic]", app).forEach(b => b.classList.toggle("on", b.dataset.topic === n)); } }), { rootMargin: "-20% 0px -70% 0px" });
@@ -382,7 +475,7 @@
       app.innerHTML = `<div class="spread"><div><p class="kicker">${esc(d.name)}</p><h1 class="h2">Card ${i + 1} of ${queue.length}</h1></div><a class="btn sm" href="#/cards">‹ Decks</a></div>
         <div class="stage"><div class="card3d" id="c3" tabindex="0" role="button" aria-label="Flip card"><div class="face panel"><span class="lbl">front · tap or press space</span><span class="cnt">box ${box}</span><div class="${c.small ? "back-t" : "front-t"}">${esc(c.f)}</div></div>
         <div class="face back panel"><span class="lbl">${esc(c.src)}</span><div class="back-t">${esc(c.b)}</div></div></div></div>
-        <div class="grade" id="gr" hidden><button class="btn" data-g="0" type="button">✗ Again <span class="fine">(1)</span></button><button class="btn" data-g="1" type="button">Hard <span class="fine">(2)</span></button><button class="btn pri" data-g="2" type="button">✓ Got it <span class="fine">(3)</span></button></div>
+        <div class="grade" id="gr" hidden><button class="btn" data-g="0" type="button">Again <span class="fine">(1)</span></button><button class="btn" data-g="1" type="button">Hard <span class="fine">(2)</span></button><button class="btn pri" data-g="2" type="button">✓ Got it <span class="fine">(3)</span></button></div>
         <div class="boxes">${DAYS.map((x, k) => `<span>box ${k}: ${all.filter(cc => (S.cards[cc.id]?.box ?? -1) === k).length}</span>`).join("")}</div>`;
       const flip = () => { flipped = !flipped; $("#c3").classList.toggle("flip", flipped); $("#gr").hidden = !flipped; };
       $("#c3").addEventListener("click", flip);
@@ -494,12 +587,12 @@
   const comLesson = ref => {
     if (!ref) return "";
     const [mid, li] = ref.split("/"); const m = D.modules.find(x => x.id === mid); const l = m && m.lessons[+li];
-    return l ? `<a class="chip" href="#/m/${mid}/${li}">📖 Module ${esc(mid)} · ${esc(l.title)}</a>` : "";
+    return l ? `<a class="chip" href="#/m/${mid}/${li}">Module ${esc(mid)} · ${esc(l.title)}</a>` : "";
   };
   const comHead = (kicker, title, lede) => `<p class="kicker">${kicker}</p><h1 class="h1">${title}</h1><p class="lede">${lede}</p>
     <div class="row comtabs" role="navigation" aria-label="Learn from others">
-      <a class="btn ${location.hash.startsWith("#/people") ? "pri" : ""}" href="#/people">👥 GRC people</a>
-      <a class="btn ${location.hash.startsWith("#/papers") ? "pri" : ""}" href="#/papers">📄 Free papers</a>
+      <a class="btn ${location.hash.startsWith("#/people") ? "pri" : ""}" href="#/people">GRC people</a>
+      <a class="btn ${location.hash.startsWith("#/papers") ? "pri" : ""}" href="#/papers">Free papers</a>
       <a class="btn ${location.hash.startsWith("#/videos") ? "pri" : ""}" href="#/videos">▶ Videos</a></div>`;
   const comFoot = () => `<p class="fine sect">Links checked ${esc(COM.checked || "")}. Not affiliated with anyone listed; they're here for their public work. Spotted a broken link or know someone great? <a href="https://github.com/hackwithdc/nistcsfhub/issues" target="_blank" rel="noopener">Open an issue</a>.</p>`;
   const initials = n => n.replace(/,.*$/, "").split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
@@ -566,7 +659,7 @@
     const w = WORDS[+el.dataset.w]; if (!w) return;
     const s = sentenceOf(el); const said = el.textContent;
     const hl = esc(s).replace(new RegExp("\\b(" + said.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&") + ")\\b", "i"), "<mark>$1</mark>");
-    hwpop.innerHTML = `<div class="hw-h"><b>${esc(said)}</b><span>${said.toLowerCase() !== w.w ? `from “${esc(w.w)}”` : ""}</span><button type="button" class="hw-say" aria-label="Hear the word">🔊</button><button type="button" class="hw-x" aria-label="Close">✕</button></div>
+    hwpop.innerHTML = `<div class="hw-h"><b>${esc(said)}</b><span>${said.toLowerCase() !== w.w ? `from “${esc(w.w)}”` : ""}</span><button type="button" class="hw-say" aria-label="Hear the word"></button><button type="button" class="hw-x" aria-label="Close">✕</button></div>
       <p class="hw-m"><span>Meaning</span>${esc(w.simple)}</p>
       ${w.csf ? `<p class="hw-c"><span>In the CSF</span>${esc(w.csf)}</p>` : ""}
       <p class="hw-s"><span>In this sentence</span>${hl}</p>`;
@@ -642,9 +735,9 @@
       const active = !document.hidden && document.hasFocus() && Date.now() - lastAct < 90000;
       const st = $("#rtstate");
       if (active) { S.docTime[k] = (S.docTime[k] || 0) + 1; if (++tickN % 5 === 0) save(); }
-      if (st) { st.textContent = active ? "● reading" : "❚❚ paused"; st.className = active ? "on" : ""; }
+      if (st) { st.textContent = active ? "reading" : "paused"; st.className = active ? "on" : ""; }
       const a = $("#rtsec"), b = $("#rttot"), c = $(`.doctoc a[href="#/csf/${k}"] .tsec`);
-      if (a) a.textContent = fmtT(S.docTime[k]); if (b) b.textContent = fmtT(docTotal()); if (c) c.textContent = "⏱ " + fmtT(S.docTime[k]);
+      if (a) a.textContent = fmtT(S.docTime[k]); if (b) b.textContent = fmtT(docTotal()); if (c) c.textContent = "" + fmtT(S.docTime[k]);
     }, 1000);
   }
   addEventListener("visibilitychange", () => { if (document.hidden) save(); });
@@ -655,14 +748,14 @@
     const size = S.docSize || 17;
     app.innerHTML = `<p class="kicker">The official document · NIST CSWP 29 · February 26, 2024</p><h1 class="h1">NIST CSF 2.0</h1>
       <p class="lede">The whole official text, section by section, with NIST's own figures. The words are NIST's, exactly as published. Hard English words are underlined: tap one for a simple meaning.</p>
-      <a class="qahint" href="#/m/08/2"><b>🤔 Confused because the Abstract, Preface and Section 1 all seem to define the CSF?</b><span>See which part answers which question, with 12 common questions and short answers →</span></a>
+      <a class="qahint" href="#/m/08/2"><b>Confused because the Abstract, Preface and Section 1 all seem to define the CSF?</b><span>See which part answers which question, with 12 common questions and short answers →</span></a>
       <div class="docwrap">
         <nav class="panel doctoc" aria-label="Sections of the document"><p class="kicker">${nRead}/${DOCSECS.length} sections read</p>${bar(Math.round(nRead / DOCSECS.length * 100))}
-          <p class="rttotal">⏱ Total reading time <b id="rttot">${fmtT(docTotal())}</b></p>
-          ${DOCSECS.map((s, j) => `<a href="#/csf/${s.k}" ${j === i ? 'aria-current="page"' : ""} class="${S.docRead[s.k] ? "ok" : ""}"><i>${S.docRead[s.k] ? "✓" : ""}</i><span><b>${esc(s.t)}</b><small>${esc(s.sub)}</small><small class="tsec">${(S.docTime || {})[s.k] ? "⏱ " + fmtT(S.docTime[s.k]) : ""}</small></span></a>`).join("")}
+          <p class="rttotal">Total reading time <b id="rttot">${fmtT(docTotal())}</b></p>
+          ${DOCSECS.map((s, j) => `<a href="#/csf/${s.k}" ${j === i ? 'aria-current="page"' : ""} class="${S.docRead[s.k] ? "ok" : ""}"><i>${S.docRead[s.k] ? "✓" : ""}</i><span><b>${esc(s.t)}</b><small>${esc(s.sub)}</small><small class="tsec">${(S.docTime || {})[s.k] ? "" + fmtT(S.docTime[s.k]) : ""}</small></span></a>`).join("")}
           <p class="fine" style="margin:12px 0 0"><a href="${PDF}" target="_blank" rel="noopener">Open the original PDF ↗</a></p></nav>
         <article class="panel docread">
-          <div class="doctools"><span class="rtimer" title="Counts only while this page is open and you are reading. It pauses when you switch tabs or stop for 90 seconds.">⏱ This section <b id="rtsec">${fmtT((S.docTime || {})[sec.k])}</b> <span id="rtstate">● reading</span></span>${hwToggle()}<button type="button" class="btn sm" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn sm" data-fs="1" aria-label="Bigger text">A+</button><a class="btn sm" href="${PDF}#page=${sec.pages[0]}" target="_blank" rel="noopener">PDF p.${sec.pages[0]} ↗</a></div>
+          <div class="doctools"><span class="rtimer" title="Counts only while this page is open and you are reading. It pauses when you switch tabs or stop for 90 seconds.">This section <b id="rtsec">${fmtT((S.docTime || {})[sec.k])}</b> <span id="rtstate">● reading</span></span>${hwToggle()}<button type="button" class="btn sm" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn sm" data-fs="1" aria-label="Bigger text">A+</button><a class="btn sm" href="${PDF}#page=${sec.pages[0]}" target="_blank" rel="noopener">PDF p.${sec.pages[0]} ↗</a></div>
           <p class="kicker">Section ${i + 1} of ${DOCSECS.length}</p><h2 class="h2" style="margin-top:4px">${esc(sec.t)}</h2>
           <div class="docbody" style="font-size:${size}px">${sec.pages.map(pg => `<div class="dpage" id="p${pg}"><span class="dpn">PDF page ${pg}</span>${docPage(pg)}</div>`).join("")}</div>
           <p class="fine">Text taken from the official PDF so it is easy to read and search. Some tables are simplified; the PDF is the authoritative version.</p>
@@ -698,19 +791,19 @@
         <aside class="call key"><b>If someone asks "What is NIST CSF 2.0?", say:</b><p>NIST CSF 2.0 is guidance that helps any organization manage its cybersecurity risks. It gives a taxonomy (an organized list) of high-level cybersecurity outcomes, but it does not say how to achieve them. It has three components: the Core, Organizational Profiles and Tiers.</p><p class="fine">Sentences 1 and 2 come from the Abstract. Sentence 3 comes from Section 1. Add a Preface idea only if they ask for more.</p></aside>
       </section>
       <div class="ivbar"><span class="ivcount">✓ I can answer <b>${known}</b> of ${all.length}</span>${bar(Math.round(known / all.length * 100))}
-        <button type="button" class="btn ${hide ? "pri" : ""}" id="ivhide">${hide ? "🙈 Practice mode on: answers hidden" : "🙈 Practice mode: hide answers"}</button>${hwToggle()}</div>
+        <button type="button" class="btn ${hide ? "pri" : ""}" id="ivhide">${hide ? "Practice mode on: answers hidden" : "Practice mode: hide answers"}</button>${hwToggle()}</div>
       <div class="ivlist">${IV.groups.map(g => `<h2 class="h2 ivg">${esc(g.title)}</h2>${g.note ? `<p class="soft">${esc(g.note)}</p>` : ""}
         ${g.qs.map(q => { n++; const ok = !!S.iv[q.q]; const pg = q.nist[0]; return `<article class="panel ivq ${ok ? "done" : ""}" data-q="${esc(q.q)}">
           <h3><span class="ivn">Q${n}</span>${esc(q.q)}</h3>
-          <p class="ivlook">📍 Look in: ${q.look.map(l => `<a class="chip hot" href="#/csf/${ivKey(l)}">${esc(l)}</a>`).join(" ")}</p>
+          <p class="ivlook">Look in: ${q.look.map(l => `<a class="chip hot" href="#/csf/${ivKey(l)}">${esc(l)}</a>`).join(" ")}</p>
           <div class="ivans" ${hide ? "hidden" : ""}>
-            <p class="ivsay"><b>💬 Start with:</b> ${esc(q.say)}</p>
+            <p class="ivsay"><b>Start with:</b> ${esc(q.say)}</p>
             ${q.tip ? `<p class="fine">${esc(q.tip)}</p>` : ""}
-            ${q.more ? `<div class="ivpart"><b>🧠 Then add detail</b><p>${esc(q.more)}</p></div>` : ""}
-            ${q.example ? `<div class="ivpart ivex"><b>🏢 Give an example</b><p>${esc(q.example)}</p></div>` : ""}
-            ${q.warn ? `<p class="ivwarn">⚠️ ${esc(q.warn)}</p>` : ""}
+            ${q.more ? `<div class="ivpart"><b>Then add detail</b><p>${esc(q.more)}</p></div>` : ""}
+            ${q.example ? `<div class="ivpart ivex"><b>Give an example</b><p>${esc(q.example)}</p></div>` : ""}
+            ${q.warn ? `<p class="ivwarn">${esc(q.warn)}</p>` : ""}
             ${q.follow ? `<details class="ivfol"><summary>↪ Likely follow-up: <b>${esc(q.follow[0])}</b></summary><p>${esc(q.follow[1])}</p></details>` : ""}
-            <blockquote class="nistq"><span class="nl">📘 NIST's exact words · PDF page ${pg}</span><p>${esc(q.nist[1])}</p><a class="nread" href="#/csf/${secOfPage(pg)}#p${pg}">Read it in the full document →</a></blockquote>
+            <blockquote class="nistq"><span class="nl">NIST's exact words · PDF page ${pg}</span><p>${esc(q.nist[1])}</p><a class="nread" href="#/csf/${secOfPage(pg)}#p${pg}">Read it in the full document →</a></blockquote>
           </div>
           <div class="row">${hide ? `<button type="button" class="btn sm ivshow">Show answer</button>` : ""}<button type="button" class="btn sm ivok ${ok ? "pri" : ""}">${ok ? "✓ I can answer this" : "I can answer this"}</button></div>
         </article>`; }).join("")}`).join("")}</div>
@@ -726,7 +819,7 @@
   const testCard = lv => {
     const k = testOfLevel(lv); if (!k) return "";
     const t = TESTS[k]; const r = (S.tests || {})[k];
-    return `<a class="panel testcard" href="#/test/${k}"><span class="tc-ic">📝</span><span><b>${esc(t.title)}</b><small>${r ? `Last score ${r.last}% · best ${r.best}%${r.missed.length ? ` · ${r.missed.length} to retry` : " · all correct"}` : `Finished the level? Check what you really know: ${t.qs.length} questions, about 20 minutes.`}</small></span><span class="tc-go">${r ? "Open ›" : "Start ›"}</span></a>`;
+    return `<a class="panel testcard" href="#/test/${k}"><span class="tc-ic">${ic("clipboard")}</span><span><b>${esc(t.title)}</b><small>${r ? `Last score ${r.last}% · best ${r.best}%${r.missed.length ? ` · ${r.missed.length} to retry` : " · all correct"}` : `Finished the level? Check what you really know: ${t.qs.length} questions, about 20 minutes.`}</small></span><span class="tc-go">${r ? "Open ›" : "Start ›"}</span></a>`;
   };
   let TS = null; // the run in progress: { k, order, i, picked, right: [], wrong: [] }
   const modName = id => (D.modules.find(m => m.id === id) || {}).title || id;
@@ -755,12 +848,12 @@
     if (!TS.opts || TS.opts.qi !== qi) TS.opts = { qi, list: shuffle(q.opts.map((_, i) => i)) };
     const done = TS.picked !== null; const pct = Math.round(TS.i / TS.order.length * 100);
     app.innerHTML = `<p class="kicker">${esc(t.title)}${TS.partial ? " · retrying missed questions" : ""}</p>
-      <div class="tprog"><span>Question <b>${TS.i + 1}</b> of ${TS.order.length}</span>${bar(pct)}<span>✓ ${TS.right.length} · ✗ ${TS.wrong.length}</span></div>
+      <div class="tprog"><span>Question <b>${TS.i + 1}</b> of ${TS.order.length}</span>${bar(pct)}<span>✓ ${TS.right.length} · × ${TS.wrong.length}</span></div>
       <article class="panel pad tq">
         <p class="tmeta"><span class="chip hot">${esc(q.kind)}</span> <span class="chip">Module ${q.m} · ${esc(modName(q.m))}</span></p>
         <h2 class="h2 tqq">${esc(q.q)}</h2>
         <div class="topts">${TS.opts.list.map(oi => { const o = q.opts[oi]; const cls = !done ? "" : o.ok ? "ok" : (TS.picked === oi ? "bad" : "dim");
-          return `<button type="button" class="topt ${cls}" data-o="${oi}" ${done ? "disabled" : ""}><span class="tt">${done ? (o.ok ? "✓ " : TS.picked === oi ? "✗ " : "") : ""}${esc(o.t)}</span>${done ? `<span class="twhy">${esc(o.why)}</span>` : ""}</button>`; }).join("")}</div>
+          return `<button type="button" class="topt ${cls}" data-o="${oi}" ${done ? "disabled" : ""}><span class="tt">${done ? (o.ok ? "✓ " : TS.picked === oi ? "× " : "") : ""}${esc(o.t)}</span>${done ? `<span class="twhy">${esc(o.why)}</span>` : ""}</button>`; }).join("")}</div>
         ${done ? `<p class="tverdict ${q.opts[TS.picked]?.ok ? "ok" : "bad"}">${TS.picked === -1 ? "Not sure: that's fine. Read the explanations, then reread the lesson." : q.opts[TS.picked].ok ? "Right! Read why the others are wrong too." : "Not quite. Read why below."} <a href="#/m/${q.m}/${q.l}">Lesson: ${esc(lessonName(q.m, q.l))} ›</a></p>` : ""}
         <div class="row">${done ? `<button type="button" class="btn pri" id="tnext">${TS.i + 1 < TS.order.length ? "Next question ›" : "See my results ›"}</button>` : `<button type="button" class="btn" id="tunsure">Not sure</button>`}<button type="button" class="btn sm" id="tquit">Stop test</button></div>
       </article>`;
@@ -851,11 +944,11 @@
   /* ---------------- games ---------------- */
   S.game = S.game || { zen: 0, zenBest: 0, mem: null, flow: 0, played: 0 };
   const GAMES = [
-    ["zen", "🫧", "Zen sort", "No timer. Breathe, read an outcome, place it in its Function."],
-    ["mem", "🧠", "Memory match", "Flip tiles to pair Category IDs with their names."],
-    ["flow", "🚨", "Incident flow", "Put an incident's outcomes in the right order, from detect to recover."],
+    ["zen", "wind", "Zen sort", "No timer. Breathe, read an outcome, place it in its Function."],
+    ["mem", "brain", "Memory match", "Flip tiles to pair Category IDs with their names."],
+    ["flow", "siren", "Incident flow", "Put an incident's outcomes in the right order, from detect to recover."],
   ];
-  const pickerHTML = () => `<p class="kicker">Mindful practice</p><h2 class="h2" id="mtitle">Take a short break, keep learning</h2><p class="soft">Small, calm games built on the real CSF 2.0 Core. No ads, no rush.</p><div class="games">${GAMES.map(g => `<button type="button" class="panel" data-g="${g[0]}"><span class="em">${g[1]}</span><b>${g[2]}</b><span class="fine">${g[3]}</span></button>`).join("")}</div>`;
+  const pickerHTML = () => `<p class="kicker">Mindful practice</p><h2 class="h2" id="mtitle">Take a short break, keep learning</h2><p class="soft">Small, calm games built on the real CSF 2.0 Core. No ads, no rush.</p><div class="games">${GAMES.map(g => `<button type="button" class="panel" data-g="${g[0]}"><span class="em">${ic(g[1])}</span><b>${g[2]}</b><span class="fine">${g[3]}</span></button>`).join("")}</div>`;
   function gamePicker(host) {
     host.innerHTML = pickerHTML();
     $$(".games button", host).forEach(b => b.addEventListener("click", () => ({ zen: zenGame, mem: memGame, flow: flowGame })[b.dataset.g](host)));
@@ -875,7 +968,7 @@
         $$(".fnbtns button", host).forEach(x => { x.disabled = true; if (x.dataset.f !== s.fn) x.classList.add("dim"); });
         if (ok) { right++; streak++; S.game.zen++; S.game.zenBest = Math.max(S.game.zenBest, streak); } else streak = 0;
         S.game.played++; touch(); save();
-        $("#gm", host).innerHTML = `${ok ? "🌿 Nicely done." : "🌊 That's okay, now you know."} <span class="soft">${s.id} · ${esc(CAT[s.cat].name)}</span><br><button class="btn sm" type="button" id="zn" style="margin-top:8px">Next ›</button>`;
+        $("#gm", host).innerHTML = `${ok ? "Nicely done." : "That's okay, now you know."} <span class="soft">${s.id} · ${esc(CAT[s.cat].name)}</span><br><button class="btn sm" type="button" id="zn" style="margin-top:8px">Next ›</button>`;
         $("#zn", host).addEventListener("click", next); $("#zn", host).focus();
       }));
     };
@@ -894,7 +987,7 @@
         moves++; $("#mv", host).textContent = moves;
         const [a, c] = open.map(x => tiles[+x.dataset.i]);
         if (a.c === c.c) { open.forEach(x => { x.classList.remove("up"); x.classList.add("done"); }); open = []; done++;
-          if (done === cats.length) { S.game.mem = Math.min(S.game.mem ?? 99, moves); S.game.played++; touch(); save(); $("#gm", host).innerHTML = `✨ All pairs found in ${moves} moves. <button class="btn sm" type="button" id="again">Play again</button>`; $("#again", host).addEventListener("click", () => memGame(host)); }
+          if (done === cats.length) { S.game.mem = Math.min(S.game.mem ?? 99, moves); S.game.played++; touch(); save(); $("#gm", host).innerHTML = `All pairs found in ${moves} moves. <button class="btn sm" type="button" id="again">Play again</button>`; $("#again", host).addEventListener("click", () => memGame(host)); }
         } else { lock = true; setTimeout(() => { open.forEach(x => { x.classList.remove("up"); x.setAttribute("aria-label", "Hidden tile"); }); open = []; lock = false; }, 900); }
       }
     }));
@@ -911,7 +1004,7 @@
     $$(".flow button", host).forEach(b => b.addEventListener("click", () => {
       if (b.classList.contains("ok")) return;
       if (b.dataset.id === f.steps[k]) { b.classList.add("ok"); b.querySelector("b").textContent = `${k + 1} · ${b.dataset.id}`; b.parentElement.insertBefore(b, $$(".flow button:not(.ok)", host)[0] || null); k++;
-        if (k === f.steps.length) { S.game.flow++; S.game.played++; touch(); save(); $("#gm", host).innerHTML = `🛡️ Incident handled${miss ? ` with ${miss} wrong tap${miss > 1 ? "s" : ""}` : " perfectly"}. Detect → Respond → Recover. <button class="btn sm" type="button" id="again">Another incident</button>`; $("#again", host).addEventListener("click", () => flowGame(host)); }
+        if (k === f.steps.length) { S.game.flow++; S.game.played++; touch(); save(); $("#gm", host).innerHTML = `Incident handled${miss ? ` with ${miss} wrong tap${miss > 1 ? "s" : ""}` : " perfectly"}. Detect → Respond → Recover. <button class="btn sm" type="button" id="again">Another incident</button>`; $("#again", host).addEventListener("click", () => flowGame(host)); }
       } else { miss++; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); $("#gm", host).textContent = `Not yet. What has to happen before "${SUB[b.dataset.id].text.slice(0, 50)}…"?`; }
     }));
   }
@@ -931,17 +1024,17 @@
     const fnKnown = id => SUBS.filter(s => s.fn === id).every(s => S.core[s.id] === "known");
     const prof = S.profiles[S.active] || { rows: {} };
     const BADGES = [
-      ["🚀", "First step", "Complete a lesson", doneLessons() > 0],
-      ["🧱", "Foundations", "Finish Level 1", modDone("foundations")],
-      ["📖", "Read the source", "Finish Level 2", modDone("essentials")],
-      ["🏛️", "Governor", "Know all of GOVERN", fnKnown("GV")],
-      ["🎯", "Core master", "Know all 106 outcomes", known() === 106],
-      ["🗺️", "Profiler", "Rate 20+ outcomes in a Profile", Object.keys(prof.rows).length >= 20],
-      ["🔥", "On a roll", "7-day streak", streak() >= 7],
-      ["🃏", "Card shark", "See 100 flashcards", seenCards >= 100],
-      ["✅", "Sharp", "50 correct answers", checksOk >= 50],
-      ["🎮", "Mindful player", "Play 10 games", S.game.played >= 10],
-      ["🏆", "Graduate", "Finish every module", D.modules.every(m => modProgress(m).pct === 100)],
+      ["rocket", "First step", "Complete a lesson", doneLessons() > 0],
+      ["blocks", "Foundations", "Finish Level 1", modDone("foundations")],
+      ["book", "Read the source", "Finish Level 2", modDone("essentials")],
+      ["landmark", "Governor", "Know all of GOVERN", fnKnown("GV")],
+      ["target", "Core master", "Know all 106 outcomes", known() === 106],
+      ["map", "Profiler", "Rate 20+ outcomes in a Profile", Object.keys(prof.rows).length >= 20],
+      ["flame", "On a roll", "7-day streak", streak() >= 7],
+      ["cards", "Card shark", "See 100 flashcards", seenCards >= 100],
+      ["check", "Sharp", "50 correct answers", checksOk >= 50],
+      ["gamepad", "Mindful player", "Play 10 games", S.game.played >= 10],
+      ["award", "Graduate", "Finish every module", D.modules.every(m => modProgress(m).pct === 100)],
     ];
     app.innerHTML = `<p class="kicker">Tracker</p><h1 class="h1">My progress</h1><p class="lede">Everything you've done, in one place. Click any square in the Core map to change its status.</p>
     <div class="grid g3 sect" style="align-items:stretch">
@@ -955,9 +1048,9 @@
     <section class="grid g2 sect" style="align-items:start">
       <div class="panel pad mlist"><h2 class="h2">Modules</h2>${D.modules.map(m => { const p = modProgress(m); return `<div class="hrow"><a href="#/m/${m.id}/0">${m.id} · ${esc(m.title)}</a>${bar(p.pct)}<span>${p.pct}%</span></div>`; }).join("")}</div>
       <div><div class="panel pad"><h2 class="h2">Quiz bests</h2>${Object.keys(S.quiz).length ? Object.entries(S.quiz).map(([k, v]) => `<div class="hrow" style="grid-template-columns:minmax(0,1fr) 120px 50px"><span>${esc(mod(k) ? "Module " + k : k)}</span>${bar(v)}<span>${v}%</span></div>`).join("") : `<p class="soft">No quizzes yet. <a href="#/quiz">Take one</a>.</p>`}</div>
-      <div class="panel pad sect"><h2 class="h2">Games</h2><p>Zen sort best streak <b>${S.game.zenBest}</b> · Memory best <b>${S.game.mem ?? "–"}</b> moves · Incidents handled <b>${S.game.flow}</b></p><button class="btn sm" type="button" id="pl">🎮 Play now</button></div></div>
+      <div class="panel pad sect"><h2 class="h2">Games</h2><p>Zen sort best streak <b>${S.game.zenBest}</b> · Memory best <b>${S.game.mem ?? "–"}</b> moves · Incidents handled <b>${S.game.flow}</b></p><button class="btn sm" type="button" id="pl">Play now</button></div></div>
     </section>
-    <section class="sect"><h2 class="h2">Badges</h2><div class="badges">${BADGES.map(b => `<div class="badge ${b[3] ? "got" : ""}"><span class="em">${b[0]}</span><b>${b[1]}</b><small>${b[2]}${b[3] ? " ✓" : ""}</small></div>`).join("")}</div></section>`;
+    <section class="sect"><h2 class="h2">Badges</h2><div class="badges">${BADGES.map(b => `<div class="badge ${b[3] ? "got" : ""}"><span class="em">${ic(b[0])}</span><b>${b[1]}</b><small>${b[2]}${b[3] ? " ✓" : ""}</small></div>`).join("")}</div></section>`;
     $$(".heat button").forEach(b => b.addEventListener("click", () => { const id = b.dataset.id; const nx = { undefined: "learning", learning: "known", known: undefined }[S.core[id]]; if (nx) S.core[id] = nx; else delete S.core[id]; touch(); save(); views.progress(); }));
     $("#pl").addEventListener("click", () => $("#fab").click());
   };
@@ -970,7 +1063,7 @@
     <span class="c"># CTF player, KRMU alumna, now studying GRC and the NIST Cybersecurity Framework.</span><br>
     <span class="c"># I build the study tools I wish I'd had, and share them so you don't hit the same walls.</span><br>
     <span class="p">dc@nistcsfhub:~$</span> ls projects/<br>nistcsfhub/ &nbsp; newsploit/<br><span class="p">dc@nistcsfhub:~$</span> <span class="brandcur">_</span></div>
-    <div class="lib sect"><b>📚 This is my personal learning library.</b><p style="margin:8px 0 0">I built nistcsfhub while learning NIST CSF 2.0 for GRC, because the framework assumes fundamentals most beginners don't have yet. It's free: use it for your own learning, share it with friends, or fork it on GitHub. It's study material, not legal or professional advice, and it isn't affiliated with NIST.</p></div>
+    <div class="lib sect"><b>This is my personal learning library.</b><p style="margin:8px 0 0">I built nistcsfhub while learning NIST CSF 2.0 for GRC, because the framework assumes fundamentals most beginners don't have yet. It's free: use it for your own learning, share it with friends, or fork it on GitHub. It's study material, not legal or professional advice, and it isn't affiliated with NIST.</p></div>
     <h2 class="h2 sect">Find me</h2>
     <div class="handles">
       <a class="panel" href="https://github.com/hackwithdc" target="_blank" rel="noopener"><span class="av">GH</span><span><b>GitHub</b><small>@hackwithdc</small></span></a>
@@ -999,7 +1092,7 @@
     const figs = m.lessons.flatMap((l, i) => [...l.html.matchAll(/<figure class="dg dg-(\w+)"><figcaption><span>[^<]*<\/span>(.*?)<\/figcaption>/g)].map(x => ({ i, kind: x[1], title: x[2].replace(/<[^>]+>/g, "") })));
     app.innerHTML = `<div class="ovw">
       <p class="kicker">Module ${m.id} · overview</p><h1 class="h1">${esc(m.title)}</h1><p class="lede">${esc(m.summary)}</p>
-      <div class="row noprint" style="margin:6px 0 22px"><a class="btn pri" href="#/m/${m.id}/0">Start the lessons ›</a><button class="btn" id="prt" type="button">🖨 Print or save as PDF</button><a class="btn" href="#/maps">All mind maps</a></div>
+      <div class="row noprint" style="margin:6px 0 22px"><a class="btn pri" href="#/m/${m.id}/0">Start the lessons ›</a><button class="btn" id="prt" type="button">Print or save as PDF</button><a class="btn" href="#/maps">All mind maps</a></div>
       ${m.map ? `<section class="sect"><h2 class="h2">The big picture</h2>${m.map}</section>` : ""}
       ${m.sheet ? `<section class="sect"><h2 class="h2">One-page summary</h2><div class="panel pad sheet body">${m.sheet}</div></section>` : ""}
       ${terms.length ? `<section class="sect"><h2 class="h2">Key terms in this module</h2><div class="grid g3 kterms">${terms.map(g => `<div class="panel gterm"><h4>${esc(g.term)}${g.source.startsWith("nist") ? ' <span class="chip hot">NIST</span>' : ""}</h4><p>${esc(g.def)}</p>${gDeep(g)}</div>`).join("")}</div></section>` : ""}
@@ -1054,7 +1147,7 @@
     app.innerHTML = `<p class="kicker">See it, then read it</p><h1 class="h1">Mind maps and diagrams</h1>
       <p class="lede">Start with the picture. The wheel shows the whole CSF 2.0 Core: GOVERN in the middle, because it steers everything, and the other five Functions around it. Tap any slice to see its outcomes in plain words. The thin outer arc fills up as you mark outcomes "known". There are ${nd} diagrams across the course.</p>
       <div class="wheelwrap"><div class="panel pad">${csfWheel()}</div><div class="panel pad" id="wp"><p class="kicker">How to read the wheel</p><h3 class="h2" style="margin:2px 0 8px">Function → Category → outcome</h3><p>Each <b>inner coloured band</b> is a Function. Each <b>outer slice</b> is one of the 22 Categories. Inside each Category are the Subcategories (the 106 outcomes).</p><p>GOVERN sits in the centre ring because in CSF 2.0 it informs how the other five are carried out.</p><p class="fine">Tip: use Tab and Enter to move around the wheel with a keyboard.</p></div></div>
-      ${by.map(([name, ms]) => `<section class="sect"><h2 class="h2">${esc(name)}</h2><div class="grid g3">${ms.map(m => `<a class="panel pad mapcard" href="#/map/${m.id}"><span class="kicker">Module ${m.id}</span><b>${esc(m.title)}</b><span class="fine">${m.map ? "🧠 mind map · " : ""}${m.sheet ? "📄 one-page summary · " : ""}${m.lessons.reduce((b, l) => b + (l.html.match(/<figure class="dg /g) || []).length, 0)} diagrams</span></a>`).join("")}</div></section>`).join("")}`;
+      ${by.map(([name, ms]) => `<section class="sect"><h2 class="h2">${esc(name)}</h2><div class="grid g3">${ms.map(m => `<a class="panel pad mapcard" href="#/map/${m.id}"><span class="kicker">Module ${m.id}</span><b>${esc(m.title)}</b><span class="fine">${m.map ? "mind map · " : ""}${m.sheet ? "one-page summary · " : ""}${m.lessons.reduce((b, l) => b + (l.html.match(/<figure class="dg /g) || []).length, 0)} diagrams</span></a>`).join("")}</div></section>`).join("")}`;
     const pick = g => { $$(".w-cat", app).forEach(x => x.classList.toggle("on", x === g)); $("#wp").innerHTML = wheelPanel(g.dataset.cat); if (innerWidth < 900) $("#wp").scrollIntoView({ behavior: "smooth", block: "start" }); };
     $$(".w-cat", app).forEach(g => { g.addEventListener("click", () => pick(g)); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(g); } }); });
   };
@@ -1069,17 +1162,17 @@
     const keys = new Set(refs.map(r => r.key));
     const first = refs[0];
     return `<section class="where" aria-label="Where you are">
-      <div class="where-h"><span>📍 Where you are</span><a href="#/map/${m.id}" class="fine">module map ›</a></div>
+      <div class="where-h"><span>Where you are</span><a href="#/map/${m.id}" class="fine">module map ›</a></div>
       <p class="crumb"><a href="#/learn">${esc(levelName(m.level))}</a> › <a href="#/map/${m.id}">Module ${m.id} · ${esc(m.title)}</a> › Lesson ${li + 1} of ${m.lessons.length}</p>
       ${first ? `<div class="docstrip" title="Which part of the official NIST CSF 2.0 document this lesson relates to">${DOCSTRIP.map(([k, n]) => `<span class="${keys.has(k) ? "on" : ""}">${n}</span>`).join("")}</div>
       <p class="fine docwhere">In the NIST document: <b>${esc(first.sec)}</b> · PDF page ${first.page}${refs.length > 1 ? ` · ${refs.length} passages quoted at the end of this lesson` : " · quoted at the end of this lesson"}</p>` : ""}
-      ${L.learn ? `<div class="lw"><div><b>🎯 What you'll learn</b><p>${L.learn}</p></div><div><b>💡 Why it matters</b><p>${L.why}</p></div></div>` : ""}
+      ${L.learn ? `<div class="lw"><div><b>What you'll learn</b><p>${L.learn}</p></div><div><b>Why it matters</b><p>${L.why}</p></div></div>` : ""}
     </section>`;
   }
   function nistPanel(L) {
     if (!L.nist || !L.nist.length) return "";
     return `<section class="nistpanel" aria-label="In the official NIST document">
-      <div class="np-h"><span>📘 Read it in the official NIST document</span><span class="fine">NIST CSWP 29 · CSF 2.0 · Feb 26, 2024</span></div>
+      <div class="np-h"><span>Read it in the official NIST document</span><span class="fine">NIST CSWP 29 · CSF 2.0 · Feb 26, 2024</span></div>
       <p class="fine">Exact wording from NIST. Read it after the lesson and check that it now makes sense to you.</p>
       ${L.nist.map(r => `<figure class="npq"><figcaption><span class="chip">${esc(r.sec)}</span> <span class="fine">PDF page ${r.page}</span></figcaption>
         <blockquote>${r.core ? `<a class="cid" href="#/core/${r.core}">${esc(r.core)}</a> ${esc(r.text.slice(r.core.length + 1))}` : hlText(r.text, r.hl)}</blockquote>
@@ -1087,21 +1180,20 @@
     </section>`;
   }
   const isHead = t => t.length < 120 && /^(\d\.(\d\.)? [A-Z]|Appendix [A-C]\.|Preface$|Abstract$)/.test(t);
-  function nistSide(m, li, L) {
-    const refs = L.nist || [];
-    const keys = new Set(refs.map(r => r.key));
-    const first = refs[0];
-    const quote = (r, n) => `<figure class="nsq"><figcaption><span class="nsn">${n + 1}</span>${esc(r.sec)} · PDF page ${r.page}</figcaption>
-      <blockquote>${r.core ? `<a class="cid" href="#/core/${r.core}">${esc(r.core)}</a> ${esc(r.text.slice(r.core.length + 1))}` : hlText(r.text, r.hl).replace("<mark>", '<mark class="key">')}</blockquote>
-      <div class="nsb"><a class="lnk" href="#/csf/${secOfPage(r.page)}#p${r.page}">📘 Read it in the full document</a><button type="button" class="lnk" data-read="${r.page}" data-para="${r.para}">Quick view</button><a class="lnk" href="${PDF}#page=${r.page}" target="_blank" rel="noopener">PDF ↗</a></div></figure>`;
-    const jump = (id, label) => `<button type="button" class="nsj" data-jump="${id}">${label}</button>`;
-    return `<div class="nsnav">${jump("ns-where", "📍 Where")}${L.relate || L.why ? jump("ns-rel", "🔗 Connection") : ""}${refs.length ? jump("ns-says", `📘 NIST says (${refs.length})`) : ""}</div>
-      <details class="ns-block" id="ns-where" open><summary class="ns-k">📍 Where this sits in the NIST document</summary>
+  function sideFramework(m, li, L) {
+    const refs = L.nist || []; const keys = new Set(refs.map(r => r.key)); const first = refs[0];
+    return `<section class="ns-block"><h4 class="ns-k">${ic("pin")}Where this sits in the document</h4>
         <div class="docstrip">${DOCSTRIP.map(([k, n]) => `<a href="#/csf/${k}" class="${keys.has(k) ? "on" : ""}">${n}</a>`).join("")}</div>
-        ${first ? `<p class="ns-sec">You are in: <b>${esc(first.sec)}</b>, PDF page ${first.page}.</p><a class="btn sm" href="#/csf/${secOfPage(first.page)}#p${first.page}">📘 Open this part of the document</a>` : ""}</details>
-      ${L.relate || L.why ? `<details class="ns-block" id="ns-rel" open><summary class="ns-k">🔗 How this lesson connects to CSF 2.0</summary><p class="ns-rel">${L.relate || L.why}</p></details>` : ""}
-      ${refs.length ? `<details class="ns-block" id="ns-says" open><summary class="ns-k">📘 What NIST actually says (${refs.length})</summary><p class="fine" style="margin-top:0">NIST's exact words. The <u class="key">underlined</u> part is the key phrase.</p>
-        ${refs.map(quote).join("")}</details>` : ""}`;
+        ${first ? `<p class="ns-sec">${esc(first.sec)}, PDF page ${first.page}</p><a class="btn sm" href="#/csf/${secOfPage(first.page)}#p${first.page}">${ic("bookopen")} Open this part of the document</a>` : `<p class="fine">This lesson is background knowledge. The CSF assumes you already know it.</p>`}</section>
+      ${L.relate || L.why ? `<section class="ns-block"><h4 class="ns-k">${ic("link")}How this connects to CSF 2.0</h4><p class="ns-rel">${L.relate || L.why}</p></section>` : ""}
+      ${refs.length ? `<button type="button" class="linkbtn ns-more" data-tabgo="src">Read NIST's exact words (${refs.length}) ${ic("chevr")}</button>` : ""}`;
+  }
+  function sideSource(L) {
+    const refs = L.nist || [];
+    if (!refs.length) return `<p class="fine">No NIST passage for this lesson. Use the <a href="#/csf">full document</a> to read along.</p>`;
+    return `<p class="fine" style="margin-top:0">NIST's exact words. The <mark class="key">highlighted</mark> part is the key phrase.</p>` + refs.map((r, n) => `<figure class="nsq"><figcaption><span class="nsn">${n + 1}</span>${esc(r.sec)} · page ${r.page}</figcaption>
+      <blockquote>${r.core ? `<a class="cid" href="#/core/${r.core}">${esc(r.core)}</a> ${esc(r.text.slice(r.core.length + 1))}` : hlText(r.text, r.hl).replace("<mark>", '<mark class="key">')}</blockquote>
+      <div class="nsb"><a class="lnk" href="#/csf/${secOfPage(r.page)}#p${r.page}">In the full document</a><button type="button" class="lnk" data-read="${r.page}" data-para="${r.para}">Quick view</button><a class="lnk" href="${PDF}#page=${r.page}" target="_blank" rel="noopener">PDF</a></div></figure>`).join("");
   }
   function openReader(page, para) {
     const P = D.nist.find(p => p.page === page); if (!P) return;
@@ -1131,10 +1223,10 @@
       app.innerHTML = `<div class="ovw"><p class="kicker"><a href="#/podcast">Podcast</a> › ${esc(ser.name || "")}</p><h1 class="h1">${esc(ep.title)}</h1><p class="lede">${esc(ep.summary)}</p>
         <div class="panel pad player">
           ${ep.audio ? `<audio controls preload="none" src="${esc(ep.audio)}" style="width:100%"></audio>`
-            : canVoice ? `<p class="fine" style="margin-top:0">🎙 The recording isn't out yet. Until then, your browser can read the script aloud.</p>
-              <div class="row"><button class="btn pri" type="button" id="vplay">▶ Listen now</button><button class="btn" type="button" id="vpause" disabled>⏸ Pause</button><button class="btn" type="button" id="vstop" disabled>⏹ Stop</button>
+            : canVoice ? `<p class="fine" style="margin-top:0">The recording isn't out yet. Until then, your browser can read the script aloud.</p>
+              <div class="row"><button class="btn pri" type="button" id="vplay">▶ Listen now</button><button class="btn" type="button" id="vpause" disabled>Pause</button><button class="btn" type="button" id="vstop" disabled>Stop</button>
               <label class="fine">Speed <select id="vrate"><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option></select></label></div>`
-            : `<p class="fine" style="margin:0">🎙 Coming soon. The episode is planned; the show notes below are ready to study from.</p>`}
+            : `<p class="fine" style="margin:0">Coming soon. The episode is planned; the show notes below are ready to study from.</p>`}
           <p class="fine" style="margin-bottom:0">${ep.minutes} min · ${esc(ser.name || "")}</p>
         </div>
         ${ep.notes_html ? `<section class="sect"><h2 class="h2">Show notes</h2><div class="panel pad body">${ep.notes_html}</div></section>` : ""}
@@ -1166,7 +1258,7 @@
     app.innerHTML = `<p class="kicker">Listen and learn</p><h1 class="h1">Podcast</h1>
       <p class="lede">Short episodes that explain one CSF concept, or walk through one real breach, in plain language. Each episode links to the lessons and the official NIST text it covers.</p>
       ${POD.series.map(ser => { const eps = POD.episodes.filter(e => e.series === ser.id); return `<section class="sect"><h2 class="h2">${esc(ser.name)}</h2><p class="fine" style="margin-top:-6px">${esc(ser.about)}</p>
-        <div class="grid g2">${eps.map((e, i) => `<a class="panel pad epcard" href="#/podcast/${e.id}"><span class="epn">${String(i + 1).padStart(2, "0")}</span><div><b>${esc(e.title)}</b><p>${esc(e.summary)}</p><span class="chip ${e.audio ? "hot" : ""}">${e.audio ? "▶ Listen" : e.transcript_html ? "🗣 Read aloud available" : "Coming soon"}</span> <span class="fine">${e.minutes} min</span></div></a>`).join("")}</div></section>`; }).join("")}
+        <div class="grid g2">${eps.map((e, i) => `<a class="panel pad epcard" href="#/podcast/${e.id}"><span class="epn">${String(i + 1).padStart(2, "0")}</span><div><b>${esc(e.title)}</b><p>${esc(e.summary)}</p><span class="chip ${e.audio ? "hot" : ""}">${e.audio ? "▶ Listen" : e.transcript_html ? "Read aloud available" : "Coming soon"}</span> <span class="fine">${e.minutes} min</span></div></a>`).join("")}</div></section>`; }).join("")}
       <p class="fine sect">Want to record an episode? Each one lives in <code>content/podcast.json</code>; add an mp3 and the player switches to it.</p>`;
   };
   addEventListener("hashchange", stopVoice);
@@ -1175,7 +1267,7 @@
     keyHandler = null; tip.style.display = "none";
     const h = location.hash.replace(/^#\/?/, ""); const [path, anchor] = h.split("#"); const parts = path.split("/").filter(Boolean);
     const [v, a, b] = parts;
-    $$("nav.site a, a.who").forEach(x => x.toggleAttribute("aria-current", x.getAttribute("href") === "#/" + (v === "m" ? "learn" : v === "map" ? "maps" : (v || ""))));
+    $$("nav.site a, a.who").forEach(x => x.toggleAttribute("aria-current", x.getAttribute("href") === "#/" + (v === "m" ? "learn" : v === "map" ? "maps" : v === "test" ? "test/" + (a || "1") : (v || ""))));
     setSide(false); if (!modal.hidden) closeModal();
     app.classList.remove("view-in"); void app.offsetWidth; app.classList.add("view-in");
     if (!v) views.home();

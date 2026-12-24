@@ -120,7 +120,7 @@ def mindmap_html(lines, collapse_from=99):
 
 def diagram(kind, title, lines):
     body = [l for l in lines if l.strip()]
-    cap = f"<figcaption><span>{ {'mindmap':'🧠 Mind map','flow':'➜ Flow','cycle':'⟳ Cycle','stack':'▤ Layers','venn':'◎ Overlap','heatmap':'▦ Heat map'}[kind]}</span>{inline(title)}</figcaption>"
+    cap = f"<figcaption><span>{ {'mindmap':'Mind map','flow':'Flow','cycle':'⟳ Cycle','stack':'▤ Layers','venn':'◎ Overlap','heatmap':'▦ Heat map'}[kind]}</span>{inline(title)}</figcaption>"
     tools = '<div class="dg-tools"><button type="button" class="dg-x" data-a="open">Expand all</button><button type="button" class="dg-x" data-a="shut">Collapse</button></div>' if kind == "mindmap" else ""
     if kind == "mindmap":
         inner = mindmap_html(lines, collapse_from=1 if len(body) > 28 else 99)
@@ -239,7 +239,7 @@ def md_to_html(md, checks):
             i += 1
             cap, pg = FIGS[n]
             how = f'<div class="fighow"><b>How to read it</b>{md_to_html(chr(10).join(body), checks)}</div>' if "".join(body).strip() else ""
-            out.append(f'<figure class="nistfig"><span class="nl">📘 Official NIST figure · PDF page {pg}</span><button class="figzoom" type="button" data-fig="{n}" aria-label="Enlarge Fig. {n}"><img src="assets/fig/fig{n}.jpg" alt="Fig. {n}. {html.escape(cap)}" loading="lazy"></button><figcaption>Fig. {n}. {html.escape(cap)}</figcaption>{how}</figure>')
+            out.append(f'<figure class="nistfig"><span class="nl">Official NIST figure · PDF page {pg}</span><button class="figzoom" type="button" data-fig="{n}" aria-label="Enlarge Fig. {n}"><img src="assets/fig/fig{n}.jpg" alt="Fig. {n}. {html.escape(cap)}" loading="lazy"></button><figcaption>Fig. {n}. {html.escape(cap)}</figcaption>{how}</figure>')
             continue
         m = re.match(r"^:::nist\s+(\d+)\s*$", s)
         if m:
@@ -257,7 +257,7 @@ def md_to_html(md, checks):
                 problems.append(f"nist quote not found on page {pg}: {plain[:70]}")
             q = html.escape(quote)
             q = re.sub(r"==(.+?)==", r'<u class="key">\1</u>', q)
-            out.append(f'<blockquote class="nistq"><span class="nl">📘 NIST CSF 2.0 says · PDF page {pg}</span><p>{q}</p><button class="nread" type="button" data-read="{pg}">Read the whole page</button></blockquote>')
+            out.append(f'<blockquote class="nistq"><span class="nl">NIST CSF 2.0 says · PDF page {pg}</span><p>{q}</p><button class="nread" type="button" data-read="{pg}">Read the whole page</button></blockquote>')
             continue
         m = re.match(r"^:::(key|note|example)\s*(.*)$", s)
         if m:
@@ -418,7 +418,7 @@ def qs_block(found):
     if not found:
         return ""
     n = len(found)
-    return (f'<div class="qs"><p class="qs-h">✍️ Check your understanding · {n} question{"s" if n > 1 else ""}</p>'
+    return (f'<div class="qs"><p class="qs-h">Check your understanding · {n} question{"s" if n > 1 else ""}</p>'
             + "".join(found) + "</div>")
 
 
@@ -426,7 +426,7 @@ def objective_html(lm):
     if not lm.get("learn"):
         return ""
     why = f'<p class="obj-why"><b>Why it matters:</b> {lm["why"]}</p>' if lm.get("why") else ""
-    return f'<section class="objective"><span class="sec-k">🎯 Objective</span><p>By the end of this lesson you can explain {lm["learn"][0].lower() + lm["learn"][1:] if lm["learn"][1:2].islower() else lm["learn"]}</p>{why}</section>'
+    return f'<section class="objective"><span class="sec-k">Objective</span><p>By the end of this lesson you can explain {lm["learn"][0].lower() + lm["learn"][1:] if lm["learn"][1:2].islower() else lm["learn"]}</p>{why}</section>'
 
 
 def structured(body, checks, lm, where, strict=True):
@@ -437,7 +437,7 @@ def structured(body, checks, lm, where, strict=True):
     pre_q = CHECK_RE.findall(pre_html)
     pre_html = CHECK_RE.sub("", pre_html)
     intro = (f'<p class="lead-in">{lm["intro"]}</p>' if lm.get("intro") else "") + pre_html
-    out = [f'<section class="intro"><span class="sec-k">👋 Introduction</span>{intro}</section>' if intro.strip() else ""]
+    out = [f'<section class="intro"><span class="sec-k">Introduction</span>{intro}</section>' if intro.strip() else ""]
     out.append(objective_html(lm))
     titles = []
     if strict and not topics:
@@ -561,7 +561,7 @@ def core_lessons(fn, core, notes, guide, rng):
                                f"{fn['name'].upper()} has {len(fn['categories'])} Categories; this one holds {len(cat_subs)} of the 106 outcomes. "
                                f"Each outcome ID ({cat_subs[0]['id']}, {cat_subs[1]['id'] if len(cat_subs) > 1 else ''}…) is what you would rate in a Current and Target Profile."),
               "nist": [r for r in [nist_ref(cat["id"], CORE_TEXT)] + [nist_ref(x["id"], CORE_TEXT) for x in cat_subs] if r]}
-        parts = [f'<section class="intro"><span class="sec-k">👋 Introduction</span><p class="lead-in">{lm["intro"]}</p></section>', objective_html(lm)]
+        parts = [f'<section class="intro"><span class="sec-k">Introduction</span><p class="lead-in">{lm["intro"]}</p></section>', objective_html(lm)]
         for k, (t, h, q) in enumerate(md_topics):
             parts.append(f'<section class="topic" id="topic-{k + 1}"><div class="topic-h"><span>Topic {k + 1} of 3</span><h3>{t}</h3></div>'
                          f'<div class="topic-b">{h}</div>{qs_block([q])}</section>')

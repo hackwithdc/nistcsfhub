@@ -188,7 +188,7 @@ Don't learn three separate definitions. Learn this one answer and know where eac
 
 ### Practise the 12 questions
 
-The 12 most common interview questions about these parts, with corrected short answers, are on their own page: **[🎤 Interview questions](#/interview)**. Each one shows the part to read, a short answer to say, a common mistake to avoid, and NIST's exact words. Turn on practice mode to hide the answers and test yourself.
+The 12 most common interview questions about these parts, with corrected short answers, are on their own page: **[Interview questions](#/interview)**. Each one shows the part to read, a short answer to say, a common mistake to avoid, and NIST's exact words. Turn on practice mode to hide the answers and test yourself.
 
 Two mistakes to avoid that people often make:
 - **"Informative References are new in 2.0."** They are not; earlier versions had them too. What's new: the **GOVERN** Function, more focus on supply chains, Implementation Examples, and references kept online.
