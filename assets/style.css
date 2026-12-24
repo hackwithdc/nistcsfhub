@@ -669,3 +669,36 @@ details.ns-block:not([open])>summary::after{content:" ▸"}
 .ivfol summary{cursor:pointer;color:var(--soft)}
 .ivfol summary b{color:var(--ink)}
 .ivfol p{margin:8px 0 0;line-height:1.65}
+/* practice tests */
+.testcard{display:flex;align-items:center;gap:14px;margin:14px 0 0;padding:16px 18px;text-decoration:none;color:inherit;border:1px solid rgb(var(--hotrgb) / .5);background:linear-gradient(90deg,rgb(var(--hotrgb) / .1),transparent)}
+.testcard:hover{border-color:var(--hot)}
+.testcard .tc-ic{font-size:28px}
+.testcard span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:4px}
+.testcard b{font-size:17px;color:var(--ink)}
+.testcard small{color:var(--soft)}
+.testcard .tc-go{font:700 13px var(--mono);color:var(--hot)}
+.tprog{display:flex;align-items:center;gap:14px;margin:8px 0 14px;color:var(--soft)}
+.tprog .bar-p{flex:1}
+.tq{max-width:860px}
+.tmeta{margin:0 0 10px;display:flex;gap:6px;flex-wrap:wrap}
+.tqq{font-size:21px;line-height:1.45;margin:0 0 16px}
+.topts{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}
+.topt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:16.5px;line-height:1.5;color:var(--ink)}
+.topt:hover:not([disabled]){border-color:rgb(var(--hotrgb) / .6)}
+.topt:focus-visible{outline:2px solid var(--hot)}
+.topt[disabled]{cursor:default}
+.topt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--panel2))}
+.topt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel2))}
+.topt.dim{opacity:.85}
+.twhy{font-size:14.5px;color:var(--body)}
+.tverdict{padding:10px 14px;border-radius:10px;margin:0 0 14px}
+.tverdict.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.tverdict.bad{background:rgb(255 176 32 / .1)}
+.trows{display:flex;flex-direction:column;gap:14px}
+.trh{display:flex;justify-content:space-between;margin-bottom:6px}
+.trow.good .trh span{color:var(--ok)}
+.trow.low .trh span{color:var(--bad)}
+.trow .fine{margin:6px 0 0}
+.tmiss{padding-left:20px}
+.tmiss li{margin:0 0 12px;line-height:1.5}
+.tmiss li span{display:block;color:var(--soft)}
