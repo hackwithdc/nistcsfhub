@@ -40,7 +40,7 @@
   const srcLabel = g => g.source === "nist" ? "NIST CSF 2.0 · Appendix C" : g.source === "nist-core" ? "NIST CSF 2.0 · Appendix A" : "nistcsfhub plain-language definition";
   const gDeep = g => g.plain ? `<div class="tdeep">${g.source.startsWith("nist") ? `<div><span>In plain words</span><p>${esc(g.plain)}</p></div>` : ""}<div><span>Example</span><p>${esc(g.example)}</p></div><div><span>Why it matters</span><p>${esc(g.why)}</p></div><div><span>Don't confuse with</span><p>${esc(g.confuse)}</p></div></div>` : "";
   // One box for a term everywhere: name and meaning; tap to open the example, why it matters and what not to confuse it with.
-  const termBox = (g, foot = "", id = "") => `<details class="tbox"${id ? ` id="${id}"` : ""}><summary><span class="tb-h"><b>${esc(g.term)}</b>${g.source.startsWith("nist") ? '<span class="chip hot">NIST</span>' : ""}</span>${g.aka ? `<span class="aka">also: ${esc(g.aka.join(", "))}</span>` : ""}<span class="tb-d">${esc(g.def)}</span>${g.plain ? `<span class="tb-more">Example and more ${ic("chevr")}</span>` : ""}</summary>${gDeep(g)}${foot ? `<p class="fine tb-f">${foot}</p>` : ""}</details>`;
+  const termBox = (g, foot = "", id = "", open = false) => `<details class="tbox"${id ? ` id="${id}"` : ""}${open ? " open" : ""}><summary><span class="tb-h"><b>${esc(g.term)}</b>${g.source.startsWith("nist") ? '<span class="chip hot">NIST</span>' : ""}${g.aka ? `<span class="aka">${esc(g.aka.join(", "))}</span>` : ""}</span>${ic("chevr")}</summary><div class="tb-body"><p class="tb-d">${esc(g.def)}</p>${gDeep(g)}${foot ? `<p class="fine tb-f">${foot}</p>` : ""}</div></details>`;
   const download = (name, text, type = "text/plain") => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const bar = pct => `<div class="bar-p" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;
@@ -229,7 +229,7 @@
         ${li === 0 && m.map ? `<details class="tg bigpic-t"><summary><span class="tg-t">The big picture: module mind map</span>${ic("chevr")}</summary><div class="tg-b">${m.map}<p class="fine"><a href="#/map/${m.id}">Open the mind map, one-page summary and key terms ›</a></p></div></details>` : ""}
         <div class="body">${L.html}</div>
         <div class="lend"><span class="lstatus" id="lstat"></span></div>
-        ${li === m.lessons.length - 1 && endTerms.length ? `<section class="mterms"><h3>Key terms of this module</h3><p class="fine">You have reached the end of module ${m.id}. Can you explain each term in your own words? Tap a box to check yourself.</p><div class="tgrid">${endTerms.map(g => termBox(g)).join("")}</div></section>` : ""}
+        ${li === m.lessons.length - 1 && endTerms.length ? `<section class="mterms"><h3>Key terms of this module</h3><p class="fine">You have reached the end of module ${m.id}. Can you explain each term in your own words? Click a term to check yourself.</p><div class="tgrid">${endTerms.map(g => termBox(g)).join("")}</div></section>` : ""}
         ${nav("bottom")}
       </article>`;
     markWords($(".lesson .body", app));
@@ -457,7 +457,7 @@
     const draw = () => {
       const q = $("#gq").value.toLowerCase(), s = $("#gs").value;
       $("#gl").innerHTML = items.filter(g => (!q || (g.term + " " + g.def + " " + (g.aka || []).join(" ")).toLowerCase().includes(q)) && (!s || (s === "nist" ? g.source.startsWith("nist") : g.source === "np")))
-        .map((g, i, arr) => { const m = mod(g.module); const L0 = g.term[0].toUpperCase(); return termBox(g, `${srcLabel(g)}${m ? ` · learn it in <a href="#/m/${m.id}/0">module ${m.id}</a>` : ""}`, i === arr.findIndex(x => x.term[0].toUpperCase() === L0) ? "g-" + L0 : ""); }).join("") || `<div class="empty">No terms match.</div>`;
+        .map((g, i, arr) => { const m = mod(g.module); const L0 = g.term[0].toUpperCase(); return termBox(g, `${srcLabel(g)}${m ? ` · learn it in <a href="#/m/${m.id}/0">module ${m.id}</a>` : ""}`, i === arr.findIndex(x => x.term[0].toUpperCase() === L0) ? "g-" + L0 : "", !!q && arr.length <= 8); }).join("") || `<div class="empty">No terms match.</div>`;
     };
     $("#gq").addEventListener("input", draw); $("#gs").addEventListener("change", draw);
     $$(".az a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const el = document.getElementById("g-" + a.dataset.l); el && el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
