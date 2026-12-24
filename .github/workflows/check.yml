@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
       - name: Build and validate content
         run: python3 tools/build.py --check
-      - name: data.js is up to date
+      - name: Generated files are up to date
         run: |
-          if git diff --quiet -- assets/data.js; then echo "data.js is current"; else
-            echo "::error::assets/data.js is out of date. Run: python3 tools/build.py and commit the result."; git diff --stat; exit 1; fi
+          if git diff --quiet -- assets/data.js index.html learn core sitemap.xml robots.txt && [ -z "$(git status --porcelain -- learn core)" ]; then echo "generated files are current"; else
+            echo "::error::Generated files are out of date. Run: python3 tools/build.py and commit the result."; git status --short; exit 1; fi

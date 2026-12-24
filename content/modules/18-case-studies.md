@@ -364,7 +364,9 @@ Cybersecurity risk includes availability, not just attackers. Your Profile shoul
 
 ### The exercise
 
-Pick any incident from the news this week (newsploit is a good source). In your notes panel, answer:
+Want to practise on evidence first? Try the [desk task](#/desk): a made-up company, three pieces of evidence and a model answer to compare with.
+
+Then pick any incident from the news this week (newsploit is a good source). In your notes, answer:
 
 1. What happened, in two sentences?
 2. Which three Subcategories most clearly failed?

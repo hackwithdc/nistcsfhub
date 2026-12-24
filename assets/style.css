@@ -1106,3 +1106,47 @@ section.topic.tg,.tg-h{scroll-margin-top:90px}
 .tb-body .tdeep{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;gap:14px 20px;padding:0!important;border:0!important;margin:0!important}
 .tb-body .tb-f{padding:12px 0 0!important}
 .tgrid{align-items:stretch!important}.tgrid>.tbox{width:100%;box-sizing:border-box}
+
+/* ---------- sidebar groups ---------- */
+nav.site details.ng{margin:2px 0}
+nav.site details.ng>summary{list-style:none;display:flex;align-items:center;gap:10px;font:500 14px var(--sans);color:var(--body);padding:7px 10px;border-radius:8px;cursor:pointer;user-select:none}
+nav.site details.ng>summary::-webkit-details-marker{display:none}
+nav.site details.ng>summary:hover{background:rgb(var(--hotrgb) / .06);color:var(--ink)}
+nav.site details.ng>summary i{width:18px;display:inline-flex;color:var(--soft)}
+nav.site details.ng>summary .ngc{margin-left:auto;width:14px;transition:transform .15s}
+nav.site details.ng[open]>summary .ngc{transform:rotate(90deg)}
+nav.site details.ng>a{padding-left:38px!important;font-size:13.5px!important}
+nav.site details.ng>a i{display:none!important}
+
+/* ---------- home hero ---------- */
+.btn.lg{padding:13px 22px;font-size:16px}
+
+/* ---------- weekly goal ---------- */
+.wgoal{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);text-align:left}
+.wgoal .spread{display:flex;justify-content:space-between;font-size:14px}
+.wdots{display:flex;gap:6px;margin:10px 0}
+.wdots i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.wdots i.on{background:var(--hot)}
+.wgoal select{width:auto;padding:3px 6px;margin:0 4px}
+
+/* ---------- desk task ---------- */
+.dev{display:grid;gap:14px}
+.devi h3{margin:2px 0 10px}
+.devi p{margin:0 0 8px;line-height:1.65}
+.dtab{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0 10px}
+.dtab th,.dtab td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+.dtab th{background:rgb(var(--hotrgb) / .05);font-weight:600}
+.dopts{display:grid;gap:8px;margin-top:10px}
+.dopt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--panel);line-height:1.55}
+.dopt input{margin-top:4px;width:auto}
+.dopt code{font-weight:700;margin-right:4px}
+.dopt.good{border-color:var(--ok);background:rgb(34 160 90 / .07)}
+.dopt.ok{border-color:var(--ok)}
+.dopt.miss{border-color:#d08a1a;background:rgb(208 138 26 / .07)}
+.dopt.bad{border-color:#c94a4a;background:rgb(201 74 74 / .07)}
+.dwhy{display:block;margin-top:6px;color:var(--soft);font-size:13.5px}
+.dtips{margin:6px 0 12px;padding-left:20px;line-height:1.7}
+#dtext{width:100%;box-sizing:border-box;font:inherit;line-height:1.6}
+.dmodel p{margin:0 0 10px;line-height:1.65}
+.deskad h2{margin:2px 0 6px}
+.who b{white-space:nowrap}
