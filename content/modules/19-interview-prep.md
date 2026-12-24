@@ -81,6 +81,8 @@ Interviewers are not testing whether you memorized 106 IDs. They want to see tha
 
 ### Explaining the framework
 
+For 24 short questions on the first pages of the document (Abstract, Preface and Section 1), with the part to read for each, open **[🎤 Interview questions](#/interview)**.
+
 **Q: What is the NIST CSF, in one minute?**
 It is a voluntary framework from NIST that describes cybersecurity **outcomes** an organization should achieve, organized into six Functions (Govern, Identify, Protect, Detect, Respond, Recover), 22 Categories and 106 Subcategories. It does not tell you which tools or controls to use; you choose those and map them through Informative References. It also gives you Organizational Profiles to compare current and target state, and Tiers to describe how rigorous your risk governance and management are.
 

@@ -655,6 +655,7 @@
     const size = S.docSize || 17;
     app.innerHTML = `<p class="kicker">The official document · NIST CSWP 29 · February 26, 2024</p><h1 class="h1">NIST CSF 2.0</h1>
       <p class="lede">The whole official text, section by section, with NIST's own figures. The words are NIST's, exactly as published. Hard English words are underlined: tap one for a simple meaning.</p>
+      <a class="qahint" href="#/m/08/2"><b>🤔 Confused because the Abstract, Preface and Section 1 all seem to define the CSF?</b><span>See which part answers which question, with 12 common questions and short answers →</span></a>
       <div class="docwrap">
         <nav class="panel doctoc" aria-label="Sections of the document"><p class="kicker">${nRead}/${DOCSECS.length} sections read</p>${bar(Math.round(nRead / DOCSECS.length * 100))}
           <p class="rttotal">⏱ Total reading time <b id="rttot">${fmtT(docTotal())}</b></p>
@@ -679,6 +680,43 @@
   /* ---------------- figure zoom ---------------- */
   document.addEventListener("click", e => { const b = e.target.closest(".figzoom"); if (!b) return; const n = b.dataset.fig;
     openModal(`<h2 class="h2" id="mtitle">Fig. ${n}. ${esc(FIGCAP[n])}</h2><img class="figbig" src="assets/fig/fig${n}.jpg" alt="Fig. ${n}. ${esc(FIGCAP[n])}"><p class="fine">Official figure from NIST CSWP 29 (CSF 2.0).</p>`); });
+  /* ---------------- interview questions ---------------- */
+  const IV = D.interview || { groups: [] };
+  const ivKey = l => /^Section (\d)/.test(l) ? l.slice(8) : "Preface";
+  views.interview = () => {
+    S.iv = S.iv || {}; const all = IV.groups.flatMap(g => g.qs); const known = all.filter(q => S.iv[q.q]).length; const hide = !!S.ivHide;
+    let n = 0;
+    app.innerHTML = `<p class="kicker">Interview prep · start of the document</p><h1 class="h1">Interview questions</h1>
+      <p class="lede">${esc(IV.intro)}</p>
+      <section class="panel pad ivparts"><h2 class="h3">First: three parts, three jobs</h2>
+        <p class="soft">The Abstract, Preface and Section 1 all seem to define the CSF. They are not three definitions to learn. Each part answers a different question:</p>
+        <div class="ivjobs">
+          <a href="#/csf/Preface#p2"><b>Abstract</b><span>What is it?</span><small>Your one-sentence definition · page 2</small></a>
+          <a href="#/csf/Preface#p5"><b>Preface</b><span>How should we think about it?</span><small>Flexible, fits anyone, never finished · page 5</small></a>
+          <a href="#/csf/1"><b>Section 1</b><span>What is inside, and how is it used?</span><small>Core, Profiles, Tiers and the uses · pages 6–7</small></a>
+        </div>
+        <aside class="call key"><b>If someone asks "What is NIST CSF 2.0?", say:</b><p>NIST CSF 2.0 is guidance that helps any organization manage its cybersecurity risks. It gives a taxonomy (an organized list) of high-level cybersecurity outcomes, but it does not say how to achieve them. It has three components: the Core, Organizational Profiles and Tiers.</p><p class="fine">Sentences 1 and 2 come from the Abstract. Sentence 3 comes from Section 1. Add a Preface idea only if they ask for more.</p></aside>
+      </section>
+      <div class="ivbar"><span class="ivcount">✓ I can answer <b>${known}</b> of ${all.length}</span>${bar(Math.round(known / all.length * 100))}
+        <button type="button" class="btn ${hide ? "pri" : ""}" id="ivhide">${hide ? "🙈 Practice mode on: answers hidden" : "🙈 Practice mode: hide answers"}</button>${hwToggle()}</div>
+      <div class="ivlist">${IV.groups.map(g => `<h2 class="h2 ivg">${esc(g.title)}</h2>${g.note ? `<p class="soft">${esc(g.note)}</p>` : ""}
+        ${g.qs.map(q => { n++; const ok = !!S.iv[q.q]; const pg = q.nist[0]; return `<article class="panel ivq ${ok ? "done" : ""}" data-q="${esc(q.q)}">
+          <h3><span class="ivn">Q${n}</span>${esc(q.q)}</h3>
+          <p class="ivlook">📍 Look in: ${q.look.map(l => `<a class="chip hot" href="#/csf/${ivKey(l)}">${esc(l)}</a>`).join(" ")}</p>
+          <div class="ivans" ${hide ? "hidden" : ""}>
+            <p class="ivsay"><b>💬 Say:</b> ${esc(q.say)}</p>
+            ${q.tip ? `<p class="fine">${esc(q.tip)}</p>` : ""}
+            ${q.warn ? `<p class="ivwarn">⚠️ ${esc(q.warn)}</p>` : ""}
+            <blockquote class="nistq"><span class="nl">📘 NIST's exact words · PDF page ${pg}</span><p>${esc(q.nist[1])}</p><a class="nread" href="#/csf/${secOfPage(pg)}#p${pg}">Read it in the full document →</a></blockquote>
+          </div>
+          <div class="row">${hide ? `<button type="button" class="btn sm ivshow">Show answer</button>` : ""}<button type="button" class="btn sm ivok ${ok ? "pri" : ""}">${ok ? "✓ I can answer this" : "I can answer this"}</button></div>
+        </article>`; }).join("")}`).join("")}</div>
+      <section class="panel pad sect"><h2 class="h3">Keep going</h2><p>Lesson: <a href="#/m/08/2">Which part answers which question?</a> explains the three parts with practice questions. For longer model answers and scenario questions, see <a href="#/m/19">module 19, Interview prep</a>.</p></section>`;
+    markWords($(".ivlist", app)); markWords($(".ivparts", app));
+    $("#ivhide").addEventListener("click", () => { S.ivHide = !S.ivHide; save(); views.interview(); });
+    $$(".ivshow", app).forEach(b => b.addEventListener("click", () => { const a = b.closest(".ivq"); $(".ivans", a).hidden = false; b.hidden = true; }));
+    $$(".ivok", app).forEach(b => b.addEventListener("click", () => { const k = b.closest(".ivq").dataset.q; if (S.iv[k]) delete S.iv[k]; else S.iv[k] = 1; save(); const y = scrollY; views.interview(); scrollTo(0, y); }));
+  };
   views.notfound = () => { app.innerHTML = `<div class="empty"><h1 class="h2">404 · page not found</h1><p><a href="#/">Go home</a></p></div>`; };
 
   /* ---------------- modal (search + games) ---------------- */
@@ -702,6 +740,7 @@
     ...SUBS.map(s => ({ k: "Outcome · " + s.id, t: s.text, d: D.guide[s.id] ? D.guide[s.id][0] : CAT[s.cat].name, body: s.id + " " + (D.guide[s.id] || []).flat().join(" "), href: `#/core/${s.id}` })),
     ...Object.values(CAT).map(c => ({ k: "Category · " + c.id, t: c.name, d: c.desc, body: c.id, href: `#/core/${c.id}` })),
     ...D.glossary.map(g => ({ k: "Glossary", t: g.term, d: g.def, body: (g.aka || []).join(" "), href: `#/glossary` })),
+    ...((D.interview || { groups: [] }).groups.flatMap(g => g.qs).map(q => ({ k: "Interview", t: q.q, d: q.say, body: q.look.join(" "), href: `#/interview` }))),
   ]);
   function openSearch() {
     openModal(`<h2 class="h2" id="mtitle">Search</h2><div class="sbox"><input type="search" id="sq" placeholder="Try: backup, risk appetite, supplier, GV.SC, MFA…" aria-label="Search lessons, outcomes and glossary" autocomplete="off"></div><div class="sres" id="sres" role="listbox"></div><p class="fine">↑ ↓ to move · Enter to open · Esc to close</p>`);

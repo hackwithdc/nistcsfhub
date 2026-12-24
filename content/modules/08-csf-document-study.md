@@ -121,6 +121,116 @@ For each section, write down in your notes: (1) one sentence summary in your own
 - NIST SP 800-53
 => The old title reflected its critical-infrastructure origins. CSF 2.0 is explicitly for all organizations.
 
+## Which part answers which question?
+@learn Which part of the document to use for each common question, and a short answer you can say aloud.
+@why The Abstract, Preface and Section 1 all seem to define the CSF. Knowing the job of each part stops the confusion and makes your answers short and correct.
+@nist 2 | provides guidance to industry, government agencies, and other organizations to manage cybersecurity risks
+@nist 5 | By necessity, the way organizations implement the CSF will vary
+@nist 6 | It includes the following components
+@intro When you read the first pages of the CSF, it feels like NIST explains the same thing three times. It does repeat the idea, but each part has a different job. This lesson shows the job of each part, then gives you 12 common questions with the part to use and a short answer.
+@relate This lesson covers the Abstract (PDF page 2), the Preface (PDF page 5) and Section 1 (PDF pages 6 to 7). For a few questions it also points you to Section 4 (online resources, page 14) and Section 5 (risk integration, pages 15 to 19). Every short answer here is our wording; NIST's exact words are in the boxes and in this panel.
+
+### Three parts, three jobs
+
+These three parts are not three definitions to learn. Think of them as three questions:
+
+| Part | The question it answers | Use it for |
+|---|---|---|
+| **Abstract** (page 2) | **What is it?** | Your one-sentence definition |
+| **Preface** (page 5) | **How should we think about it?** | Its spirit: flexible, fits any organization, never finished |
+| **Section 1** (pages 6–7) | **What is inside it, and how is it used?** | The three components and the four uses |
+
+:::flow Read the start of the document as three questions
+Abstract | What is it?
+Preface | How to think about it
+Section 1 | What is inside, how to use it
+:::
+
+:::nist 2
+The NIST Cybersecurity Framework (CSF) 2.0 ==provides guidance to industry, government agencies, and other organizations to manage cybersecurity risks==.
+:::
+
+:::nist 5
+By necessity, ==the way organizations implement the CSF will vary==.
+:::
+
+?? Someone asks you "What is NIST CSF 2.0?". Which part gives the best one-sentence definition?
++ The Abstract
+- The Preface
+- Appendix C
+=> The Abstract answers "What is it?". Add Section 1 if they want to know what is inside.
+
+?? Which part tells you about the components (Core, Profiles, Tiers)?
+- The Abstract
+- The Preface
++ Section 1
+=> Section 1 opens with "It includes the following components" and then lists the Core, Organizational Profiles and Tiers.
+
+### Your answer to "What is NIST CSF 2.0?"
+
+Use this short answer. It has three sentences, and each comes from one place:
+
+:::key
+**NIST CSF 2.0 is guidance that helps any organization manage its cybersecurity risks.** *(Abstract)*
+**It gives a taxonomy (an organized list) of high-level cybersecurity outcomes, but it does not say how to achieve them.** *(Abstract, and Section 1)*
+**It has three components: the Core, Organizational Profiles and Tiers.** *(Section 1)*
+:::
+
+If they ask for more, add one idea from the Preface: it is flexible, so every organization uses it in its own way, and managing risk with it never stops.
+
+Don't learn three separate definitions. Learn this one answer and know where each sentence comes from.
+
+?? In the short answer, where does "It has three components" come from?
+- The Abstract
++ Section 1
+- The Preface
+=> Section 1 lists the three components: CSF Core, CSF Organizational Profiles and CSF Tiers.
+
+### Practise the 12 questions
+
+The 12 most common interview questions about these parts, with corrected short answers, are on their own page: **[🎤 Interview questions](#/interview)**. Each one shows the part to read, a short answer to say, a common mistake to avoid, and NIST's exact words. Turn on practice mode to hide the answers and test yourself.
+
+Two mistakes to avoid that people often make:
+- **"Informative References are new in 2.0."** They are not; earlier versions had them too. What's new: the **GOVERN** Function, more focus on supply chains, Implementation Examples, and references kept online.
+- **"The CSF tells you which outcomes to reach, just not how."** Section 1 says it "does not prescribe outcomes nor how they may be achieved". You choose both.
+
+:::nist 6
+This document describes what desirable outcomes an organization can aspire to achieve. ==It does not prescribe outcomes nor how they may be achieved==.
+:::
+
+?? Which of these is NOT new in CSF 2.0?
+- The GOVERN Function
+- Implementation Examples
++ Informative References as an idea
+=> Informative References existed in earlier versions too. In 2.0, NIST keeps them online so they can be updated regularly.
+
+?? Section 1 says the CSF "does not prescribe outcomes nor how they may be achieved". What does this mean?
+- NIST tells you which outcomes to reach, but not how
++ The organization chooses both which outcomes matter and how to reach them
+- The CSF is a legal requirement
+=> The Abstract only mentions "how", but Section 1 says neither the outcomes nor the methods are prescribed.
+
+### Quick table to remember
+
+| Question | Look in |
+|---|---|
+| What is it? | Abstract |
+| Purpose / how it helps | Abstract, Section 1 |
+| Who can use it? | Audience, Section 1 |
+| Small organizations? | Abstract, Preface |
+| Is it prescriptive? | Abstract, Section 1 |
+| Components and differences | Section 1, then Sections 2 and 3 |
+| What's new in 2.0? | Preface, Note to Readers |
+| Fit with ERM | Section 5.2 (Preface for the short idea) |
+| How-to guidance | Section 4 |
+| Why continuous? | Preface |
+
+?? Your interviewer asks "How does the CSF fit with your company's other risks?". Where do you look?
+- Appendix C
++ Section 5, mainly 5.2
+- The Audience section
+=> Section 5.2 is the main source. The Preface only gives the short idea that cyber risk sits alongside the enterprise's other risks.
+
 ## What changed from CSF 1.1 to 2.0
 @learn The main differences between CSF 1.1 and 2.0.
 @why Many organizations still use 1.1 mappings. Knowing what changed is a common interview question.
