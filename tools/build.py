@@ -693,6 +693,7 @@ def main():
         "modules": modules,
         "glossary": glossary,
         "nist": NIST,
+        "nistdoc": json.loads((CONTENT / "nist-doc.json").read_text(encoding="utf-8")),
         "podcast": pod,
         "tiers": load("tiers.json")["tiers"],
         "resources": load("resources.json"),
