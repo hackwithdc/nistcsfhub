@@ -614,6 +614,15 @@ def main():
                 mod["map"] = diagram("mindmap", f"{fn['name'].upper()} at a glance: Categories, then outcomes in plain words", tree)
         modules.append(mod)
 
+    # Honest study time for a learner who reads English slowly: about 100 words a
+    # minute, 1.5 minutes per question, 2 minutes per lesson for diagrams and notes.
+    def _wc(h):
+        return len(re.sub(r"<[^>]+>", " ", h or "").split())
+    for mod in modules:
+        for l in mod["lessons"]:
+            l["min"] = max(3, round((_wc(l.get("html")) + _wc(l.get("relate"))) / 100 + 1.5 * len(l.get("checks", [])) + 2))
+        mod["minutes"] = 5 * -(-sum(l["min"] for l in mod["lessons"]) // 5)
+
     names = {g["term"].lower() for g in glossary}
     for g in glossary:
         names.update(a.lower() for a in g.get("aka", []))
