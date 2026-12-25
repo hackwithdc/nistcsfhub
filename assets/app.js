@@ -38,6 +38,9 @@
   /* ---------------- helpers ---------------- */
   const mod = id => D.modules.find(m => m.id === id);
   const modProgress = m => { const n = m.lessons.length; const d = m.lessons.filter((_, i) => S.done[`${m.id}:${i}`]).length; return { n, d, pct: n ? Math.round(d / n * 100) : 0 }; };
+  const hmin = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} h ${r} min` : `${h} h`) : `${r} min`; };
+  const courseMin = () => D.modules.reduce((a, m) => a + m.lessons.reduce((b, l) => b + (l.min || 0), 0), 0);
+  const leftMin = () => D.modules.reduce((a, m) => a + m.lessons.reduce((b, l, i) => b + (S.done[`${m.id}:${i}`] ? 0 : (l.min || 0)), 0), 0);
   const allLessons = () => D.modules.reduce((a, m) => a + m.lessons.length, 0);
   const doneLessons = () => Object.keys(S.done).filter(k => S.done[k]).length;
   const known = () => SUBS.filter(s => S.core[s.id] === "known").length;
@@ -217,7 +220,7 @@
 
   views.learn = () => {
     app.innerHTML = `<p class="kicker">Learning path</p><h1 class="h1">Fundamentals → CSF → applying it</h1>
-    <p class="lede">${D.modules.length} modules, ${allLessons()} lessons. Do them in order the first time; each one builds on the last. A lesson completes by itself when you have answered all its questions. <a href="#/howto">How to use this course</a></p>
+    <p class="lede">${D.modules.length} modules, ${allLessons()} lessons, about ${hmin(courseMin())} of study${doneLessons() ? `, ${hmin(leftMin())} left` : ""}. Do them in order the first time; each one builds on the last. A lesson completes by itself when you have answered all its questions. <a href="#/howto">How to use this course</a></p>
     ${LEVELS.map(([k, t, d]) => `<div class="level sect"><h3><b>${t}</b> ${esc(d)}</h3>${modCards(k)}${testCard(k)}</div>`).join("")}`;
   };
 
@@ -1277,6 +1280,7 @@
     <div class="grid g3 sect pgtop">
       <div class="panel pad pgring"><svg class="ring" viewBox="0 0 150 150" role="img" aria-label="${pct}% of lessons complete"><circle class="bg" cx="75" cy="75" r="62"/><circle class="fg" cx="75" cy="75" r="62" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 75 75)"/><text x="75" y="85" text-anchor="middle">${pct}%</text></svg>
         <p class="fine">${doneLessons()} of ${allLessons()} lessons · ${known()}/106 outcomes known</p>
+        <p class="fine">Course time: about ${hmin(courseMin())} in total, <b>${hmin(leftMin())} left</b>. At 1 hour a day, that is about ${Math.ceil(leftMin() / 60)} days.</p>
         <div class="wgoal"><div class="spread"><b>This week</b><span>${Math.min(weekDone(), weekGoal())} of ${weekGoal()} lessons</span></div><div class="wdots">${[...Array(weekGoal())].map((_, i) => `<i class="${i < weekDone() ? "on" : ""}"></i>`).join("")}</div>
         <label class="fine">Weekly goal <select id="wg" aria-label="Weekly lesson goal">${[1, 2, 3, 4, 5, 7, 10].map(n => `<option ${n === weekGoal() ? "selected" : ""}>${n}</option>`).join("")}</select> lessons a week. A new week starts on Monday.</label></div></div>
       <div class="panel pad"><h2 class="h2">Study time</h2><div class="tstats"><div><strong>${hm(tToday)}</strong><span>today</span></div><div><strong>${hm(tWeek)}</strong><span>last 7 days</span></div><div><strong>${hm(tAll)}</strong><span>in total</span></div></div>
@@ -1301,12 +1305,29 @@
     </section>
     <section class="panel pad sect mlist"><h2 class="h2">Modules</h2>${D.modules.map(m => { const p = modProgress(m); return `<div class="hrow"><a href="#/m/${m.id}/0">${m.id} · ${esc(m.title)}</a>${bar(p.pct)}<span>${p.d}/${p.n}</span></div>`; }).join("")}</section>
     ${badgeShelf()}
-    <section class="panel pad sect"><h2 class="h2">Your data</h2><p class="fine" style="margin-top:0">Everything is saved only in this browser. Download a backup now and then, and restore it on another device.</p>
-      <div class="row"><button class="btn pri" id="bk" type="button">${ic("file")} Download backup</button><label class="btn" style="cursor:pointer">Restore backup<input type="file" id="rs" accept=".json" hidden></label><button class="btn" id="tcsv" type="button">Study log (CSV)</button><button class="btn" id="wipe" type="button">Delete all progress</button></div>
+    <section class="panel pad sect"><h2 class="h2">Your data</h2><p class="fine" style="margin-top:0">Everything is saved only in this browser. Download a backup now and then, and restore it on another device.</p>${localStorage.getItem(KEY + "-before-reset") ? `<p class="fine">You reset your progress${S.resetAt ? ` on ${new Date(S.resetAt).toLocaleDateString()}` : ""}. <button class="btn sm" id="undoreset" type="button">Undo the reset</button></p>` : ""}
+      <div class="row"><button class="btn pri" id="bk" type="button">${ic("file")} Download backup</button><label class="btn" style="cursor:pointer">Restore backup<input type="file" id="rs" accept=".json" hidden></label><button class="btn" id="tcsv" type="button">Study log (CSV)</button><button class="btn" id="reset" type="button">Reset my progress</button><button class="btn" id="wipe" type="button">Delete everything</button></div>
       <p class="fine">The study log lists minutes and lessons per day, ready to paste into Notion or a spreadsheet.</p></section>`;
     $$("[data-show]", app).forEach(x => x.addEventListener("click", () => showBadge(MASTERY.find(b => b.id === x.dataset.show), false)));
     $("#bk").addEventListener("click", () => download(`nistcsfhub-backup-${today()}.json`, JSON.stringify(S, null, 1), "application/json"));
     $("#rs").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.done) throw 0; if (confirm("Replace your current progress with this backup?")) { S = Object.assign(blank(), o); save(); route(); } } catch (err) { alert("That file is not a nistcsfhub backup."); } }); });
+    $("#reset").addEventListener("click", () => {
+      openModal(`<h2 class="h2" id="mtitle">Reset my progress?</h2>
+        <p>This lets you study the course again from the start. It clears finished lessons, your answers, test and quiz scores, read marks on the document, recall levels, flashcard history and the desk task.</p>
+        <p><b>It keeps</b> your notes, your Profiles, your study time and your settings.</p>
+        <label class="row" style="gap:8px;margin:10px 0"><input type="checkbox" id="rsb"> Also reset my badges</label>
+        <p class="fine">A copy of your progress is kept in this browser, so you can undo the reset from this page.</p>
+        <div class="row" style="margin-top:14px"><button class="btn pri" id="rsgo" type="button">Reset and start again</button><button class="btn" type="button" id="rscancel">Cancel</button></div>`);
+      $("#rscancel").addEventListener("click", closeModal);
+      $("#rsgo").addEventListener("click", () => {
+        localStorage.setItem(KEY + "-before-reset", JSON.stringify(S));
+        const keep = blank();
+        ["done", "checks", "quiz", "tests", "core", "cards", "iv", "docRead", "recall", "recallDays", "desk", "tierPick", "tierOrder", "wrong", "right", "lastTopic", "partial", "picked", "game", "map"].forEach(k => { if (k in keep) S[k] = keep[k]; else delete S[k]; });
+        if ($("#rsb").checked) delete S.badges;
+        S.resetAt = Date.now(); save(); closeModal(); location.hash = "#/learn"; route();
+      });
+    });
+    $("#undoreset")?.addEventListener("click", () => { const o = localStorage.getItem(KEY + "-before-reset"); if (!o) return; S = Object.assign(blank(), JSON.parse(o)); localStorage.removeItem(KEY + "-before-reset"); save(); route(); });
     $("#wipe").addEventListener("click", () => { if (confirm("Delete ALL progress, notes, flashcard history and Profiles in this browser? Download a backup first if unsure.")) { S = blank(); save(); route(); } });
     $("#wg")?.addEventListener("change", e => { S.weekGoal = +e.target.value; save(); views.progress(); });
     $("#tcsv").addEventListener("click", () => { const per = {}; Object.values(S.done).forEach(v => { if (typeof v === "number") { const d = ymd(new Date(v)); per[d] = (per[d] || 0) + 1; } });
