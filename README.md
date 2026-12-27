@@ -39,7 +39,7 @@ It is free, in simple English, and needs no account. Learn from it, share it, or
 </tr>
 </table>
 
-You will also find a Profile builder, flashcards, a Level 1 practice test, a desk task with real GRC work, mind maps and a glossary.
+You will also find a [Profile builder](https://hackwithdc.github.io/nistcsfhub/#/profile), [flashcards](https://hackwithdc.github.io/nistcsfhub/#/cards), a [Level 1 practice test](https://hackwithdc.github.io/nistcsfhub/#/test/1), a [desk task](https://hackwithdc.github.io/nistcsfhub/#/desk) with real GRC work, [mind maps](https://hackwithdc.github.io/nistcsfhub/#/maps) and a [glossary](https://hackwithdc.github.io/nistcsfhub/#/glossary).
 
 ## The learning path
 
