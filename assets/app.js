@@ -6,6 +6,25 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  /* Imported files are untrusted: keep only the fields and values the app writes itself. */
+  const pageHref = p => /^#\/[\w\/#.-]*$/.test(p || "") ? p : "#/notes";
+  const cleanProfile = o => {
+    const m = (o && o.meta) || {}, tier = v => /^[1-4]$/.test(v) ? String(v) : "", rows = {};
+    Object.entries((o && o.rows) || {}).forEach(([id, r]) => {
+      if (!/^[A-Z]{2}\.[A-Z]{2}-\d{2}$/.test(id) || !r || typeof r !== "object") return;
+      const x = {};
+      ["c", "t"].forEach(k => { if ([0, 1, 2, 3].includes(r[k])) x[k] = r[k]; });
+      if (["High", "Medium", "Low"].includes(r.p)) x.p = r.p;
+      if (r.n) x.n = String(r.n);
+      if (Object.keys(x).length) rows[id] = x;
+    });
+    return { meta: { scope: String(m.scope || ""), ct: tier(m.ct), tt: tier(m.tt) }, rows };
+  };
+  const cleanState = st => {
+    st.profiles = Object.fromEntries(Object.entries(st.profiles || {}).map(([n, p]) => [n, cleanProfile(p)]));
+    if (Array.isArray(st.jnl)) st.jnl = st.jnl.filter(n => n && typeof n === "object").map(n => ({ ...n, id: String(n.id), d: /^(earlier|\d{4}-\d{2}-\d{2})$/.test(n.d) ? n.d : "earlier", page: pageHref(n.page) }));
+    return st;
+  };
   const app = $("#app");
   const FN = Object.fromEntries(D.core.map(f => [f.id, f]));
   const CAT = {}, SUB = {};
@@ -349,12 +368,12 @@
     $("#del").addEventListener("click", () => { if (Object.keys(S.profiles).length > 1 && confirm(`Delete the Profile "${S.active}"? This cannot be undone.`)) { delete S.profiles[S.active]; S.active = Object.keys(S.profiles)[0]; save(); route(); } });
     $("#json").addEventListener("click", () => download(`${S.active}.profile.json`, JSON.stringify({ name: S.active, ...P }, null, 2), "application/json"));
     $("#csv").addEventListener("click", () => {
-      const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const q = v => `"${String(v ?? "").replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""')}"`;
       const lines = [["Function", "Category", "Subcategory", "Outcome (NIST CSF 2.0)", "Current", "Target", "Gap", "Priority", "Notes / evidence"].map(q).join(",")];
       SUBS.forEach(s => { const r = P.rows[s.id] || {}; const gap = r.c !== undefined && r.t !== undefined ? Math.max(0, r.t - r.c) : ""; lines.push([s.fn, s.cat, s.id, s.text, r.c ?? "", r.t ?? "", gap, r.p || "", r.n || ""].map(q).join(",")); });
       download(`${S.active}.profile.csv`, lines.join("\n"), "text/csv");
     });
-    $("#imp").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); const n = (o.name || "Imported") + (S.profiles[o.name] ? " (imported)" : ""); S.profiles[n] = { meta: o.meta || {}, rows: o.rows || {} }; S.active = n; save(); route(); } catch (err) { alert("That file is not a nistcsfhub Profile JSON."); } }); });
+    $("#imp").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); const n = (o.name || "Imported") + (S.profiles[o.name] ? " (imported)" : ""); S.profiles[n] = cleanProfile(o); S.active = n; save(); route(); } catch (err) { alert("That file is not a nistcsfhub Profile JSON."); } }); });
 
     const pv = $("#pv");
     if (tab === "edit") {
@@ -376,9 +395,9 @@
       const avg = (fid, k) => { const rs = SUBS.filter(s => s.fn === fid).map(s => P.rows[s.id]?.[k]).filter(v => v !== undefined); return rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null; };
       pv.innerHTML = `<div class="grid g2"><div class="panel pad"><h2 class="h2">Current vs Target by Function</h2><div class="gapbars">${D.core.map(f => { const c = avg(f.id, "c"), t = avg(f.id, "t"); return `<div class="gb fn fn-${f.id}"><span>${f.id} ${f.name}</span><div class="track">${t !== null ? `<i class="t" style="width:${t / 3 * 100}%"></i>` : ""}${c !== null ? `<i class="c" style="width:${c / 3 * 100}%"></i>` : ""}</div><span>${c !== null ? c.toFixed(1) : "–"} → ${t !== null ? t.toFixed(1) : "–"}</span></div>`; }).join("")}</div>
         <div class="legend"><span><i style="background:var(--hot)"></i>Current (avg of rated)</span><span><i style="border:1px dashed var(--hot)"></i>Target</span></div></div>
-        <div class="panel pad"><h2 class="h2">Summary</h2><p><b>${gaps.length}</b> outcomes below target. <b>${gaps.filter(g => g.r.p === "High").length}</b> are high priority.</p>${P.meta.ct || P.meta.tt ? `<p>Tier: ${P.meta.ct ? "Tier " + P.meta.ct : "—"} now → ${P.meta.tt ? "Tier " + P.meta.tt : "—"} target.</p>` : ""}<p class="fine">Step 4 of Section 3.1: analyze the gaps and create a prioritized action plan (for example a risk register or POA&amp;M). Export the CSV to turn this list into one.</p></div></div>
+        <div class="panel pad"><h2 class="h2">Summary</h2><p><b>${gaps.length}</b> outcomes below target. <b>${gaps.filter(g => g.r.p === "High").length}</b> are high priority.</p>${P.meta.ct || P.meta.tt ? `<p>Tier: ${P.meta.ct ? "Tier " + esc(P.meta.ct) : "—"} now → ${P.meta.tt ? "Tier " + esc(P.meta.tt) : "—"} target.</p>` : ""}<p class="fine">Step 4 of Section 3.1: analyze the gaps and create a prioritized action plan (for example a risk register or POA&amp;M). Export the CSV to turn this list into one.</p></div></div>
         <div class="panel sect tbl"><table><thead><tr><th>#</th><th>ID</th><th>Outcome</th><th>Now → Target</th><th>Priority</th><th>Notes / evidence</th></tr></thead><tbody>
-        ${gaps.map((g, i) => `<tr><td class="mono">${i + 1}</td><td><a class="cid" href="#/core/${g.s.id}">${g.s.id}</a></td><td>${esc(g.s.text)}</td><td class="mono">${g.r.c ?? 0} → ${g.r.t}</td><td>${g.r.p || "—"}</td><td>${esc(g.r.n || "")}</td></tr>`).join("") || `<tr><td colspan="6" class="soft">No gaps yet. Set Target ratings in step 1.</td></tr>`}
+        ${gaps.map((g, i) => `<tr><td class="mono">${i + 1}</td><td><a class="cid" href="#/core/${g.s.id}">${g.s.id}</a></td><td>${esc(g.s.text)}</td><td class="mono">${esc(g.r.c ?? 0)} → ${esc(g.r.t)}</td><td>${esc(g.r.p || "—")}</td><td>${esc(g.r.n || "")}</td></tr>`).join("") || `<tr><td colspan="6" class="soft">No gaps yet. Set Target ratings in step 1.</td></tr>`}
         </tbody></table></div>`;
     }
   };
@@ -490,7 +509,7 @@
     app.innerHTML = `<p class="kicker">Your notebook</p><h1 class="h1">My notes</h1><p class="lede">Every note you write with the <b>Notes</b> button, day by day. Each note remembers the page you wrote it on.</p>
       <div class="row sect"><button class="btn pri" id="nwrite" type="button">${ic("pen")} Write a note for today</button><button class="btn" id="md" type="button">Export notes (Markdown)</button></div>
       ${days.length ? days.map(d => `<section class="sect jday"><h2 class="h2">${fmtDay(d)}<span class="fine"> · ${notes.filter(n => n.d === d).length} note${notes.filter(n => n.d === d).length === 1 ? "" : "s"}</span></h2>
-        ${notes.filter(n => n.d === d).sort((a, b) => b.at - a.at).map(n => `<article class="panel pad jnote"><div class="spread"><b>${esc(n.title)}</b>${n.page ? `<a class="fine" href="${n.page}">open page ›</a>` : ""}</div><textarea data-id="${esc(n.id)}" aria-label="Note: ${esc(n.title)}">${esc(n.text)}</textarea></article>`).join("")}</section>`).join("")
+        ${notes.filter(n => n.d === d).sort((a, b) => b.at - a.at).map(n => `<article class="panel pad jnote"><div class="spread"><b>${esc(n.title)}</b>${n.page ? `<a class="fine" href="${esc(pageHref(n.page))}">open page ›</a>` : ""}</div><textarea data-id="${esc(n.id)}" aria-label="Note: ${esc(n.title)}">${esc(n.text)}</textarea></article>`).join("")}</section>`).join("")
         : `<div class="empty sect">No notes yet. Press the <b>Notes</b> button at the bottom right of any page to write one.</div>`}`;
     $$("textarea[data-id]", app).forEach(t => { const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; }; fit();
       t.addEventListener("input", () => { const n = S.jnl.find(x => x.id === t.dataset.id); if (n) { n.text = t.value; save(); } fit(); }); });
@@ -1310,7 +1329,7 @@
       <p class="fine">The study log lists minutes and lessons per day, ready to paste into Notion or a spreadsheet.</p></section>`;
     $$("[data-show]", app).forEach(x => x.addEventListener("click", () => showBadge(MASTERY.find(b => b.id === x.dataset.show), false)));
     $("#bk").addEventListener("click", () => download(`nistcsfhub-backup-${today()}.json`, JSON.stringify(S, null, 1), "application/json"));
-    $("#rs").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.done) throw 0; if (confirm("Replace your current progress with this backup?")) { S = Object.assign(blank(), o); save(); route(); } } catch (err) { alert("That file is not a nistcsfhub backup."); } }); });
+    $("#rs").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.done) throw 0; if (confirm("Replace your current progress with this backup?")) { S = cleanState(Object.assign(blank(), o)); save(); route(); } } catch (err) { alert("That file is not a nistcsfhub backup."); } }); });
     $("#reset").addEventListener("click", () => {
       openModal(`<h2 class="h2" id="mtitle">Reset my progress?</h2>
         <p>This lets you study the course again from the start. It clears finished lessons, your answers, test and quiz scores, read marks on the document, recall levels, flashcard history and the desk task.</p>
@@ -1651,7 +1670,7 @@
     openDrawer("notes", "My notes", `<p class="fine" style="margin-top:0">${fmtDay(d)} · this page: <b>${esc(pageTitle())}</b></p>
       <textarea id="jtxt" placeholder="Write what you learned here, in your own words, and one question you still have.">${esc(cur?.text || "")}</textarea>
       <p class="fine" id="jsaved">${cur?.at ? "Saved " + new Date(cur.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Saved automatically, by day and page."}</p>
-      ${todays.length ? `<h4 class="jh">Your other notes today</h4><ul class="jlist">${todays.map(n => `<li><a href="${n.page || "#/notes"}">${esc(n.title)}</a><p>${esc(n.text.slice(0, 140))}${n.text.length > 140 ? "…" : ""}</p></li>`).join("")}</ul>` : ""}
+      ${todays.length ? `<h4 class="jh">Your other notes today</h4><ul class="jlist">${todays.map(n => `<li><a href="${esc(pageHref(n.page))}">${esc(n.title)}</a><p>${esc(n.text.slice(0, 140))}${n.text.length > 140 ? "…" : ""}</p></li>`).join("")}</ul>` : ""}
       <a class="btn sm" href="#/notes">${ic("pen")} All notes, day by day</a>`);
     const ta = $("#jtxt"); ta.focus();
     ta.addEventListener("input", () => {
