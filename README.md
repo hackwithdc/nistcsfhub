@@ -1,39 +1,53 @@
-<p align="center">
-  <a href="https://hackwithdc.github.io/nistcsfhub/"><img src="assets/banner.svg" alt="nistcsfhub: learn the NIST Cybersecurity Framework 2.0 by doing" width="100%"></a>
-</p>
+<a href="https://hackwithdc.github.io/nistcsfhub/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.png"><img src="assets/readme/hero-light.png" alt="nistcsfhub: learn NIST CSF 2.0 from zero, in simple English. Short lessons, the full official text and interview practice." width="100%"></picture></a>
 
 <p align="center">
-  <a href="https://hackwithdc.github.io/nistcsfhub/"><img alt="Start learning" src="https://img.shields.io/badge/start-learning-00e5ff?style=for-the-badge"></a>
-  <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"><img alt="Official CSF 2.0 PDF" src="https://img.shields.io/badge/official-CSF%202.0%20PDF-111111?style=for-the-badge"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555?style=for-the-badge"></a>
+  <a href="https://hackwithdc.github.io/nistcsfhub/#/learn"><img alt="Start the first lesson" src="assets/readme/btn-start.svg" height="46"></a>
+  <a href="https://hackwithdc.github.io/nistcsfhub/#/csf"><img alt="Read the CSF 2.0" src="assets/readme/btn-read.svg" height="46"></a>
+  <a href="https://hackwithdc.github.io/nistcsfhub/#/howto"><img alt="How to use this course" src="assets/readme/btn-howto.svg" height="46"></a>
 </p>
 
----
+<p align="center">Free · No account · No tracking · <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf">Official CSF 2.0 PDF</a></p>
 
-## What is nistcsfhub?
+**nistcsfhub** is a free, interactive course on the **NIST Cybersecurity Framework (CSF) 2.0**. The CSF is short, but it is written for people who already know what governance, risk management and GRC are. This course teaches those basics first, then walks you through the official document, then makes you **use** it.
 
-**nistcsfhub** is a free, interactive way to learn the **NIST Cybersecurity Framework (CSF) 2.0**.
+## See it
 
-The CSF is short, but it is dense and written for people who already know what governance, risk management and GRC are. Most beginners open the PDF, hit words like *risk tolerance*, *Organizational Profile* or *GV.SC-07*, and stall. nistcsfhub fixes that by teaching the prerequisites first, then walking through the official document, then making you **use** it.
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://hackwithdc.github.io/nistcsfhub/#/learn"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/learn-dark.png"><img src="assets/readme/learn-light.png" alt="The learning path, starting with Understanding Organizations" width="100%"></picture></a>
+<h3><a href="https://hackwithdc.github.io/nistcsfhub/#/learn">Learning path</a></h3>
+<p>20 modules in order, from what an organization is to building a full Profile.</p>
+</td>
+<td width="50%" valign="top">
+<a href="https://hackwithdc.github.io/nistcsfhub/#/csf"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/csf-dark.png"><img src="assets/readme/csf-light.png" alt="The official NIST CSF 2.0 text inside the site" width="100%"></picture></a>
+<h3><a href="https://hackwithdc.github.io/nistcsfhub/#/csf">Read the CSF 2.0</a></h3>
+<p>NIST's exact words, section by section. Tap an underlined word for a simple meaning.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://hackwithdc.github.io/nistcsfhub/#/profile"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/profile-dark.png"><img src="assets/readme/profile-light.png" alt="The Profile builder with ratings for each outcome" width="100%"></picture></a>
+<h3><a href="https://hackwithdc.github.io/nistcsfhub/#/profile">Profile builder</a></h3>
+<p>Rate where a company is and where it needs to be, then get a gap analysis you can export.</p>
+</td>
+<td width="50%" valign="top">
+<a href="https://hackwithdc.github.io/nistcsfhub/#/interview"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/interview-dark.png"><img src="assets/readme/interview-light.png" alt="Interview questions with model answers" width="100%"></picture></a>
+<h3><a href="https://hackwithdc.github.io/nistcsfhub/#/interview">Interview questions</a></h3>
+<p>GRC interview questions with model answers you can say aloud.</p>
+</td>
+</tr>
+</table>
 
-| | |
+## What you get
+
+| Part | What it does |
 |---|---|
-| 🧱 **Fundamentals first** | 6 prerequisite modules: organizations, governance, risk, risk management, cybersecurity, GRC |
-| 📖 **The document, explained** | CSF terminology and a guided, section-by-section reading of NIST CSWP 29 |
-| 🔍 **Real incidents** | Equifax, Target, Colonial Pipeline, SolarWinds, Maersk and CrowdStrike mapped to the CSF outcomes that failed |
-| 💼 **Interview ready** | GRC interview questions with model answers and a scenario method |
-| 🎯 **The whole Core** | All 6 Functions, 22 Categories and 106 Subcategories, word for word from NIST. Every Subcategory explained in plain words, with the question an auditor would ask and the evidence to look for |
-| 🛠️ **Practical tools** | Profile builder with gap analysis and CSV export, Tier check, Core explorer with search and progress |
-| 🧠 **Remember it** | Spaced-repetition flashcards, 66+ inline questions, module quizzes and Core ID drills |
-| 📝 **Your notebook** | Notes next to every lesson, exportable as Markdown; glossary with hover definitions |
-| 📰 **Stay current** | CSF news and history, and links to every official NIST document and tool |
-| 📍 **Where you are, what and why** | Every lesson opens with its place in the course and in the NIST document, what you'll learn and why it matters |
-| 📘 **The official text beside every concept** | Exact NIST passages at the end of each lesson, an in-app page reader, and the official PDF opened at the right page |
-| 🎧 **Podcast** | "CSF in 10 minutes" and "Breach Through the CSF" episodes with show notes and transcripts, read aloud until recordings are added |
-| 🧠 **Mind maps and diagrams** | An interactive CSF wheel, a mind map and one-page summary for every module, and 60 flows, cycles, layers and heat maps inside the lessons |
-| 🎮 **Mindful games** | Zen sort, memory match and incident-flow mini games, one click from the floating button |
-| 📈 **Progress tracker** | Completion ring, study calendar, clickable Core heatmap, quiz bests and badges |
-| 🔎 **Search everything** | `Ctrl K` searches lessons, all 106 outcomes, Categories and the glossary |
+| **The whole Core** | All 6 Functions, 22 Categories and 106 Subcategories, word for word from NIST. Each Subcategory is explained in plain words, with the question an auditor would ask and the evidence to look for. |
+| **Real incidents** | Equifax, Target, Colonial Pipeline, SolarWinds, Maersk and CrowdStrike, matched to the CSF outcomes that failed. |
+| **Practice** | Flashcards, module quizzes, practice tests, a Tier check and small games. |
+| **Mind maps** | An interactive CSF wheel, and a mind map and one-page summary for every module. |
+| **Your notebook** | Notes next to every lesson, a glossary, and a progress tracker. |
 
 Every concept is shown on one made-up company, **ABC Technologies**, so you can see how the pieces connect.
 
@@ -64,6 +78,9 @@ There are no accounts and no tracking. Progress, notes, flashcard history and Pr
 
 A plain static site, like its sister project [newsploit](https://github.com/hackwithdc/newsploit). No framework, no build step for visitors.
 
+<details>
+<summary>What is in each folder</summary>
+
 ```
 content/modules/*.md     the 20 modules, in simple Markdown (see CONTRIBUTING.md)
 content/csf-core.json    CSF 2.0 Core, parsed from the official PDF
@@ -77,6 +94,8 @@ tools/build.py           turns content/ into assets/data.js and validates it
 assets/app.js            the app: router, lessons, Core explorer, Profile builder, flashcards, quizzes
 index.html               the single page that loads it all
 ```
+
+</details>
 
 Run it locally:
 
@@ -93,7 +112,9 @@ New explanations, better examples, more questions, translations and fixes are al
 
 ## About
 
-Created by **[hackwithdc](https://github.com/hackwithdc)**, a GRC learner who hit the same wall reading the CSF and built the course they wished existed.
+Created by **Diya Chaudhary** ([hackwithdc](https://github.com/hackwithdc)), an eJPT-certified Python programmer now studying GRC, who got stuck on the CSF's difficult words and built this course to fix that. Say hello on [LinkedIn](https://www.linkedin.com/in/diya-chaudhary/) or [Instagram](https://www.instagram.com/hackwithdc/).
+
+Sister project: [newsploit](https://github.com/hackwithdc/newsploit), daily cyber security news explained in simple words.
 
 ## License
 
