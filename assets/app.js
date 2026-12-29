@@ -215,18 +215,17 @@
     const nx = nextLesson(); const due = dueCards("all").length;
     const pct = Math.round(doneLessons() / allLessons() * 100);
     app.innerHTML = `
-    <section class="hero">
-      <div>
-        <p class="kicker">Free · no account · simple English</p>
-        <h1 class="h1">Learn NIST CSF 2.0 from zero, <span>in simple English.</span></h1>
-        <p class="lede">Short lessons, the full official text and interview practice. Free, no account.</p>
-        <div class="row" style="margin-top:22px">
+    <section class="hero2" data-theme="dark">
+      <div class="h2l">
+        <p class="h2brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5 26 7.3v7.4c0 6.4-4.2 11.5-10 13.6-5.8-2.1-10-7.2-10-13.6V7.3z" fill="none" stroke="var(--hot)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="15" r="3.2" fill="none" stroke="var(--hot)" stroke-width="2"/><path d="M16 8.5v3.3M16 18.2v3.3M9.5 15h3.3M19.2 15h3.3" stroke="var(--hot)" stroke-width="2" stroke-linecap="round"/></svg><b>nistcsf<span>hub</span></b></p>
+        <h1>Learn NIST CSF 2.0<br>from zero.</h1>
+        <p class="h2sub">My personal learning library.<br>Free for you to use too.</p>
+        <div class="row" style="margin-top:26px">
           ${nx ? `<a class="btn pri lg" href="#/m/${nx[0].id}/${nx[1]}">${doneLessons() ? "Continue where you stopped" : "Start the first lesson"} ${ic("chevr")}</a>` : `<a class="btn pri lg" href="#/profile">All lessons done · open the Profile builder ${ic("chevr")}</a>`}
+          <a class="h2how" href="#/howto">New here? How to use this course</a>
         </div>
-        <p class="fine" style="margin-top:12px"><a href="#/howto">New here? How to use this course</a> (1 minute)</p>
-        <p class="fine" style="margin-top:4px">A personal learning library by <a href="#/whoami">DC (@hackwithdc)</a>. Free to use for your own learning.</p>
       </div>
-      <div>${wheel()}<p class="fine" style="text-align:center">The CSF 2.0 Functions. GOVERN sits in the centre because it informs the other five. Click one.</p></div>
+      <a class="h2r" href="#/maps" aria-label="Open the CSF wheel">${csfWheel()}</a>
     </section>
     <section class="sect"><div class="spread"><h2 class="h2">Your learning path</h2><a href="#/learn" class="fine">Open the full path ›</a></div>
       <div class="grid g4 lvlsum">${LEVELS.map(([k, t, d]) => { const ms = D.modules.filter(m => m.level === k); const n = ms.reduce((a, m) => a + m.lessons.length, 0), dn = ms.reduce((a, m) => a + modProgress(m).d, 0); return `<a class="panel pad" href="#/learn"><span class="kicker">${esc(t.split(" · ")[0])}</span><b>${esc(t.split(" · ")[1] || t)}</b><span class="fine">${ms.length} modules · ${dn}/${n} lessons</span>${bar(n ? Math.round(dn / n * 100) : 0)}</a>`; }).join("")}</div>

@@ -1371,3 +1371,18 @@ a.pbstat,a.pbstat:visited{color:var(--soft);text-decoration:none}a.pbstat:hover{
 [data-theme="dark"] .paper .rcw.judge{background:#3b3a36}
 [data-theme="dark"] .paper .rcj button{background:#2b2a27;border-color:#555;color:#ddd}
 .aibox{margin-top:18px;border-left:3px solid var(--hot)}.aibox p{margin:6px 0 0}
+
+/* ---------- home hero (banner look) ---------- */
+.hero2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;margin:4px 0 8px;padding:34px 40px;border-radius:18px;
+  background:radial-gradient(120% 140% at 85% 50%,#232833 0%,#181b21 60%,#14161b 100%);color:var(--ink);border:1px solid #2a2f38;overflow:hidden}
+.hero2 .h2brand{display:flex;align-items:center;gap:10px;margin:0 0 34px;font:800 25px var(--sans,Inter),system-ui,sans-serif;color:#eceae4;letter-spacing:-.01em}
+.hero2 .h2brand span{color:var(--hot)}
+.hero2 h1{font:800 clamp(30px,4.2vw,52px)/1.08 Inter,system-ui,sans-serif;letter-spacing:-.025em;color:#f1efe9;margin:0 0 20px}
+.hero2 .h2sub{font-size:clamp(15px,1.5vw,18px);line-height:1.6;color:#a9adb5;margin:0}
+.hero2 .h2how{color:#c3c8d0;font-size:14px;align-self:center}
+.hero2 .h2how:hover{color:var(--hot)}
+.hero2 .h2r{display:block;max-width:440px;justify-self:end;width:100%}
+.hero2 .h2r .csfw{max-width:440px}
+.hero2 .w-cat path{fill:#262a32;stroke:#14161b;stroke-width:1.5}
+.hero2 .w-catt{font-size:12px;fill:#b9bdc4}
+@media(max-width:860px){.hero2{grid-template-columns:1fr;padding:26px 22px;gap:18px}.hero2 .h2r{justify-self:center;max-width:340px}.hero2 .h2brand{margin-bottom:22px}}
